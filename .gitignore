@@ -1,0 +1,10 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Sistema e formati doppi dei pacchetti KayKit che non usiamo
+.DS_Store
+*.blend1
+KayKit_*/**/fbx*/
+KayKit_*/**/obj/
+.superpowers/
