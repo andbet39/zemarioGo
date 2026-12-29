@@ -106,7 +106,7 @@ func _next_phase() -> void:
 	health.heal(_phase_floor - health.points)
 	phase += 1
 	_phase_floor = _floor_of(phase)
-	pause_seconds *= 0.75
+	pause_seconds *= 0.88
 	speed *= 1.25
 	_recover()
 	# Due mezzi cuori: chi se li va a prendere rischia qualcosa.

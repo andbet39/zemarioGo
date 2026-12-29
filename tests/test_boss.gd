@@ -68,6 +68,19 @@ func test_shield_needs_one_more_blow_each_phase() -> void:
 	check(not boss.is_alive(), "sconfitto")
 
 
+## Dopo ogni colpo del Re ci deve stare una martellata intera, con il tempo di reagire.
+func test_last_phase_still_leaves_room_for_a_hammer_blow() -> void:
+	await _spawn()
+	var first := boss.pause_seconds
+	while boss.phase < Boss.PHASES:
+		for i in boss.phase:
+			boss.take_hit(Hit.new(2, Hit.Type.HAMMER, 0.0))
+		for i in 20:
+			boss.take_hit(Hit.new(1, Hit.Type.SWORD, 0.0))
+	check(boss.pause_seconds < first, "più incalzante che all'inizio")
+	check(boss.pause_seconds >= Hero.hammer_attack.seconds + 0.2, "pausa di %.2f s" % boss.pause_seconds)
+
+
 func test_each_phase_leaves_two_half_hearts() -> void:
 	await _spawn()
 	boss.take_hit(Hit.new(2, Hit.Type.HAMMER, 0.0))
