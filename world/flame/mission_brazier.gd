@@ -47,6 +47,15 @@ func ignite() -> void:
 	create_tween().tween_property(_fire, "energy", FIRE_ENERGY, CATCH_SECONDS * 1.6).set_ease(Tween.EASE_OUT)
 
 
+func _process(_delta: float) -> void:
+	_flame.set_instance_shader_parameter(&"lean", WindZone.now * 0.7)
+
+
+## Vero se l'eroe è qui accanto e il fuoco arde.
+func warms(hero: Hero) -> bool:
+	return is_lit and hero != null and hero == _visitor
+
+
 func _physics_process(delta: float) -> void:
 	if _visitor == null or not is_lit or not _visitor.is_alive() or _visitor.flame.is_lit:
 		_dark_left = GIVE_BACK_SECONDS

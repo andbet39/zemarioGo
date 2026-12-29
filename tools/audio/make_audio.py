@@ -196,6 +196,34 @@ def flame_out():
     return peak(mix((0, 1.1, puff), (0, 0.6, np.sin(sweep(300, 80, 0.2, 0.5)) * decay(0.2, 16)), (0.05, 0.5, hiss)), 0.55)
 
 
+def _air(seconds, low, high, swell):
+    """Aria che corre: rumore con il centro che si muove, diverso a destra e a sinistra."""
+    sides = []
+    for side in range(2):
+        dull, bright = band(noise(seconds), low, high * 0.5), band(noise(seconds), high * 0.4, high)
+        x = np.linspace(0, 1, len(dull))
+        flutter = 1 + 0.25 * np.sin(2 * np.pi * (5.3 + side) * x * seconds) * x
+        sides.append((dull + bright * swell(x) * 0.6) * swell(x) * flutter)
+    return np.vstack(sides)
+
+
+@sound
+def wind_warn():
+    """Il vento prende la rincorsa: sale per un secondo, con un fischio lontano."""
+    air = _air(1.15, 140, 1500, lambda x: np.clip(x / 0.85, 0, 1) ** 1.8 * np.clip((1 - x) / 0.12, 0, 1))
+    whistle = np.sin(sweep(420, 760, 1.15))
+    n = min(air.shape[1], len(whistle))
+    x = np.linspace(0, 1, n)
+    return peak(air[:, :n] + 0.05 * whistle[:n] * x ** 3 * np.clip((1 - x) / 0.12, 0, 1), 0.42)
+
+
+@sound
+def gust():
+    """La raffica: arriva di colpo, spinge per poco più di un secondo e lascia una coda."""
+    air = _air(1.9, 90, 3000, lambda x: np.clip(x / 0.06, 0, 1) * np.where(x < 0.6, 1.0, np.clip((1 - x) / 0.4, 0, 1) ** 1.8))
+    return peak(air, 0.7)
+
+
 @sound
 def charge():
     x = time_axis(0.3)

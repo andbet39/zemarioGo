@@ -74,6 +74,28 @@ particles_anim_loop = false
 material = SubResource("glow")
 size = Vector2(0.1, 0.1)
 
+[sub_resource type="Gradient" id="smoke"]
+offsets = PackedFloat32Array(0, 0.12, 1)
+colors = PackedColorArray(0.9, 0.6, 0.4, 0.2, 0.5, 0.52, 0.72, 0.17, 0.35, 0.4, 0.65, 0)
+
+[sub_resource type="Curve" id="spread"]
+_data = [Vector2(0, 0.35), 0.0, 1.4, 0, 0, Vector2(1, 1), 0.3, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="StandardMaterial3D" id="smoke_mat"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("dot_tex")
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="smoke_quad"]
+material = SubResource("smoke_mat")
+size = Vector2(0.5, 0.5)
+
 [node name="CarriedFlame" type="Node3D"]
 physics_interpolation_mode = 2
 script = ExtResource("1")
@@ -94,6 +116,29 @@ lifetime = 1.5
 visibility_aabb = AABB(-6, -4, -4, 12, 10, 8)
 process_material = SubResource("motion")
 draw_pass_1 = SubResource("spark_quad")
+
+[node name="Smoke" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 12
+lifetime = 0.95
+one_shot = true
+explosiveness = 1.0
+lifetime_randomness = 0.5
+mesh = SubResource("smoke_quad")
+emission_shape = 1
+emission_sphere_radius = 0.14
+direction = Vector3(0, 1, 0)
+spread = 24.0
+gravity = Vector3(0, 0.6, 0)
+initial_velocity_min = 0.7
+initial_velocity_max = 2.4
+damping_min = 0.6
+damping_max = 1.2
+scale_amount_min = 0.6
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("spread")
+color_ramp = SubResource("smoke")
 
 [node name="Light" type="OmniLight3D" parent="."]
 position = Vector3(0, 0.25, 0.7)

@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/flame/wind_zone.gd" id="1"]
+[ext_resource type="Script" path="res://world/flame/wind_specks.gd" id="2"]
+[ext_resource type="Shader" path="res://world/flame/wind_streak.gdshader" id="3"]
+[ext_resource type="Shader" path="res://world/flame/wind_leaf.gdshader" id="4"]
+
+[sub_resource type="ShaderMaterial" id="streak"]
+render_priority = 1
+shader = ExtResource("3")
+
+[sub_resource type="QuadMesh" id="streak_quad"]
+material = SubResource("streak")
+size = Vector2(1, 0.07)
+
+[sub_resource type="MultiMesh" id="streaks"]
+transform_format = 1
+use_colors = true
+mesh = SubResource("streak_quad")
+
+[sub_resource type="ShaderMaterial" id="leaf"]
+shader = ExtResource("4")
+
+[sub_resource type="QuadMesh" id="leaf_quad"]
+material = SubResource("leaf")
+
+[sub_resource type="MultiMesh" id="leaves"]
+transform_format = 1
+use_colors = true
+mesh = SubResource("leaf_quad")
+
+[node name="WindZone" type="Area3D"]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("1")
+
+[node name="Specks" type="Node3D" parent="."]
+top_level = true
+physics_interpolation_mode = 2
+script = ExtResource("2")
+
+[node name="Streaks" type="MultiMeshInstance3D" parent="Specks"]
+cast_shadow = 0
+extra_cull_margin = 200.0
+multimesh = SubResource("streaks")
+
+[node name="Leaves" type="MultiMeshInstance3D" parent="Specks"]
+cast_shadow = 0
+extra_cull_margin = 200.0
+multimesh = SubResource("leaves")

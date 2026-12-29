@@ -13,6 +13,8 @@ vec3 sun_dir() {
 
 #define SUN_DIR sun_dir()
 #define SUN_COLOR (vec3(1.0, 0.52, 0.22) * (1.0 - smoothstep(0.35, 0.9, dusk_night)))
+// La luce che arriva alle spalle delle cose: il sole di sempre, di notte la luna.
+#define BACK_COLOR (SUN_COLOR + vec3(0.42, 0.62, 1.15) * smoothstep(0.6, 1.0, dusk_night))
 
 float hash21(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -74,7 +76,17 @@ vec3 dusk_sky(vec3 dir) {
 		// Un'altra sfera, spostata, la riduce a una falce.
 		float bite = smoothstep(MOON_RADIUS, MOON_RADIUS - 0.004, acos(clamp(dot(d, normalize(MOON_DIR + vec3(0.02, 0.012, 0.0))), -1.0, 1.0)));
 		float shown = smoothstep(0.55, 1.0, dusk_night);
-		c += (vec3(0.8, 0.9, 1.25) * 1.6 * moon * (1.0 - bite) + vec3(0.2, 0.26, 0.5) * exp(-moon_angle * 9.0) * 0.6) * shown;
+		// La Via Lattea: una fascia inclinata di polvere viola, con il cuore d'ambra.
+		vec2 sky_at = vec2(azimuth, h * 1.6);
+		float across = dot(sky_at - vec2(0.12, 0.42), normalize(vec2(-0.62, 1.0)));
+		float along = dot(sky_at, normalize(vec2(1.0, 0.62)));
+		float dust = fbm(vec2(along * 5.0, across * 13.0) + 11.0);
+		float river = exp(-pow((across + (dust - 0.5) * 0.12) / 0.13, 2.0)) * smoothstep(0.04, 0.2, h);
+		c += mix(vec3(0.10, 0.09, 0.30), vec3(0.42, 0.24, 0.30), smoothstep(0.45, 0.8, dust)) * river * smoothstep(0.25, 0.75, dust) * 0.55 * shown;
+		vec2 fine_cell = mat2(vec2(0.86, 0.51), vec2(-0.51, 0.86)) * sky_at * 170.0;
+		float fine = hash21(floor(fine_cell));
+		c += vec3(0.75, 0.8, 1.0) * step(0.86, fine) * smoothstep(0.13, 0.0, length(fract(fine_cell) - 0.2 - 0.6 * vec2(fract(fine * 91.7), fract(fine * 57.3)))) * river * fract(fine * 313.0) * 1.4 * shown;
+		c += (vec3(0.8, 0.9, 1.25) * 1.6 * moon * (1.0 - bite) + vec3(0.22, 0.30, 0.62) * (exp(-moon_angle * 7.0) * 0.7 + exp(-moon_angle * 30.0) * 0.8)) * shown;
 	}
 
 	float n = fbm(vec2(azimuth * 5.0 + 3.0, h * 38.0));

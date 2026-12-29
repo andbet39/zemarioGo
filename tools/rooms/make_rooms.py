@@ -20,11 +20,11 @@ def room(function):
 
 
 class RoomScene(Scene):
-    def __init__(self, name, bounds, title, music="surface", interior=False):
+    def __init__(self, name, bounds, title, music="surface", interior=False, script="res://world/room.gd"):
         super().__init__()
         self.id = name
         self.interior = interior
-        self.node(name.capitalize(), None, kind="Node3D", script=self.ext("res://world/room.gd", "Script"),
+        self.node(name.capitalize(), None, kind="Node3D", script=self.ext(script, "Script"),
                   bounds="Rect2(%g, %g, %g, %g)" % bounds, title=json.dumps(title, ensure_ascii=False),
                   music=f'&"{music}"', interior=str(interior).lower())
         block = self.ext("res://world/terrain_block.tscn")
@@ -121,6 +121,17 @@ class RoomScene(Scene):
     def ember(self, name, x, y):
         self.thing("ember", name, x, y)
 
+    def brazier(self, name, x, y, entry, flag="", lit=False):
+        """Braciere di missione, con l'ingresso da cui si riparte."""
+        self.node(name, "Actors", self.ext("res://world/flame/mission_brazier.tscn"), position=vec(x, y, 0), entry_id=json.dumps(entry),
+                  flag=json.dumps(flag), starts_lit=str(lit).lower())
+        self.entry(entry, x, y)
+
+    def wind(self, name, x0, x1, y, height, **more):
+        """Vento da x0 a x1, alto `height` da y in su."""
+        self.node(name, "Actors", self.ext("res://world/flame/wind_zone.tscn"), position=vec((x0 + x1) / 2, y, 0),
+                  size=f"Vector2({x1 - x0:g}, {height:g})", **more)
+
     def entry(self, name, x, y, facing=1):
         self.node(name, "Ways", kind="Marker3D", position=vec(x, y, 0), script=self.ext("res://world/room_entry.gd", "Script"), facing=facing)
 
@@ -162,6 +173,28 @@ def forest(s, x0, x1, clearings, seed, dense=1.0, low=None):
     s.layer("AlberiSpogli", "Scenery", BARE, (x0, -9, wide, 5), int(wide * 0.16), clearings, (1.1, 1.7), "forest_near", seed + 2, -0.7)
     s.layer("Sottobosco", "Scenery", UNDERGROWTH, (x0, -6.5, wide, 2.6), int(wide * 0.75), [], (0.7, 1.5), "forest_near", seed + 3, -0.45)
     s.layer("PrimoPiano", "Scenery", ["Grass_2_A", "Grass_1_A"], (x0, 4.5, wide, 2), int(wide * 2.2), low or [], (1.4, 2.6), "silhouette", seed + 4, -1.7, front=True)
+
+
+@room
+def faro_prova():
+    """Da togliere: serve solo a provare fiamma e vento (ripari a 8, 13 e 18 unità)."""
+    s = RoomScene("faro_prova", (-2, -5, 80, 17), "Prova del vento", script="res://rooms/faro_prova.gd")
+    s.outside(12, (36, 2.2, -1.5))
+    s.shore(-14, 110)
+    s.layer("Sottobosco", "Scenery", ["Rock_3_M", "Rock_3_K", "Bush_2_A"], (-8, -6.5, 94, 2.6), 46, [], (0.7, 1.4), "forest_near", 171, -0.45)
+    s.layer("PrimoPiano", "Scenery", ["Grass_2_A", "Grass_1_A"], (-8, 4.5, 94, 2), 120, [], (1.2, 2.0), "silhouette", 172, -1.9, front=True)
+    for x, ry in ((17.6, 0), (41, 12), (65.5, -10)):
+        s.put("cloak_statue", x, 0, -1.9, ry)
+    s.put("graves", 22.5, 0, -2.0, 0, 0.8)
+    s.put("battlefield", 53.6, 0, -2.0, 0, 0.8)
+    s.brazier("BraciereA", 5, 0, "a", lit=True)
+    s.brazier("BraciereB", 70, 0, "b", "faro/prova_b")
+    s.stele(9.4, 0, "Quando l'erba si corica, stai dietro la pietra.\nIl vento non ferisce. Spegne.")
+    s.wind("Vento", 8.5, 76, 0, 11, gust_on_first_entry="true")
+    s.enemy("minion", 38, 0, zone_half_width=5.0)
+    s.thing("breakable_rock", "Masso", 59, 4, flag='"faro/prova_masso"', cells="Vector2i(1, 2)")
+    s.entry("start", 1, 0)
+    s.done()
 
 
 @room

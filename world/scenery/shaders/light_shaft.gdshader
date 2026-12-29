@@ -17,5 +17,5 @@ void fragment() {
 	float sides = smoothstep(0.0, 0.16, UV.x) * smoothstep(1.0, 0.84, UV.x);
 	float length_fade = pow(1.0 - UV.y, 1.3) * smoothstep(0.0, 0.16, UV.y);
 	float dust = 0.72 + 0.5 * value_noise(vec2(UV.x * 5.0 + TIME * 0.05, UV.y * 9.0 - TIME * 0.12));
-	ALBEDO = SUN_COLOR * strength * sides * length_fade * dust;
+	ALBEDO = BACK_COLOR * strength * sides * length_fade * dust;
 }

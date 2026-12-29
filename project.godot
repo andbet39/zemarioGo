@@ -95,6 +95,10 @@ rendering_device/driver.windows="d3d12"
 
 [shader_globals]
 
+wind_now={
+"type": "float",
+"value": 0.0
+}
 dusk_night={
 "type": "float",
 "value": 0.0

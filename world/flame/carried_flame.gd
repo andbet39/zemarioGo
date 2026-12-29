@@ -12,11 +12,15 @@ const SHOULDER := Vector3(-0.75, 2.35, 0.55)
 const FOLLOW := 9.0
 ## Quanto si piega per ogni unità al secondo di corsa.
 const LEAN := 0.075
+## Quanto il vento trascina le scintille.
+const SPARK_DRIFT := 16.0
 ## All'avvio resta accesa per poco, minuscola: la scheda grafica la prepara e la prima vera non fa scatti.
 const WARM_SECONDS := 0.4
 const WARM_POWER := 0.012
 
 var is_lit := false
+## Il vento che la piega adesso, con il segno del verso: WindZone lo ripete a ogni passo.
+var wind := 0.0
 
 var _power := 0.0
 var _lean := 0.0
@@ -29,6 +33,8 @@ var _change: Tween
 @onready var _flame: MeshInstance3D = $Flame
 @onready var _halo: MeshInstance3D = $Halo
 @onready var _sparks: GPUParticles3D = $Sparks
+@onready var _smoke: CPUParticles3D = $Smoke
+@onready var _spark_motion: ParticleProcessMaterial = _sparks.process_material
 
 
 func _ready() -> void:
@@ -57,6 +63,9 @@ func put_out() -> void:
 	is_lit = false
 	_sparks.emitting = false
 	Sound.play(&"flame_out", -2.0)
+	# Un filo di fumo dove ardeva: si deve vedere che è successo.
+	_smoke.gravity.x = wind * 7.0
+	_smoke.restart()
 	_fade(0.0, 0.25)
 	went_out.emit()
 
@@ -79,7 +88,9 @@ func _process(delta: float) -> void:
 	var before := global_position
 	global_position = global_position.lerp(goal, 1.0 - exp(-FOLLOW * delta))
 	var speed := (global_position.x - before.x) / maxf(delta, 0.001)
-	_lean = lerpf(_lean, clampf(-speed * LEAN, -0.9, 0.9), 1.0 - exp(-8.0 * delta))
+	_lean = lerpf(_lean, clampf(-speed * LEAN + wind * 1.1, -1.25, 1.25), 1.0 - exp(-8.0 * delta))
+	_spark_motion.gravity.x = wind * SPARK_DRIFT
+	wind = move_toward(wind, 0.0, delta * 2.0)
 	_show_power()
 
 
@@ -90,6 +101,9 @@ func _warm_up(delta: float) -> void:
 	if not is_lit:
 		_sparks.scale = Vector3.ONE * 0.001
 		_sparks.emitting = _warm > 0.0
+		_smoke.scale = Vector3.ONE * (0.001 if _warm > 0.0 else 1.0)
+		if not _smoke.emitting and _warm > 0.0:
+			_smoke.restart()
 
 
 func _show_power() -> void:
