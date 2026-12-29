@@ -388,6 +388,8 @@ func test_no_gust_while_the_veil_is_down()             # RoomManager.transitioni
 
 **STOP.** L'utente prova la fiamma e il vento. Si va avanti quando perdere la fiamma sembra colpa propria e non del gioco. I valori scelti si riportano qui.
 
+Valori proposti alla prova (29/12/2026, in attesa del giudizio dell'utente): ritmo 4,0 s, avviso 1,0 s, raffica 1,2 s, riparo 4 unità, tolleranza 0,12 s. Senza nemici, un percorso automatico arriva al secondo braciere partendo fino a 0,4 s dopo la fine della raffica; a 0,6 s perde la fiamma.
+
 ---
 
 ## Fase D. Il regno di notte
