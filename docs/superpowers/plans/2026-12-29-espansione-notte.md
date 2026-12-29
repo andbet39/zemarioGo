@@ -88,6 +88,29 @@ La fase B viene prima della C, diversamente dalla spec: così ogni progresso nuo
 
 ---
 
+## Direzione artistica
+
+Richiesta dell'utente (29 dicembre 2026): asset nuovi e di grande effetto, luci da gioco di prima fascia. Vale per ogni task che mostra qualcosa.
+
+**Idea guida:** il buio è blu e freddo, tutto ciò che è vivo è ambra. La luna disegna i bordi, la fiamma scopre i colori.
+
+| Elemento | Come | Task |
+|---|---|---|
+| Luna sui bordi | `BACK_COLOR` in `dusk.gdshaderinc`, usato da `painted`, `foliage` e `light_shaft`: di notte i raggi dalle finestre diventano lunari | 8 |
+| Via Lattea | nel cielo, solo di notte | 8 |
+| Banchi di nebbia | `mist.gdshader`, tre veli dietro e uno davanti | 8, 11 |
+| Fiamma viva | `flame.gdshader` su un rettangolo, si piega correndo; scintille, alone, luce con ombre (senza ombre nel browser) | 6 |
+| Braciere dei serpenti | `sea_brazier` | 6 |
+| Guardiano con il mantello | `cloak_statue`: è il riparo dal vento, si riconosce dalla sagoma | 7, 11 |
+| Costa | `basalt`, `basalt_arch`, `wreck`, `sea_lantern`, con il loro riflesso nel mare | 11 |
+| Torre | `faro_tower`, visibile da tutta la Scogliera: è la meta | 11 |
+| Grande lente | `faro_lens`, al centro della Lanterna | 15 |
+| Fascio del faro | `beam.gdshader`, luce che spazza la scena, bagliore quando punta chi guarda | 15 |
+
+I pezzi della costa sono già in `tools/blender/make_faro.py`. Shader e fiamma della prova stanno sul branch `prova-notte`: si riportano nel task indicato, con le loro prove. Restano da modellare: interno della Scala, Mago e guardiano, mappa del regno.
+
+La luna più forte (`ROOM_MOON`) vale solo nelle stanze: il finale conserva `NIGHT_SUN`.
+
 ## Fase B. Progressi al sicuro
 
 ### Task 2: Nomi pubblicati e salvataggi della POC congelati
@@ -697,4 +720,27 @@ func test_arthur_gets_a_hint_at_the_edge() -> void          # "Solo il Mago può
 
 ## Esito della prova
 
-Da compilare nel Task 1 e nel Task 7: luce dell'eroe, luce ambientale, luna, raggio della fiamma, ritmo del vento.
+**Task 1, 29 dicembre 2026** (branch `prova-notte`, stanza `rooms/prova_faro.tscn`). In attesa della prova dell'utente.
+
+| Valore | Scelto |
+|---|---|
+| Luce dell'eroe (`KeyLight`) | 1,5 di notte (2,4 di giorno) |
+| Luce ambientale | `NIGHT_AMBIENT` (0,24 0,30 0,70), invariata |
+| Luna nelle stanze (`ROOM_MOON`) | 1,25, nebbia volumetrica 0,12; il finale resta a 0,55 |
+| Densità della nebbia volumetrica | 0,003 |
+| Fiamma | raggio 7, energia 2,5, attenuazione 1,1, colore (1, 0,62, 0,30) |
+
+Fluidità, senza sincronia verticale, a 3024x1890 sul Mac (nessun fotogramma oltre 16,7 ms):
+
+| Punto | Giorno | Notte |
+|---|---|---|
+| Bosco 8,0 / 25,-8 / 44,0 | 129 / 114 / 123 | 120 / 106 / 116 |
+| Cripta 32,0 | 110 | 105 |
+| Costa del faro 7,0 / 41,0 / 62,4 | - | 115 / 122 / 125 |
+
+"Giorno" è misurato su `prova-notte` senza la notte, non sul branch `notte`.
+Nel browser a 1280x720: 120 fps (il massimo dello schermo) nel Bosco di giorno, di notte e, da fermi, sulla costa. Correndo sulla costa, tre singhiozzi fino a 67 ms alla prima comparsa degli effetti: vanno in `warmup.gd` (Task 6 e 11). Telefono non provato.
+
+Da ricordare: accendere e spegnere la fiamma deve fermare l'animazione precedente, altrimenti resta visibile da spenta.
+
+Ritmo del vento: da compilare nel Task 7.
