@@ -1,0 +1,186 @@
+extends Node
+## Tiene insieme le stanze: possiede eroe, telecamera, velo e indicatori, e li porta da una all'altra.
+## Autoload RoomManager.
+
+signal room_changed(room: Room)
+
+const HERO := preload("res://hero/hero.tscn")
+const START_ENTRY := "start"
+const FADE_SECONDS := 0.15
+## Dopo la morte si guarda l'eroe cadere, poi cala il velo.
+const DEATH_SECONDS := 0.9
+const ARRIVAL_SAFE_SECONDS := 0.5
+
+var start_room := "res://rooms/radura.tscn"
+
+var current_room: Room
+var hero: Hero
+var camera: SideCamera
+var transitioning := false
+
+var _veil: ColorRect
+var _scenes: Dictionary[String, PackedScene] = {}
+## Cambia a ogni reset(): le attese rimaste a metà si accorgono di essere vecchie.
+var _run := 0
+
+
+func _ready() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 50
+	add_child(layer)
+	_veil = ColorRect.new()
+	_veil.color = Color(0.02, 0.01, 0.04)
+	_veil.modulate.a = 0.0
+	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(_veil)
+
+
+func _process(delta: float) -> void:
+	if current_room != null and not transitioning:
+		GameState.play_time += delta
+
+
+## Toglie stanza ed eroe, come all'avvio.
+func reset() -> void:
+	_run += 1
+	transitioning = false
+	_veil.modulate.a = 0.0
+	if is_instance_valid(current_room):
+		current_room.free()
+	current_room = null
+	for actor: Node in [hero, camera]:
+		if is_instance_valid(actor):
+			actor.free()
+	hero = null
+	camera = null
+
+
+func start_new_game() -> void:
+	GameState.new_game()
+	GameState.save_game()
+	await go_to(start_room, START_ENTRY, true)
+
+
+## Riprende dall'ultimo checkpoint, con la vita piena.
+func start_from_save() -> void:
+	await respawn()
+
+
+func respawn() -> void:
+	if GameState.checkpoint_room == "":
+		await go_to(start_room, START_ENTRY, true)
+	else:
+		await go_to(GameState.checkpoint_room, GameState.checkpoint_entry, true)
+
+
+## Cambia stanza. Una richiesta mentre si sta già cambiando viene ignorata.
+func go_to(room: String, entry: String, refill := false) -> void:
+	if transitioning:
+		return
+	transitioning = true
+	var run := _run
+	if hero != null:
+		hero.control_enabled = false
+		hero.auto_direction = hero.facing if hero.is_alive() and not refill else 0
+		hero.set_invulnerable(10.0)
+	await _fade(1.0)
+	if run != _run:
+		return
+	var scene := _scene(room)
+	if scene == null:
+		push_warning("Stanza mancante: %s" % room)
+		scene = _scene(start_room)
+		entry = START_ENTRY
+	if is_instance_valid(current_room):
+		current_room.free()
+	current_room = scene.instantiate()
+	add_child(current_room)
+	_place(entry, refill)
+	await get_tree().physics_frame
+	if run != _run:
+		return
+	transitioning = false
+	hero.control_enabled = true
+	room_changed.emit(current_room)
+	_prepare_neighbours()
+	await _fade(0.0)
+
+
+## Una stanza avviata da sola nell'editor: si gioca con tutte le armi e senza salvare.
+func adopt(room: Room) -> void:
+	if current_room != null or transitioning or not is_instance_valid(room):
+		return
+	GameState.save_enabled = false
+	GameState.set_flag("sword")
+	GameState.set_flag("hammer")
+	current_room = room
+	_place("", true)
+	room_changed.emit(room)
+
+
+func _place(entry: String, refill: bool) -> void:
+	if hero == null:
+		hero = HERO.instantiate()
+		add_child(hero)
+		hero.died.connect(_on_hero_died)
+		hero.fell.connect(_on_hero_fell)
+		camera = SideCamera.new()
+		camera.target = hero
+		add_child(camera)
+	equip_hero()
+	if refill:
+		hero.health.reset()
+	var at := current_room.entry(entry)
+	if at != null:
+		hero.appear(at.global_position, at.facing)
+	hero.set_invulnerable(ARRIVAL_SAFE_SECONDS)
+	camera.bounds = current_room.bounds
+	camera.make_current()
+	camera.snap()
+
+
+## Allinea armi e vita massima dell'eroe ai progressi.
+func equip_hero() -> void:
+	hero.has_sword = GameState.has_flag("sword")
+	hero.has_hammer = GameState.has_flag("hammer")
+	hero.health.set_max(GameState.max_points())
+
+
+func _on_hero_died() -> void:
+	GameState.deaths += 1
+	GameState.save_game()
+	var run := _run
+	await get_tree().create_timer(DEATH_SECONDS).timeout
+	if run == _run:
+		respawn()
+
+
+func _on_hero_fell() -> void:
+	_veil.modulate.a = 1.0
+	camera.snap()
+	_fade(0.0, 0.35)
+
+
+func _fade(alpha: float, seconds := FADE_SECONDS) -> void:
+	var tween := create_tween()
+	tween.tween_property(_veil, "modulate:a", alpha, seconds)
+	await tween.finished
+
+
+func _scene(path: String) -> PackedScene:
+	if path not in _scenes:
+		if not ResourceLoader.exists(path, "PackedScene"):
+			return null
+		if ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+			_scenes[path] = ResourceLoader.load_threaded_get(path)
+		else:
+			_scenes[path] = load(path)
+	return _scenes[path]
+
+
+## Carica in sottofondo le stanze vicine, così il passaggio è immediato.
+func _prepare_neighbours() -> void:
+	for way: RoomExit in current_room.find_children("*", "RoomExit", true, false):
+		if way.target_room not in _scenes and ResourceLoader.exists(way.target_room, "PackedScene"):
+			ResourceLoader.load_threaded_request(way.target_room)

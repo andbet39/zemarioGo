@@ -3,6 +3,9 @@ extends CharacterBody3D
 ## L'eroe: corsa, salto, attacchi e colpi subiti. I valori si regolano dall'editor.
 
 signal died()
+## Caduto in un vuoto e riportato sul terreno sicuro.
+signal fell()
+signal hurt()
 
 ## Fa combaciare i passi dell'animazione con la velocità di corsa.
 const RUN_ANIMATION_SPEED := 1.6
@@ -27,6 +30,9 @@ const HURT_INVULNERABLE_SECONDS := 1.0
 const BLINK_SECONDS := 0.07
 ## Quanto prima della fine di un attacco si può premere il successivo.
 const ATTACK_BUFFER := 0.1
+## Ogni quanto si ricorda il terreno sicuro, e quanto dev'essere largo.
+const SAFE_CHECK_SECONDS := 0.2
+const SAFE_HALF_WIDTH := 1.0
 
 
 ## Tempi e forza di un attacco. `strike_from` e `strike_to`: quando la zona d'attacco è attiva.
@@ -84,6 +90,10 @@ static var hammer_attack := Attack.new(&"hammer", &"Attack_Hammer", Hit.Type.HAM
 
 var facing := 1
 var control_enabled := true
+## Con i comandi sospesi l'eroe può correre da solo, per esempio attraversando un'uscita.
+var auto_direction := 0
+## Dove torna chi cade in un vuoto.
+var last_safe_position := Vector3.ZERO
 
 var _coyote_left := 0.0
 var _buffer_left := 0.0
@@ -101,6 +111,7 @@ var _freeze_left := 0.0
 var _stun_left := 0.0
 var _invulnerable_left := 0.0
 var _blinking := false
+var _safe_wait := 0.0
 
 @onready var visual: CharacterVisual = $Visual
 @onready var health: Health = $Health
@@ -129,6 +140,7 @@ func _physics_process(delta: float) -> void:
 	var gravity := gravity_up if velocity.y > 0.0 else gravity_down
 	velocity.y = maxf(velocity.y - gravity * delta, -max_fall)
 	move_and_slide()
+	_remember_ground(delta)
 	_animate()
 	# L'erba si piega dove passa l'eroe.
 	RenderingServer.global_shader_parameter_set(&"hero_position", global_position)
@@ -155,8 +167,45 @@ func take_hit(hit: Hit) -> Hit.Result:
 	visual.flash()
 	set_invulnerable(HURT_INVULNERABLE_SECONDS)
 	_blinking = true
+	hurt.emit()
 	health.damage(hit.damage)
 	return Hit.Result.HURT
+
+
+## Caduta in un vuoto: costa mezzo cuore e riporta sul terreno sicuro.
+func fall() -> void:
+	if not is_alive():
+		return
+	hurt.emit()
+	health.damage(1)
+	appear(last_safe_position, facing)
+	if is_alive():
+		set_invulnerable(HURT_INVULNERABLE_SECONDS)
+		_blinking = true
+		fell.emit()
+
+
+## Compare in un punto, fermo e senza strascichi di ciò che stava facendo.
+func appear(at: Vector3, direction: int) -> void:
+	_cancel_attack()
+	position = at + Vector3(0.0, 0.05, 0.0)
+	last_safe_position = at
+	velocity = Vector3.ZERO
+	facing = direction
+	auto_direction = 0
+	_stun_left = 0.0
+	_freeze_left = 0.0
+	_buffer_left = 0.0
+	_queue_left = 0.0
+	_invulnerable_left = 0.0
+	_blinking = false
+	_was_grounded = true
+	visual.visible = true
+	visual.set_paused(false)
+	if is_alive():
+		visual.stop_action()
+	visual.set_facing(facing)
+	reset_physics_interpolation()
 
 
 ## Spinge l'eroe lontano da `source_x` e gli toglie i comandi per `stun` secondi.
@@ -295,6 +344,20 @@ func _show_weapons() -> void:
 		visual.clear(BACK)
 
 
+## Il terreno sicuro è largo e fermo: né un bordo, né qualcosa che si muove o crolla.
+func _remember_ground(delta: float) -> void:
+	_safe_wait -= delta
+	if _safe_wait > 0.0 or not is_on_floor() or not is_alive():
+		return
+	_safe_wait = SAFE_CHECK_SECONDS
+	for side: float in [-SAFE_HALF_WIDTH, SAFE_HALF_WIDTH]:
+		var from := global_position + Vector3(side, 0.3, 0.0)
+		var found := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 0.7, 1))
+		if found.is_empty() or not found.collider is TerrainBlock:
+			return
+	last_safe_position = global_position
+
+
 func _die() -> void:
 	visual.play_action(&"Death_A", visual.library().get_animation(&"Death_A").length)
 	died.emit()
@@ -304,6 +367,8 @@ func _run(delta: float) -> void:
 	if _stun_left > 0.0:
 		return
 	var direction := signf(Input.get_axis("move_left", "move_right")) if _can_move() else 0.0
+	if not control_enabled and is_alive():
+		direction = auto_direction
 	# Durante un attacco non ci si gira: il colpo va dove è partito.
 	if direction != 0.0 and _attack == null:
 		facing = int(direction)

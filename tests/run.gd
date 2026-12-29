@@ -8,11 +8,14 @@ var _fail := 0
 
 
 func _ready() -> void:
+	# Gli autoload sono attivi anche qui: i test non devono toccare la partita vera.
+	GameState.save_path = "user://test_%d.json" % OS.get_process_id()
 	var args := OS.get_cmdline_user_args()
 	var filter := args[0] if args.size() > 0 else ""
 	for file in DirAccess.get_files_at("res://tests"):
 		if file.begins_with("test_") and file.ends_with(".gd") and file != "test_case.gd" and (filter == "" or filter in file):
 			await _run_file(file)
+	_reset()
 	print("%d ok, %d fail" % [_ok, _fail])
 	get_tree().quit(1 if _fail > 0 or _ok == 0 else 0)
 
@@ -21,6 +24,15 @@ func _physics_process(_delta: float) -> void:
 	if Engine.get_physics_frames() > MAX_FRAMES:
 		print("FALLITO: tempo scaduto")
 		get_tree().quit(1)
+
+
+func _reset() -> void:
+	RoomManager.reset()
+	GameState.save_enabled = true
+	GameState.new_game()
+	for path in [GameState.save_path, GameState.save_path + ".tmp"]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
 
 
 func _run_file(file: String) -> void:
@@ -33,6 +45,7 @@ func _run_file(file: String) -> void:
 		var test: String = method.name
 		if not test.begins_with("test_"):
 			continue
+		_reset()
 		var case: TestCase = script.new()
 		add_child(case)
 		await get_tree().physics_frame

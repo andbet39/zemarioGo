@@ -39,6 +39,8 @@ var _corpse_left := 0.0
 
 
 func _ready() -> void:
+	if defeat_flag != "" and GameState.has_flag(defeat_flag):
+		queue_free()
 	add_to_group("enemies")
 	home_x = global_position.x
 	health.died.connect(_die)
@@ -146,6 +148,8 @@ func _die() -> void:
 	_leave(DUST, 0.3)
 	if randf() < drop_chance:
 		_leave(HEART, body_height * 0.5)
+	if defeat_flag != "":
+		GameState.set_flag(defeat_flag)
 	defeated.emit()
 
 

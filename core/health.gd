@@ -27,6 +27,12 @@ func heal(n: int) -> void:
 	_set_points(points + n)
 
 
+## Cambia il massimo; i punti in più di quello si perdono.
+func set_max(value: int) -> void:
+	max_points = value
+	_set_points(points)
+
+
 func reset() -> void:
 	_set_points(max_points)
 
