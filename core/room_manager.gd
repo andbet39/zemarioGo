@@ -241,10 +241,11 @@ func slow_motion(factor: float, seconds: float) -> void:
 		Engine.time_scale = 1.0
 
 
-## Allinea armi e vita massima dell'eroe ai progressi.
+## Allinea personaggio, armi e vita massima dell'eroe ai progressi.
 func equip_hero() -> void:
 	hero.has_sword = GameState.has_flag("sword")
 	hero.has_hammer = GameState.has_flag("hammer")
+	hero.set_character(GameState.character)
 	hero.health.set_max(GameState.max_points())
 
 

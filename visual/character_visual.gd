@@ -65,6 +65,24 @@ static func library() -> AnimationLibrary:
 
 func _ready() -> void:
 	rotation.y = _target_yaw
+	_build()
+
+
+## Mette un altro modello al posto di questo, nella stessa posa. Gli oggetti in mano vanno rimessi.
+func change_model(scene: PackedScene) -> void:
+	model = scene
+	if not is_node_ready():
+		return
+	var speed: float = _tree.get("parameters/base_speed/scale")
+	_root.free()
+	_slots.clear()
+	_action_left = 0.0
+	_build()
+	set_base(base, speed)
+	set_guard(_guarding)
+
+
+func _build() -> void:
 	_root = model.instantiate()
 	add_child(_root)
 	for mesh: MeshInstance3D in _root.find_children("*", "MeshInstance3D", true, false):

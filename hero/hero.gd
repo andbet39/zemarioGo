@@ -11,14 +11,9 @@ signal hurt()
 const RUN_ANIMATION_SPEED := 1.6
 const LAND_SECONDS := 0.25
 
-const SWORD := preload("res://KayKit_Adventurers_2.0_FREE/Assets/gltf/sword_1handed.gltf")
-const HAMMER := preload("res://assets/props/hammer.glb")
-const SLASH := preload("res://visual/fx/slash.tscn")
 const DUST := preload("res://visual/fx/dust.tscn")
 const HAND := &"handslot.r"
 const BACK := &"chest"
-## Il martello a riposo: di traverso sulla schiena, con la testa in basso.
-const HAMMER_ON_BACK := Transform3D(Basis(Vector3(0, 0, 1), deg_to_rad(145.0)), Vector3(-0.3, 0.52, -0.4))
 
 const BOUNCE_SPEED := 14.0
 const KNOCKBACK := Vector2(7.0, 8.0)
@@ -49,8 +44,10 @@ class Attack:
 	var strike_to: float
 	## Sospensione di chi colpisce e chi è colpito: dà peso al colpo.
 	var freeze: float
+	## Pesante: si parte solo da terra e si sta fermi fino alla fine.
+	var heavy: bool
 
-	func _init(p_action: StringName, p_clip: StringName, p_type: Hit.Type, p_damage: int, p_seconds: float, p_from: float, p_to: float, p_freeze: float) -> void:
+	func _init(p_action: StringName, p_clip: StringName, p_type: Hit.Type, p_damage: int, p_seconds: float, p_from: float, p_to: float, p_freeze: float, p_heavy := false) -> void:
 		action = p_action
 		clip = p_clip
 		type = p_type
@@ -59,10 +56,11 @@ class Attack:
 		strike_from = p_from
 		strike_to = p_to
 		freeze = p_freeze
+		heavy = p_heavy
 
 
 static var sword_attack := Attack.new(&"sword", &"Attack_Sword", Hit.Type.SWORD, 1, 0.35, 0.08, 0.20, 0.04)
-static var hammer_attack := Attack.new(&"hammer", &"Attack_Hammer", Hit.Type.HAMMER, 2, 0.70, 0.35, 0.50, 0.07)
+static var hammer_attack := Attack.new(&"hammer", &"Attack_Hammer", Hit.Type.HAMMER, 2, 0.70, 0.35, 0.50, 0.07, true)
 
 @export_group("Corsa")
 @export var run_speed := 8.5
@@ -85,12 +83,14 @@ static var hammer_attack := Attack.new(&"hammer", &"Attack_Hammer", Hit.Type.HAM
 @export var has_sword := false:
 	set(value):
 		has_sword = value
-		_show_weapons()
+		_dress()
 @export var has_hammer := false:
 	set(value):
 		has_hammer = value
-		_show_weapons()
+		_dress()
 
+## Chi è adesso: modello, armi e colpi.
+var character := Character.make(Character.FIRST)
 var facing := 1
 var control_enabled := true
 ## Con i comandi sospesi l'eroe può correre da solo, per esempio attraversando un'uscita.
@@ -120,15 +120,16 @@ var _fall_speed := 0.0
 
 @onready var visual: CharacterVisual = $Visual
 @onready var health: Health = $Health
-@onready var _hitboxes: Dictionary[Attack, Hitbox] = {sword_attack: $SwordBox, hammer_attack: $HammerBox}
+## Nello stesso ordine dei colpi del personaggio.
+@onready var _hitboxes: Array[Hitbox] = [$SwordBox, $HammerBox]
 
 
 func _ready() -> void:
 	add_to_group("hero")
 	health.died.connect(_die)
-	for attack in _hitboxes:
-		_hitboxes[attack].landed.connect(_on_landed.bind(attack))
-	_show_weapons()
+	for i in _hitboxes.size():
+		_hitboxes[i].landed.connect(_on_landed.bind(i))
+	_dress()
 
 
 func _physics_process(delta: float) -> void:
@@ -152,6 +153,20 @@ func _physics_process(delta: float) -> void:
 	_animate()
 	# L'erba si piega dove passa l'eroe.
 	RenderingServer.global_shader_parameter_set(&"hero_position", global_position)
+
+
+## Diventa un altro personaggio, sul posto.
+func set_character(id: String) -> void:
+	_cancel_attack()
+	var changed := Character.make(id)
+	if changed.id != character.id:
+		character = changed
+		visual.change_model(character.model)
+	_dress()
+
+
+func hitbox(attack: Attack) -> Hitbox:
+	return _hitboxes[character.attacks.find(attack)]
 
 
 func is_alive() -> bool:
@@ -249,7 +264,7 @@ func _read_buttons() -> void:
 		return
 	if Input.is_action_just_pressed("jump"):
 		_buffer_left = jump_buffer
-	for attack: Attack in _hitboxes:
+	for attack in character.attacks:
 		if Input.is_action_just_pressed(attack.action):
 			_queued = attack
 			_queue_left = ATTACK_BUFFER
@@ -259,9 +274,9 @@ func _can_command() -> bool:
 	return control_enabled and is_alive()
 
 
-## Durante il martello e subito dopo un colpo l'eroe non risponde ai comandi.
+## Durante un colpo pesante e subito dopo un colpo l'eroe non risponde ai comandi.
 func _can_move() -> bool:
-	return _can_command() and _stun_left <= 0.0 and _attack != hammer_attack
+	return _can_command() and _stun_left <= 0.0 and (_attack == null or not _attack.heavy)
 
 
 func _tick_hurt(delta: float) -> void:
@@ -279,15 +294,11 @@ func _fight(delta: float) -> void:
 			_strike()
 		if _attack_time >= _attack.seconds:
 			_attack = null
-			_show_weapons()
-	if _attack == null and _queue_left > 0.0 and _can_move() and _owns(_queued):
-		if _queued != hammer_attack or is_on_floor():
+			_dress()
+	if _attack == null and _queue_left > 0.0 and _can_move() and character.owns(self, _queued):
+		if not _queued.heavy or is_on_floor():
 			_start(_queued)
 	_queue_left -= delta
-
-
-func _owns(attack: Attack) -> bool:
-	return has_sword if attack == sword_attack else has_hammer
 
 
 func _start(attack: Attack) -> void:
@@ -296,45 +307,33 @@ func _start(attack: Attack) -> void:
 	_struck = false
 	_queue_left = 0.0
 	_landing = false
-	_show_weapons()
+	_dress()
 	visual.play_action(attack.clip, attack.seconds, true)
-	if attack == hammer_attack:
+	if attack.heavy:
 		Sound.play(&"swing_heavy", -4.0)
 
 
 func _strike() -> void:
 	_struck = true
-	var box := _hitboxes[_attack]
-	box.activate(_attack.damage, _attack.type, _attack.strike_to - _attack.strike_from)
-	if _attack == sword_attack:
-		var slash: Node3D = SLASH.instantiate()
-		slash.position = Vector3(facing * 0.1, 1.1, 0.5)
-		slash.scale.x = facing
-		add_child(slash)
-		Sound.play(&"swing", -5.0, 0.12)
-	else:
-		var dust: Node3D = DUST.instantiate()
-		dust.position = position + Vector3(facing * 1.7, 0.1, 0.2)
-		get_parent().add_child(dust)
-		Sound.play(&"slam", -4.0)
-		SideCamera.shake_from(self, 0.15, 0.2)
+	character.strike(self, _attack)
 
 
 func _cancel_attack() -> void:
 	if _attack == null:
 		return
-	_hitboxes[_attack].deactivate()
+	hitbox(_attack).deactivate()
 	_attack = null
 	_queue_left = 0.0
 	visual.stop_action()
-	_show_weapons()
+	_dress()
 
 
-func _on_landed(result: Hit.Result, target: Node, attack: Attack) -> void:
+func _on_landed(result: Hit.Result, target: Node, index: int) -> void:
 	if result == Hit.Result.IGNORED:
 		return
+	var attack := character.attacks[index]
 	var pause := attack.freeze
-	if result == Hit.Result.BLOCKED and attack == sword_attack:
+	if result == Hit.Result.BLOCKED and not attack.heavy:
 		# Parato: si rimbalza indietro, così si capisce che il colpo è arrivato ma non è servito.
 		pause = PARRIED_FREEZE
 		push_from((target as Node3D).global_position.x, PARRIED_PUSH, PARRIED_STUN_SECONDS)
@@ -343,21 +342,9 @@ func _on_landed(result: Hit.Result, target: Node, attack: Attack) -> void:
 		target.freeze(pause)
 
 
-## Spada in mano e martello sulla schiena; durante la martellata il contrario.
-func _show_weapons() -> void:
-	if not is_node_ready():
-		return
-	var swinging := _attack == hammer_attack
-	if swinging:
-		visual.attach(HAND, HAMMER)
-	elif has_sword:
-		visual.attach(HAND, SWORD)
-	else:
-		visual.clear(HAND)
-	if has_hammer and not swinging:
-		visual.attach(BACK, HAMMER, HAMMER_ON_BACK)
-	else:
-		visual.clear(BACK)
+func _dress() -> void:
+	if is_node_ready():
+		character.dress(self, _attack)
 
 
 ## Passi e atterraggi: suono e un po' di polvere.
@@ -415,7 +402,7 @@ func _run(delta: float) -> void:
 	# Durante un attacco non ci si gira: il colpo va dove è partito.
 	if direction != 0.0 and _attack == null:
 		facing = int(direction)
-	for box: Hitbox in _hitboxes.values():
+	for box: Hitbox in _hitboxes:
 		box.position.x = absf(box.position.x) * facing
 	velocity.x = move_toward(velocity.x, direction * run_speed, run_speed / acceleration_time * delta)
 

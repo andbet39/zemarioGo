@@ -5,8 +5,6 @@ extends CanvasLayer
 
 const INK := Color(1.0, 0.86, 0.66)
 const SHADE := Color(0.06, 0.02, 0.1)
-const STEEL := Color(0.95, 0.93, 0.97)
-const BRONZE := Color(0.9, 0.66, 0.42)
 ## Centro rispetto all'angolo basso (o alto, per la pausa) del proprio lato, e raggio.
 const BUTTONS := {
 	"left": {"at": Vector2(108, -104), "radius": 66.0, "action": &"move_left"},
@@ -67,8 +65,9 @@ func is_shown() -> bool:
 
 func visible_buttons() -> Array[String]:
 	var names: Array[String] = []
+	var owned := Character.owned_actions(GameState.character)
 	for id: String in BUTTONS:
-		if id in ["sword", "hammer"] and not GameState.has_flag(id):
+		if id in ["sword", "hammer"] and id not in owned:
 			continue
 		names.append(id)
 	return names
@@ -192,13 +191,8 @@ func _draw_icon(id: String, at: Vector2, s: float, alpha: float) -> void:
 			_sheet.draw_colored_polygon(_shape(at, s, [Vector2(24 * way, 0), Vector2(-14 * way, -25), Vector2(-14 * way, 25)]), ink)
 		"jump":
 			_sheet.draw_colored_polygon(_shape(at, s, [Vector2(0, -28), Vector2(26, 0), Vector2(10, 0), Vector2(10, 24), Vector2(-10, 24), Vector2(-10, 0), Vector2(-26, 0)]), ink)
-		"sword":
-			_stroke(at, s, Vector2(-14, 14), Vector2(24, -24), 9.0, Color(STEEL, alpha))
-			_stroke(at, s, Vector2(-21, 3), Vector2(-3, 21), 7.0, Color(BRONZE, alpha))
-			_stroke(at, s, Vector2(-25, 25), Vector2(-15, 15), 7.0, Color(BRONZE, alpha))
-		"hammer":
-			_stroke(at, s, Vector2(-24, 26), Vector2(9, -9), 7.0, Color(BRONZE, alpha))
-			_stroke(at, s, Vector2(-8, -24), Vector2(24, 8), 21.0, Color(STEEL, alpha))
+		"sword", "hammer":
+			RoomManager.hero.character.draw_icon(_sheet, id, at, s, alpha)
 		"pause":
 			for x: float in [-11.0, 11.0]:
 				_stroke(at, s, Vector2(x, -17), Vector2(x, 17), 11.0, ink)
