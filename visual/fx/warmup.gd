@@ -8,6 +8,7 @@ const SCENES: Array[PackedScene] = [
 	preload("res://visual/fx/sparks.tscn"),
 	preload("res://visual/fx/glint.tscn"),
 	preload("res://visual/fx/gather.tscn"),
+	preload("res://visual/fx/orb_pop.tscn"),
 ]
 
 

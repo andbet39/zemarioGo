@@ -1,7 +1,7 @@
 """Animazioni di attacco per lo scheletro Rig_Medium dei pacchetti KayKit.
 
 Uso: source tools/env.sh
-     $BLENDER -b --python-exit-code 1 --python tools/blender/make_attacks.py
+     $BLENDER -b --factory-startup --python-exit-code 1 --python tools/blender/make_attacks.py
 
 Le pose sono descritte da ciò che si vede: dove sta la mano destra, dove punta l'arma, quanto si
 piega il busto. Gli angoli delle ossa si calcolano da lì. Le gambe non hanno tracce, così il gioco
@@ -18,17 +18,21 @@ from mathutils import Matrix, Quaternion, Vector
 ROOT = Path(__file__).resolve().parents[2]
 KNIGHT = ROOT / "KayKit_Adventurers_2.0_FREE/Characters/gltf/Knight.glb"
 GENERAL = ROOT / "KayKit_Adventurers_2.0_FREE/Animations/gltf/Rig_Medium/Rig_Medium_General.glb"
-OUT = ROOT / "assets/animations/attacks.glb"
+OUT = ROOT / "assets/animations"
 FPS = 60
 BONES = ["spine", "chest", "head"] + [f"{b}.{s}" for s in "lr" for b in ("upperarm", "lowerarm", "wrist", "hand")]
 
 
-def pose(hand=None, weapon=None, bend=0, twist=0, look=0, turn=0, grip=None, elbow=(-0.6, 0.5, -0.6), shield=None):
+def pose(hand=None, weapon=None, bend=0, twist=0, look=0, turn=0, grip=None, elbow=(-0.6, 0.5, -0.6), shield=None, sit=None):
     """hand: mano destra (senza, resta a riposo). weapon: direzione dell'arma. bend: busto in avanti, twist: busto verso destra.
     look e turn: lo stesso per la testa. grip: distanza della mano sinistra lungo il manico, se lo impugna.
+    sit: apertura delle ginocchia, per chi sta seduto: le cosce vanno in avanti, gli stinchi in giù.
     shield: posizione e direzione verso l'alto dello scudo nella mano sinistra, rivolto in avanti."""
     return dict(hand=hand, weapon=weapon, bend=bend, twist=twist, look=look, turn=turn, grip=grip, elbow=elbow,
-                shield=shield)
+                shield=shield, sit=sit)
+
+
+LEGS = [f"{b}.{s}" for s in "lr" for b in ("upperleg", "lowerleg", "foot")]
 
 
 GUARD = pose(shield=((0.06, -0.52, 0.95), (0, 0, 1)))
@@ -73,6 +77,16 @@ CLIPS = {
     }),
 }
 
+# In un file a parte: qui si muovono anche le gambe, che gli attacchi devono lasciare libere.
+POSES = {
+    # Il re addormentato sul trono: testa china, respiro lento.
+    "Throne": (4.00, {
+        0.0: pose((-0.62, -0.42, 0.92), (0, -1, 0.1), bend=10, look=34, turn=6, sit=0.30, elbow=(-0.8, 0.4, -0.3)),
+        0.50: pose((-0.63, -0.42, 0.93), (0, -1, 0.12), bend=7, look=31, turn=7, sit=0.32, elbow=(-0.8, 0.4, -0.3)),
+        1.0: pose((-0.62, -0.42, 0.92), (0, -1, 0.1), bend=10, look=34, turn=6, sit=0.30, elbow=(-0.8, 0.4, -0.3)),
+    }),
+}
+
 
 class Rig:
     def __init__(self, armature, rest_pose):
@@ -105,6 +119,11 @@ class Rig:
         torso("spine", p["bend"] * 0.6, p["twist"] * 0.5)
         torso("chest", p["bend"], p["twist"])
         torso("head", p["look"], p["turn"])
+        if p["sit"] is not None:
+            for side, s in (("l", 1), ("r", -1)):
+                for name, way in ((f"upperleg.{side}", (s * p["sit"], -1, 0.05)), (f"lowerleg.{side}", (0, -0.08, -1)), (f"foot.{side}", (0, -1, -0.35))):
+                    base = (world[self.bones[name].parent.name] @ self.local(name)).to_quaternion()
+                    aim(name, (base @ Vector((0, 1, 0))).rotation_difference(Vector(way)) @ base)
         if p["shield"] is not None:
             at, up = (Vector(v) for v in p["shield"])
             # Lo scudo è legato all'avambraccio: guarda avanti quando il braccio passa davanti al petto.
@@ -170,7 +189,7 @@ def clear():
             data.remove(item)
 
 
-def main():
+def main(file, clips):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.scene.render.fps = FPS
     rest_pose = read_rest_pose()
@@ -183,9 +202,9 @@ def main():
         bpy.data.actions.remove(action)
     rig = Rig(armature, rest_pose)
     armature.animation_data_create()
-    for name in BONES:
+    for name in BONES + LEGS:
         armature.pose.bones[name].rotation_mode = "QUATERNION"
-    for clip, (seconds, poses) in CLIPS.items():
+    for clip, (seconds, poses) in clips.items():
         print(clip)
         armature.animation_data.action = bpy.data.actions.new(clip)
         last = {}
@@ -202,10 +221,11 @@ def main():
         track.name = clip
         track.strips.new(clip, 0, action).name = clip
         armature.animation_data.action = None
-    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     bpy.ops.export_scene.gltf(
-        filepath=str(OUT), export_format="GLB", export_animations=True, export_animation_mode="NLA_TRACKS",
+        filepath=str(OUT / f"{file}.glb"), export_format="GLB", export_animations=True, export_animation_mode="NLA_TRACKS",
         export_optimize_animation_size=True, export_optimize_animation_keep_anim_armature=False)
 
 
-main()
+main("attacks", CLIPS)
+main("poses", POSES)

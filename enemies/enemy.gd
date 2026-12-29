@@ -6,7 +6,6 @@ extends CharacterBody3D
 signal defeated()
 
 const GRAVITY := 60.0
-const HALF_WIDTH := 0.4
 const HERO_HALF_WIDTH := 0.4
 const HERO_HEIGHT := 2.2
 ## Un salto in testa perdona un po' di mira.
@@ -27,6 +26,7 @@ const HEART := preload("res://world/heart_drop.tscn")
 ## Distanza massima dal punto di partenza; 0 = nessun limite.
 @export var zone_half_width := 0.0
 @export var body_height := 2.2
+@export var half_width := 0.4
 @export var facing := -1
 
 var home_x := 0.0
@@ -117,7 +117,7 @@ func _is_blocked(direction: int, speed: float) -> bool:
 		return true
 	if test_move(global_transform.translated(Vector3(0.0, 0.1, 0.0)), Vector3(direction * (step + 0.1), 0.0, 0.0)):
 		return true
-	var ahead := global_position + Vector3(direction * (HALF_WIDTH + 0.1), 0.3, 0.0)
+	var ahead := global_position + Vector3(direction * (half_width + 0.1), 0.3, 0.0)
 	var ray := PhysicsRayQueryParameters3D.create(ahead, ahead + Vector3(0.0, -0.9, 0.0), collision_mask)
 	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
@@ -133,13 +133,13 @@ func _touch_hero() -> void:
 		return
 	var away := absf(hero.global_position.x - global_position.x)
 	var feet := hero.global_position.y - global_position.y
-	if feet > body_height or feet < -HERO_HEIGHT or away > HALF_WIDTH + HERO_HALF_WIDTH + STOMP_MARGIN:
+	if feet > body_height or feet < -HERO_HEIGHT or away > half_width + HERO_HALF_WIDTH + STOMP_MARGIN:
 		return
 	if hero.velocity.y < 0.0 and feet > body_height * STOMP_FROM:
 		hero.bounce()
 		hero.set_invulnerable(STOMP_SAFE_SECONDS)
 		take_hit(Hit.new(1, Hit.Type.STOMP, hero.global_position.x))
-	elif away < HALF_WIDTH + HERO_HALF_WIDTH and contact_damage > 0:
+	elif away < half_width + HERO_HALF_WIDTH and contact_damage > 0:
 		hero.take_hit(Hit.new(contact_damage, Hit.Type.ENEMY, global_position.x))
 
 

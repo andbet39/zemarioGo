@@ -252,6 +252,26 @@ def soul_orb():
     p.build(False)
 
 
+@piece
+def shards():
+    """Cresta dell'onda d'urto: lastre di pavimento sollevate, con la luce sotto. Alta 1.1."""
+    p = new("shards", 27, 0)
+    for k, (x, z, h, lean) in enumerate(((-0.42, 0.25, 0.7, -14), (0.0, -0.1, 1.1, 8), (0.45, 0.3, 0.8, 22), (0.2, 0.65, 0.5, 12), (-0.2, 0.7, 0.55, -8))):
+        with p.at(x, h * 0.4, z, rz=-lean, ry=20 * k):
+            p.box((0, 0, 0), (0.46, h, 0.32), p.pick(STONE + PALE), 0.05, 0.12, taper=0.35, rough=0.04)
+    p.lathe([(0.75, 0.0), (0.4, 0.14), (0.02, 0.2)], AMBER, 7, layer="glow")
+    p.build(False)
+
+
+@piece
+def fallen_block():
+    """Concio che si stacca dalla volta, largo 1.3. Origine al centro."""
+    p = new("fallen_block", 29, 0)
+    p.box((0, 0, 0), (1.3, 1.0, 1.1), p.pick(STONE), 0.1, 0.14, rough=0.08)
+    p.box((0.1, 0.62, 0), (0.7, 0.4, 0.6), p.pick(DARK), 0.08, 0.14, rough=0.08)
+    p.build(False)
+
+
 # ---------------------------------------------------------------- resti di giganti e rovine
 
 @piece

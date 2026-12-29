@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://enemies/armored.tscn" id="1"]
+[ext_resource type="Script" path="res://enemies/boss.gd" id="2"]
+[ext_resource type="PackedScene" path="res://KayKit_Adventurers_2.0_FREE/Assets/gltf/axe_2handed.gltf" id="3"]
+
+[sub_resource type="BoxShape3D" id="body"]
+size = Vector3(1.6, 4, 1)
+
+[sub_resource type="BoxShape3D" id="axe"]
+size = Vector3(4, 3.4, 1.5)
+
+[node name="Boss" instance=ExtResource("1")]
+script = ExtResource("2")
+speed = 2.6
+attack_range = 4.0
+attack_damage = 2
+attack_seconds = 1.1
+pause_seconds = 1.2
+attack_impact_seconds = 0.66
+weapon = ExtResource("3")
+defeat_flag = "boss"
+drop_chance = 0.0
+zone_half_width = 0.0
+body_height = 4.0
+half_width = 0.8
+
+[node name="Body" parent="." index="0"]
+position = Vector3(0, 2, 0)
+shape = SubResource("body")
+
+[node name="Visual" parent="." index="1"]
+scale = Vector3(1.8, 1.8, 1.8)
+
+[node name="Health" parent="." index="2"]
+max_points = 24
+
+[node name="Shape" parent="Hurtbox" index="0"]
+position = Vector3(0, 2, 0)
+shape = SubResource("body")
+
+[node name="AxeBox" parent="." index="4"]
+position = Vector3(2.2, 1.7, 0)
+
+[node name="Shape" parent="AxeBox" index="0"]
+shape = SubResource("axe")

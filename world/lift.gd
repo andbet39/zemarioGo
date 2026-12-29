@@ -18,6 +18,15 @@ func _ready() -> void:
 	_time = phase * _lap()
 
 
+func start_position() -> Vector3:
+	return _start
+
+
+## Secondi che restano alla sosta di partenza; 0 se è già in viaggio.
+func time_to_leave() -> float:
+	return maxf(wait_seconds - _time, 0.0)
+
+
 func _physics_process(delta: float) -> void:
 	_time = fmod(_time + delta, _lap())
 	var ride := _ride()

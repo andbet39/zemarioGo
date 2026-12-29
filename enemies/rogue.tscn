@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://enemies/enemy.tscn" id="1"]
+[ext_resource type="Script" path="res://enemies/rogue.gd" id="2"]
+[ext_resource type="PackedScene" path="res://KayKit_Skeletons_1.1_FREE/characters/gltf/Skeleton_Rogue.glb" id="3"]
+
+[node name="Rogue" instance=ExtResource("1")]
+script = ExtResource("2")
+
+[node name="Visual" parent="."]
+model = ExtResource("3")
+
+[node name="Health" parent="."]
+max_points = 2

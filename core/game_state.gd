@@ -7,6 +7,8 @@ signal flag_set(id: String)
 
 const BASE_POINTS := 6
 const HEART_POINTS := 2
+## Quante faville ci sono in tutto il mondo.
+const EMBERS := 12
 
 var save_path := "user://save.json"
 var save_enabled := true

@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://tests/fixtures/objects.tscn" id="a"]
+[ext_resource type="PackedScene" path="res://enemies/boss.tscn" id="b"]
+[ext_resource type="PackedScene" path="res://enemies/mage.tscn" id="m"]
+[ext_resource type="PackedScene" path="res://enemies/rogue.tscn" id="r"]
+[ext_resource type="PackedScene" path="res://assets/world/throne.glb" id="t"]
+[ext_resource type="PackedScene" path="res://world/terrain_block.tscn" id="k"]
+[ext_resource type="Script" path="res://world/room.gd" id="1"]
+[ext_resource type="PackedScene" path="res://world/scenery/backdrop.tscn" id="bd"]
+
+[node name="Monsters" type="Node3D"]
+script = ExtResource("1")
+bounds = Rect2(-4, -5, 60, 17)
+
+[node name="Backdrop" parent="." instance=ExtResource("bd")]
+
+[node name="Ground" parent="." instance=ExtResource("k")]
+position = Vector3(-6, 0, 0)
+cells = Vector2i(32, 1)
+style = 1
+
+[node name="Throne" parent="." instance=ExtResource("t")]
+position = Vector3(12, 0, -6)
+
+[node name="Boss" parent="." instance=ExtResource("b")]
+position = Vector3(12, 0.05, 0)
+throne = Vector3(0, 2.1, -5.4)
+
+[node name="Mage" parent="." instance=ExtResource("m")]
+position = Vector3(30, 0.05, 0)
+
+[node name="Rogue" parent="." instance=ExtResource("r")]
+position = Vector3(44, 0.05, 0)
+speed = 0.0

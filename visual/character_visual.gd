@@ -7,10 +7,11 @@ const LIBRARIES := [
 	"res://KayKit_Adventurers_2.0_FREE/Animations/gltf/Rig_Medium/Rig_Medium_General.glb",
 	"res://KayKit_Adventurers_2.0_FREE/Animations/gltf/Rig_Medium/Rig_Medium_MovementBasic.glb",
 	"res://assets/animations/attacks.glb",
+	"res://assets/animations/poses.glb",
 ]
 ## Le animazioni usabili come fondo. Tutte vanno in ciclo, tranne le pose ferme.
 const BASE_CLIPS: Array[StringName] = [
-	&"Idle_A", &"Idle_B", &"Walking_A", &"Running_A", &"Jump_Idle", &"Death_A_Pose",
+	&"Idle_A", &"Idle_B", &"Walking_A", &"Running_A", &"Jump_Idle", &"Death_A_Pose", &"Throne",
 ]
 const SKELETON := "Rig_Medium/Skeleton3D"
 const UPPER_BODY := [
@@ -27,6 +28,8 @@ const FLASH_SECONDS := 0.12
 @export_flags_3d_render var layers := 1
 
 var base := &"Idle_A"
+## Rivolto verso la telecamera invece che di lato.
+var frontal := false
 
 static var _library: AnimationLibrary
 
@@ -146,7 +149,7 @@ func clear(slot: StringName) -> void:
 
 
 func set_facing(direction: int) -> void:
-	_target_yaw = direction * PI / 2.0
+	_target_yaw = 0.0 if frontal else direction * PI / 2.0
 
 
 ## Ferma o riprende l'animazione, lasciando il modello nella posa in cui si trova.

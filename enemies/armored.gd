@@ -12,11 +12,9 @@ const GLINT := preload("res://visual/fx/glint.tscn")
 const LEFT_HAND := &"handslot.l"
 const RIGHT_HAND := &"handslot.r"
 const WALK_ANIMATION_SPEED := 1.2
-const ATTACK_SECONDS := 1.0
 const IMPACT_LENGTH := 0.12
 ## Quando l'ascia è alzata un bagliore avvisa del colpo, anche se l'elmo la nasconde.
 const GLINT_SECONDS := 0.16
-const PAUSE_SECONDS := 1.0
 const STAGGER_SECONDS := 0.8
 const BLOCK_SECONDS := 0.35
 ## Quanto più in alto o in basso può stare l'eroe perché il corazzato lo consideri.
@@ -25,6 +23,10 @@ const SIGHT_HEIGHT := 3.5
 @export var speed := 2.0
 @export var attack_range := 2.5
 @export var attack_damage := 1
+@export var attack_seconds := 1.0
+## Riposo tra un attacco e il successivo.
+@export var pause_seconds := 1.0
+@export var weapon := AXE
 ## Dall'inizio del caricamento al colpo.
 @export var attack_impact_seconds := 0.60
 
@@ -40,7 +42,7 @@ var _stagger_left := 0.0
 
 func _ready() -> void:
 	super()
-	visual.attach(RIGHT_HAND, AXE)
+	visual.attach(RIGHT_HAND, weapon)
 	raise_shield()
 
 
@@ -159,25 +161,29 @@ func _start_attack() -> void:
 	_attack_time = 0.0
 	_struck = false
 	_axe_box.position.x = absf(_axe_box.position.x) * facing
-	visual.play_action(&"Attack_Warrior", ATTACK_SECONDS, true)
+	visual.play_action(&"Attack_Warrior", attack_seconds, true)
 
 
 ## Il verso resta quello dell'inizio: passargli dietro è un modo per salvarsi.
 func _swing(delta: float) -> void:
 	visual.set_base(&"Idle_A")
 	if _attack_time < GLINT_SECONDS and _attack_time + delta >= GLINT_SECONDS:
-		var glint: Node3D = GLINT.instantiate()
-		glint.position = Vector3(-facing * 0.75, body_height + 0.05, 1.0)
-		add_child(glint)
-		Sound.play(&"charge", -4.0)
+		_glint()
 	_attack_time += delta
 	if not _struck and _attack_time >= attack_impact_seconds:
 		_struck = true
 		Sound.play(&"swing_heavy")
 		_axe_box.activate(attack_damage, Hit.Type.ENEMY, IMPACT_LENGTH)
-	if _attack_time >= ATTACK_SECONDS:
+	if _attack_time >= attack_seconds:
 		_attack_time = -1.0
-		_pause_left = PAUSE_SECONDS
+		_pause_left = pause_seconds
+
+
+func _glint() -> void:
+	var glint: Node3D = GLINT.instantiate()
+	glint.position = Vector3(-facing * 0.75, body_height + 0.05, 1.0)
+	add_child(glint)
+	Sound.play(&"charge", -4.0)
 
 
 func _stop_attack() -> void:

@@ -100,7 +100,7 @@ func clear_room() -> void:
 
 func _process(delta: float) -> void:
 	_hint_left = maxf(_hint_left - delta, 0.0)
-	_hint.modulate.a = move_toward(_hint.modulate.a, 1.0 if _hint_left > 0.0 else 0.0, delta * 3.0)
+	_hint.modulate.a = move_toward(_hint.modulate.a, 1.0 if _hint_left > 0.0 and _lore_text == "" else 0.0, delta * 3.0)
 	_lore.modulate.a = move_toward(_lore.modulate.a, 1.0 if _lore_text != "" else 0.0, delta * 3.0)
 	var hurt: float = _vignette.get_shader_parameter("hurt")
 	if hurt > 0.0:
