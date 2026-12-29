@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/room.gd" id="1"]
+[ext_resource type="Script" path="res://world/room_entry.gd" id="2"]
+[ext_resource type="PackedScene" path="res://world/terrain_block.tscn" id="4"]
+
+[node name="FaroB" type="Node3D"]
+script = ExtResource("1")
+bounds = Rect2(-2, -5, 40, 17)
+
+[node name="World" type="WorldEnvironment" parent="."]
+
+[node name="Ground" parent="." instance=ExtResource("4")]
+position = Vector3(-4, 0, 0)
+cells = Vector2i(12, 1)
+
+[node name="Island" parent="." instance=ExtResource("4")]
+position = Vector3(26, 0, 0)
+cells = Vector2i(6, 1)
+
+[node name="start" type="Marker3D" parent="."]
+position = Vector3(4, 0, 0)
+script = ExtResource("2")
+
+[node name="right" type="Marker3D" parent="."]
+position = Vector3(9, 0, 0)
+script = ExtResource("2")
+facing = -1
+
+[node name="left" type="Marker3D" parent="."]
+position = Vector3(2, 0, 0)
+script = ExtResource("2")
+

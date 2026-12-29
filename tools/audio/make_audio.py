@@ -181,6 +181,22 @@ def checkpoint():
 
 
 @sound
+def flame_on():
+    """La fiamma prende: un soffio che sale e una nota calda."""
+    breath = band(noise(0.7), 220, 2400) * env(0.7, 0.08, 0.5)
+    wave = mix((0, 1, breath), (0, 0.5, np.sin(sweep(110, 260, 0.35)) * env(0.35, 0.04, 0.25)), (0.06, 0.5, choir(hz("A4"), 1.1, 0.12, 0.8)), (0.1, 0.35, bell(hz("D5"), 1.1)))
+    return peak(reverb(np.vstack([wave, wave]), 0.3, 1.2, 5000), 0.5)
+
+
+@sound
+def flame_out():
+    """La fiamma muore: uno sbuffo secco e il sibilo dello stoppino."""
+    puff = band(noise(0.22), 120, 1500) * decay(0.22, 18)
+    hiss = band(noise(0.8), 2600, 8500) * decay(0.8, 6.5)
+    return peak(mix((0, 1.1, puff), (0, 0.6, np.sin(sweep(300, 80, 0.2, 0.5)) * decay(0.2, 16)), (0.05, 0.5, hiss)), 0.55)
+
+
+@sound
 def charge():
     x = time_axis(0.3)
     return peak(modes([1480, 2220, 2960], [10, 12, 15], [1, 0.6, 0.4], 0.3) + 0.3 * np.sin(sweep(500, 1500, 0.3)) * env(0.3, 0.15, 0.1)[:len(x)], 0.35)

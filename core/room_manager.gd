@@ -38,6 +38,7 @@ var _scripts: Array[Script] = []
 var _run := 0
 var _slow_call := 0
 var _last_title := ""
+var _mission := ""
 
 
 func _ready() -> void:
@@ -218,6 +219,11 @@ func _place(entry: String, refill: bool) -> void:
 	equip_hero()
 	if refill:
 		hero.health.reset()
+	# La fiamma passa da una stanza all'altra della stessa missione, ma non esce nel resto del mondo.
+	var mission := Places.of_room(current_room.scene_file_path)
+	if refill or mission != _mission:
+		hero.flame.put_out()
+	_mission = mission
 	var at := current_room.entry(entry)
 	if at != null:
 		hero.appear(at.position, at.facing)

@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/flame/mission_brazier.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/world/sea_brazier.glb" id="2"]
+[ext_resource type="PackedScene" path="res://world/scenery/fire.tscn" id="3"]
+[ext_resource type="Shader" path="res://world/flame/flame.gdshader" id="4"]
+[ext_resource type="Shader" path="res://world/flame/halo.gdshader" id="5"]
+
+[sub_resource type="ShaderMaterial" id="flame"]
+render_priority = 2
+shader = ExtResource("4")
+
+[sub_resource type="QuadMesh" id="flame_quad"]
+material = SubResource("flame")
+size = Vector2(1.9, 2.7)
+center_offset = Vector3(0, 1.15, 0)
+
+[sub_resource type="ShaderMaterial" id="halo"]
+render_priority = 1
+shader = ExtResource("5")
+shader_parameter/color = Color(1, 0.55, 0.2, 1)
+shader_parameter/strength = 0.3
+
+[sub_resource type="QuadMesh" id="halo_quad"]
+material = SubResource("halo")
+size = Vector2(8, 8)
+
+[sub_resource type="BoxShape3D" id="reach"]
+size = Vector3(2, 4, 2)
+
+[node name="MissionBrazier" type="Area3D"]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("1")
+
+[node name="Model" parent="." instance=ExtResource("2")]
+position = Vector3(0, 0, -1.7)
+
+[node name="Halo" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.6, -1.2)
+cast_shadow = 0
+mesh = SubResource("halo_quad")
+
+[node name="Flame" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.85, -1.5)
+cast_shadow = 0
+mesh = SubResource("flame_quad")
+
+[node name="Fire" parent="." instance=ExtResource("3")]
+position = Vector3(0, 2.2, -1.3)
+reach = 12.0
+flame = false
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 2, 0)
+shape = SubResource("reach")

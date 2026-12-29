@@ -14,25 +14,45 @@ var is_lit := false
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
-	is_lit = GameState.checkpoint_entry == entry_id and GameState.checkpoint_room == _room()
-	_fire.set_lit(is_lit, LIT_ENERGY)
+	is_lit = _begins_lit()
+	_show_fire(is_lit)
 
 
 func _on_body_entered(body: Node3D) -> void:
 	var hero := body as Hero
-	if hero == null or not hero.is_alive():
-		return
+	if hero != null and hero.is_alive():
+		_touched(hero)
+
+
+func _begins_lit() -> bool:
+	return GameState.checkpoint_entry == entry_id and GameState.checkpoint_room == _room()
+
+
+func _touched(hero: Hero) -> void:
+	_rest(hero)
+	if not is_lit:
+		_kindle()
+		RoomManager.hud.show_hint("Il fuoco ti ricorda: ripartirai da qui")
+
+
+## Cura e fa ripartire da qui.
+func _rest(hero: Hero) -> void:
 	hero.health.reset()
 	GameState.set_checkpoint(_room(), entry_id)
-	if is_lit:
-		return
+
+
+## Prende fuoco adesso, davanti a chi gioca.
+func _kindle() -> void:
 	is_lit = true
-	_fire.set_lit(true, LIT_ENERGY)
+	_show_fire(true)
 	var burst: Node3D = GATHER.instantiate()
 	burst.position = Vector3(0, 2.2, 0.3)
 	add_child(burst)
 	Sound.play(&"checkpoint")
-	RoomManager.hud.show_hint("Il fuoco ti ricorda: ripartirai da qui")
+
+
+func _show_fire(on: bool) -> void:
+	_fire.set_lit(on, LIT_ENERGY)
 
 
 func _room() -> String:

@@ -120,6 +120,7 @@ var _fall_speed := 0.0
 
 @onready var visual: CharacterVisual = $Visual
 @onready var health: Health = $Health
+@onready var flame: CarriedFlame = $CarriedFlame
 ## Nello stesso ordine dei colpi del personaggio.
 @onready var _hitboxes: Array[Hitbox] = [$SwordBox, $HammerBox]
 

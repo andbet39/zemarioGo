@@ -21,8 +21,8 @@ func _ready() -> void:
 ## Accende o spegne dopo l'avvio.
 func set_lit(on: bool, p_energy: float) -> void:
 	energy = p_energy if on else 0.0
-	$Flame.visible = on
-	$Flame.emitting = on
+	$Flame.visible = on and flame
+	$Flame.emitting = on and flame
 
 
 func _process(delta: float) -> void:

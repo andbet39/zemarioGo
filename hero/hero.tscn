@@ -9,6 +9,8 @@
 [ext_resource type="Script" path="res://core/hitbox.gd" id="6"]
 [ext_resource type="Script" path="res://visual/fx/warmup.gd" id="7"]
 
+[ext_resource type="PackedScene" path="res://world/flame/carried_flame.tscn" id="8"]
+
 [sub_resource type="BoxShape3D" id="sword"]
 size = Vector3(1.8, 1.6, 1.5)
 
@@ -74,3 +76,5 @@ shape = SubResource("hammer")
 [node name="FxWarmup" type="Node3D" parent="."]
 position = Vector3(0, 1.1, 0)
 script = ExtResource("7")
+
+[node name="CarriedFlame" parent="." instance=ExtResource("8")]
