@@ -6,6 +6,7 @@ extends Node3D
 const LIBRARIES := [
 	"res://KayKit_Adventurers_2.0_FREE/Animations/gltf/Rig_Medium/Rig_Medium_General.glb",
 	"res://KayKit_Adventurers_2.0_FREE/Animations/gltf/Rig_Medium/Rig_Medium_MovementBasic.glb",
+	"res://assets/animations/attacks.glb",
 ]
 ## Le animazioni usabili come fondo. Tutte vanno in ciclo, tranne le pose ferme.
 const BASE_CLIPS: Array[StringName] = [
