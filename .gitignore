@@ -8,3 +8,4 @@
 KayKit_*/**/fbx*/
 KayKit_*/**/obj/
 .superpowers/
+__pycache__/

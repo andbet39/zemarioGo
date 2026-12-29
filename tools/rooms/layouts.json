@@ -1,0 +1,84 @@
+{
+	"radura": {
+		"blocks": [
+			["MuroSx", -4, 12, 1, 9],
+			["A", -2, 0, 7, 3],
+			["B", 16, 0, 9, 3],
+			["Arco", 24, 12, 1, 4],
+			["C", 38, 0, 11, 3]
+		],
+		"routes": [
+			{"name": "avanti", "from": [2, 0], "to": [[25, 0], [57, 0]]},
+			{"name": "indietro", "from": [54, 0], "to": [[25, 0], [2, 0]]}
+		]
+	},
+	"bosco": {
+		"blocks": [
+			["A", -4, 0, 9, 6],
+			["ScalaAlta", 14, -2, 1, 5],
+			["ScalaBassa", 16, -5, 1, 3],
+			["Grotta", 18, -8, 11, 2],
+			["Roccia", 38, -2, 9, 5],
+			["B", 19, 0, 18, 1],
+			["GradinoMensola", 32, 3, 2, 2],
+			["Mensola", 38, 6, 6, 1],
+			["Tetto", 40, 12, 5, 1],
+			["ChiusuraDx", 48, 10, 1, 3]
+		],
+		"routes": [
+			{"name": "Radura-Passo", "from": [2, 0], "to": [[52, 0]]},
+			{"name": "Passo-Radura", "from": [50, 0], "to": [[2, 0]]},
+			{"name": "Radura-D1", "from": [2, 0], "to": [[15, -2], [17, -5], [35, -8]]},
+			{"name": "D1-Radura", "from": [33, -8], "to": [[17, -5], [15, -2], [2, 0]]},
+			{"name": "D1-Passo", "from": [33, -8], "to": [[17, -5], [15, -2], [24, 0], [52, 0]]},
+			{"name": "cuore", "from": [28, 0], "to": [[34, 3], [44, 6]]},
+			{"name": "cuore ritorno", "from": [44, 6], "to": [[34, 3], [28, 0]]}
+		]
+	},
+	"passo": {
+		"blocks": [
+			["Suolo", -4, 0, 25, 3],
+			["Gradino", 8, 2, 2, 1],
+			["Architrave", 30, 12, 1, 4]
+		],
+		"routes": [
+			{"name": "avanti", "from": [2, 0], "to": [[40, 0]]},
+			{"name": "indietro", "from": [28, 0], "to": [[2, 0]]}
+		]
+	},
+	"d1": {
+		"blocks": [
+			["G1", -4, 0, 6, 3],
+			["G2", 13, 0, 5, 3],
+			["G3", 27, 2, 4, 4],
+			["G4", 39, 0, 9, 3],
+			["Volta", -4, 13, 31, 1]
+		],
+		"routes": [
+			{"name": "avanti", "from": [2, 0], "to": [[18, 0], [31, 2], [52, 0]]},
+			{"name": "indietro", "from": [50, 0], "to": [[31, 2], [18, 0], [2, 0]]}
+		]
+	},
+	"d2": {
+		"blocks": [
+			["Suolo", -4, 0, 25, 3],
+			["Volta", -4, 13, 25, 1],
+			["Architrave", 18, 12, 3, 4]
+		],
+		"routes": [
+			{"name": "avanti", "from": [2, 0], "to": [[40, 0]]},
+			{"name": "indietro", "from": [38, 0], "to": [[2, 0]]}
+		]
+	},
+	"d3": {
+		"blocks": [
+			["Suolo", -4, 0, 20, 3],
+			["Volta", -4, 13, 20, 1],
+			["ArchitraveSx", 3, 12, 1, 4],
+			["ArchitraveDx", 27, 12, 1, 4]
+		],
+		"routes": [
+			{"name": "avanti", "from": [1.5, 0], "to": [[31, 0]]}
+		]
+	}
+}

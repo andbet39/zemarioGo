@@ -55,7 +55,7 @@ Sei stanze: tre in superficie e tre nel dungeon.
 | Stanza | Contenuto |
 |---|---|
 | **Radura** | Partenza. Salti facili, spada nel percorso obbligato, un Minion subito dopo. |
-| **Bosco** | Snodo centrale, più alto che largo. Checkpoint e alcuni Minion. Tre uscite: Radura, Passo, dungeon in basso. In alto si vede il cuore extra, chiuso dietro un masso rompibile. |
+| **Bosco** | Snodo centrale su tre livelli: grotta, sentiero e una camera sospesa. Checkpoint e alcuni Minion. Tre uscite: Radura, Passo, dungeon in basso. In alto si vede il cuore extra, chiuso dietro un masso rompibile. |
 | **Passo** | Corridoio con il corazzato e, alle sue spalle, un cancello che si apre solo quando muore. Scavalcarlo non basta. Si può sempre tornare indietro. Oltre il cancello c'è la schermata finale: tempo, morti, cuore extra trovato o no, pulsante per ricominciare. |
 
 ### Dungeon
@@ -120,7 +120,7 @@ Cavaliere (`Knight`), alto circa 2,5 unità. **[Mia]**
   - *Superficie:* controluce caldo su ombre viola. Bosco verde-azzurro con chiome color brace, erba che si piega al passaggio dell'eroe, lucciole, foglie che cadono, rovine di un regno caduto. In fondo, un lago riflette il sole.
   - *Il colosso:* uno scheletro grande come una montagna, immerso nel lago, con gli occhi azzurri accesi. Si vede da tutta la superficie e segue l'eroe con lo sguardo. Il boss è della stessa stirpe e ha gli stessi occhi.
   - *Dungeon:* cripta scura, torce tremolanti e lame di tramonto dalle finestre.
-  - *Regole:* il rosso acceso è riservato a mantello, chiome di brace e stendardi; l'azzurro acceso solo agli occhi del colosso e del boss. L'eroe ha una luce propria e si stacca sempre dallo sfondo.
+  - *Regole:* il rosso acceso è riservato a mantello, chiome di brace e stendardi; l'azzurro acceso solo agli occhi del colosso e del boss; quelli degli altri mostri sono arancio. L'eroe ha una luce propria e si stacca sempre dallo sfondo.
 - **A schermo:** cuori in alto a sinistra e icone degli oggetti posseduti. Una breve indicazione del tasto quando si ottiene un'arma.
 
 ## 9. Asset
@@ -132,8 +132,10 @@ Cavaliere (`Knight`), alto circa 2,5 unità. **[Mia]**
 **Da creare in Blender [Tu: Blender per ciò che manca]:**
 1. **Animazioni:** fendente di spada, colpo di martello (usato anche dal boss), attacco del corazzato.
 2. **Martello** a due mani, nello stile dei pacchetti.
-3. **Terreno erboso:** blocco, bordi e piattaforma sottile, su griglia da 2 unità.
-4. **Masso rompibile**, a partire dalle rocce esistenti, e i suoi frammenti.
+3. **Masso rompibile**, a partire dalle rocce esistenti, e i suoi frammenti.
+4. **Cancello** a grata, leggibile di lato.
+
+Il terreno non viene da Blender: lo genera il gioco, così ogni blocco si ridimensiona nell'editor. **[Mia]**
 
 Il collegamento mcp-for-blender non è attivo nella sessione in cui è nato questo documento. Il ripiego è lanciare script Python in Blender, conservati nel progetto perché ogni asset sia rigenerabile. **[Mia]**
 
@@ -160,7 +162,7 @@ Ogni nemico decide come reagire al *tipo* di colpo. È ciò che permetterà di a
 2. **Animazioni di attacco:** è il rischio tecnico maggiore, quindi si affronta presto.
 3. **Combattimento** con Minion e corazzato.
 4. **Stanze, uscite e salvataggio.**
-5. **Asset mancanti:** martello, terreno, masso.
+5. **Asset mancanti:** martello, masso, cancello.
 6. **Superficie, dungeon, boss, schermata finale.**
 
 ## 12. Quando è finita
