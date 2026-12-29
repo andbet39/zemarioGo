@@ -2,6 +2,10 @@ class_name Hero
 extends CharacterBody3D
 ## L'eroe: corsa e salto. I valori si regolano dall'editor.
 
+## Fa combaciare i passi dell'animazione con la velocità di corsa.
+const RUN_ANIMATION_SPEED := 1.6
+const LAND_SECONDS := 0.25
+
 @export_group("Corsa")
 @export var run_speed := 8.5
 ## Secondi per passare da fermo a piena velocità, e viceversa.
@@ -25,6 +29,9 @@ var control_enabled := true
 var _coyote_left := 0.0
 var _buffer_left := 0.0
 var _jump_held := false
+var _was_grounded := true
+
+@onready var visual: CharacterVisual = $Visual
 
 
 func _physics_process(delta: float) -> void:
@@ -33,6 +40,7 @@ func _physics_process(delta: float) -> void:
 	var gravity := gravity_up if velocity.y > 0.0 else gravity_down
 	velocity.y = maxf(velocity.y - gravity * delta, -max_fall)
 	move_and_slide()
+	_animate()
 
 
 func _run(delta: float) -> void:
@@ -62,3 +70,21 @@ func _jump(delta: float) -> void:
 		_jump_held = false
 	if velocity.y <= 0.0:
 		_jump_held = false
+
+
+func _animate() -> void:
+	visual.set_facing(facing)
+	var grounded := is_on_floor()
+	var running := absf(velocity.x) > 0.5
+	if not grounded:
+		visual.set_base(&"Jump_Idle")
+	elif running:
+		visual.set_base(&"Running_A", RUN_ANIMATION_SPEED)
+	else:
+		visual.set_base(&"Idle_A")
+	# L'atterraggio è solo estetico: si interrompe appena ci si muove.
+	if grounded and not _was_grounded and not running:
+		visual.play_action(&"Jump_Land", LAND_SECONDS)
+	elif running or not grounded:
+		visual.stop_action()
+	_was_grounded = grounded

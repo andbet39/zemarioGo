@@ -1,0 +1,174 @@
+class_name CharacterVisual
+extends Node3D
+## Modello animato di un personaggio KayKit: un'animazione di fondo in ciclo,
+## azioni singole sopra di essa e oggetti in mano.
+
+const LIBRARIES := [
+	"res://KayKit_Adventurers_2.0_FREE/Animations/gltf/Rig_Medium/Rig_Medium_General.glb",
+	"res://KayKit_Adventurers_2.0_FREE/Animations/gltf/Rig_Medium/Rig_Medium_MovementBasic.glb",
+]
+## Le animazioni usabili come fondo. Tutte vanno in ciclo, tranne le pose ferme.
+const BASE_CLIPS: Array[StringName] = [
+	&"Idle_A", &"Idle_B", &"Walking_A", &"Running_A", &"Jump_Idle", &"Death_A_Pose",
+]
+const SKELETON := "Rig_Medium/Skeleton3D"
+const UPPER_BODY := [
+	"spine", "chest", "head",
+	"upperarm.l", "lowerarm.l", "wrist.l", "hand.l", "handslot.l",
+	"upperarm.r", "lowerarm.r", "wrist.r", "hand.r", "handslot.r",
+]
+const TURN_SPEED := 20.0
+const FLASH_SECONDS := 0.12
+
+@export var model: PackedScene
+
+var base := &"Idle_A"
+
+static var _library: AnimationLibrary
+
+var _root: Node3D
+var _tree: AnimationTree
+var _action: AnimationNodeAnimation
+var _shot: AnimationNodeOneShot
+var _slots: Dictionary[StringName, BoneAttachment3D] = {}
+var _action_left := 0.0
+var _flash_left := 0.0
+var _target_yaw := PI / 2.0
+
+
+## Tutte le animazioni dei pacchetti, condivise da ogni personaggio.
+static func library() -> AnimationLibrary:
+	if _library != null:
+		return _library
+	_library = AnimationLibrary.new()
+	for path: String in LIBRARIES:
+		var scene: Node = load(path).instantiate()
+		var player: AnimationPlayer = scene.find_children("*", "AnimationPlayer")[0]
+		for clip in player.get_animation_list():
+			if not _library.has_animation(clip):
+				_library.add_animation(clip, player.get_animation(clip))
+		scene.free()
+	for clip in BASE_CLIPS:
+		var animation := _library.get_animation(clip)
+		if animation.length > 0.1:
+			animation.loop_mode = Animation.LOOP_LINEAR
+	return _library
+
+
+func _ready() -> void:
+	rotation.y = _target_yaw
+	_root = model.instantiate()
+	add_child(_root)
+	_tree = AnimationTree.new()
+	_tree.add_animation_library(&"", library())
+	_tree.tree_root = _build_tree()
+	_root.add_child(_tree)
+	_tree.root_node = NodePath("..")
+	_tree.active = true
+	set_base(base)
+
+
+func _physics_process(delta: float) -> void:
+	rotation.y = move_toward(rotation.y, _target_yaw, TURN_SPEED * delta)
+	_action_left = maxf(_action_left - delta, 0.0)
+	if _flash_left > 0.0:
+		_flash_left -= delta
+		if _flash_left <= 0.0:
+			_set_overlay(null)
+
+
+## Cambia l'animazione di fondo. `speed` moltiplica la velocità di riproduzione.
+func set_base(anim: StringName, speed := 1.0) -> void:
+	assert(anim in BASE_CLIPS)
+	_tree.set("parameters/base_speed/scale", speed)
+	if anim != base or _tree.get("parameters/base/current_state") != anim:
+		base = anim
+		_tree.set("parameters/base/transition_request", anim)
+
+
+## Riproduce una volta `anim` in `duration` secondi. Con `upper_body` le gambe
+## continuano l'animazione di fondo.
+func play_action(anim: StringName, duration: float, upper_body := false) -> void:
+	_action.animation = anim
+	_shot.filter_enabled = upper_body
+	_tree.set("parameters/action_speed/scale", library().get_animation(anim).length / duration)
+	_tree.set("parameters/shot/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+	_action_left = duration
+
+
+func stop_action() -> void:
+	if is_action_playing():
+		_tree.set("parameters/shot/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
+		_action_left = 0.0
+
+
+func is_action_playing() -> bool:
+	return _action_left > 0.0
+
+
+## Mette un oggetto in uno slot ("handslot.r" o "handslot.l"), al posto di quello che c'era.
+func attach(slot: StringName, scene: PackedScene) -> void:
+	clear(slot)
+	var holder := BoneAttachment3D.new()
+	_root.get_node(SKELETON).add_child(holder)
+	holder.bone_name = slot
+	holder.add_child(scene.instantiate())
+	_slots[slot] = holder
+
+
+func clear(slot: StringName) -> void:
+	if slot in _slots:
+		_slots[slot].free()
+		_slots.erase(slot)
+
+
+func set_facing(direction: int) -> void:
+	_target_yaw = direction * PI / 2.0
+
+
+## Lampo bianco, per i colpi subiti.
+func flash() -> void:
+	var white := StandardMaterial3D.new()
+	white.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	white.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	white.albedo_color = Color(1, 1, 1, 0.75)
+	_set_overlay(white)
+	_flash_left = FLASH_SECONDS
+
+
+func _set_overlay(material: Material) -> void:
+	for mesh: MeshInstance3D in _root.find_children("*", "MeshInstance3D", true, false):
+		mesh.material_overlay = material
+
+
+## base -> base_speed -> shot <- action_speed <- action
+func _build_tree() -> AnimationNodeBlendTree:
+	var tree := AnimationNodeBlendTree.new()
+	var transition := AnimationNodeTransition.new()
+	transition.xfade_time = 0.1
+	tree.add_node(&"base", transition)
+	for i in BASE_CLIPS.size():
+		transition.add_input(BASE_CLIPS[i])
+		var clip := AnimationNodeAnimation.new()
+		clip.animation = BASE_CLIPS[i]
+		tree.add_node(BASE_CLIPS[i], clip)
+		tree.connect_node(&"base", i, BASE_CLIPS[i])
+	tree.add_node(&"base_speed", AnimationNodeTimeScale.new())
+	tree.connect_node(&"base_speed", 0, &"base")
+
+	_action = AnimationNodeAnimation.new()
+	_action.animation = &"Idle_A"
+	tree.add_node(&"action", _action)
+	tree.add_node(&"action_speed", AnimationNodeTimeScale.new())
+	tree.connect_node(&"action_speed", 0, &"action")
+
+	_shot = AnimationNodeOneShot.new()
+	_shot.fadein_time = 0.05
+	_shot.fadeout_time = 0.1
+	for bone: String in UPPER_BODY:
+		_shot.set_filter_path(NodePath(SKELETON + ":" + bone), true)
+	tree.add_node(&"shot", _shot)
+	tree.connect_node(&"shot", 0, &"base_speed")
+	tree.connect_node(&"shot", 1, &"action_speed")
+	tree.connect_node(&"output", 0, &"shot")
+	return tree

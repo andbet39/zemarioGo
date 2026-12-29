@@ -8,6 +8,8 @@ enum Style { GRASS, DUNGEON }
 
 const CELL := 2.0
 const DEPTH := 4.0
+## Il fronte sta a z = 1, vicino al piano di gioco, così non copre l'eroe.
+const CENTER_Z := -1.0
 const CAP_HEIGHT := 0.35
 const TOP_COLORS := { Style.GRASS: Color("6fae4f"), Style.DUNGEON: Color("9aa1ab") }
 const BODY_COLORS := { Style.GRASS: Color("8a5f3c"), Style.DUNGEON: Color("565c68") }
@@ -41,7 +43,7 @@ func _rebuild() -> void:
 		_cap = _add_box()
 	var size := Vector3(cells.x * CELL, cells.y * CELL, DEPTH)
 	(_shape.shape as BoxShape3D).size = size
-	_shape.position = Vector3(size.x / 2.0, -size.y / 2.0, 0.0)
+	_shape.position = Vector3(size.x / 2.0, -size.y / 2.0, CENTER_Z)
 	_place_box(_cap, 0.0, Vector3(size.x, CAP_HEIGHT, DEPTH), TOP_COLORS[style])
 	_place_box(_body, CAP_HEIGHT, Vector3(size.x, size.y - CAP_HEIGHT, DEPTH), BODY_COLORS[style])
 
@@ -57,4 +59,4 @@ func _add_box() -> MeshInstance3D:
 func _place_box(box: MeshInstance3D, top: float, size: Vector3, color: Color) -> void:
 	(box.mesh as BoxMesh).size = size
 	(box.material_override as StandardMaterial3D).albedo_color = color
-	box.position = Vector3(size.x / 2.0, -top - size.y / 2.0, 0.0)
+	box.position = Vector3(size.x / 2.0, -top - size.y / 2.0, CENTER_Z)

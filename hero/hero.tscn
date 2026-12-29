@@ -1,11 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://hero/hero.gd" id="1"]
+[ext_resource type="Script" path="res://visual/character_visual.gd" id="2"]
+[ext_resource type="PackedScene" path="res://KayKit_Adventurers_2.0_FREE/Characters/gltf/Knight.glb" id="3"]
 
 [sub_resource type="BoxShape3D" id="body"]
-size = Vector3(0.8, 2.2, 0.8)
-
-[sub_resource type="BoxMesh" id="placeholder"]
 size = Vector3(0.8, 2.2, 0.8)
 
 [node name="Hero" type="CharacterBody3D"]
@@ -17,6 +16,6 @@ script = ExtResource("1")
 position = Vector3(0, 1.1, 0)
 shape = SubResource("body")
 
-[node name="Placeholder" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.1, 0)
-mesh = SubResource("placeholder")
+[node name="Visual" type="Node3D" parent="."]
+script = ExtResource("2")
+model = ExtResource("3")

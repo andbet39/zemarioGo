@@ -100,6 +100,11 @@ position = Vector3(-20, -0.5, -12)
 cells = Vector2i(65, 3)
 collision_layer = 0
 
+[node name="PratoVicino" parent="Background" instance=ExtResource("block")]
+position = Vector3(-20, -0.5, -4)
+cells = Vector2i(65, 3)
+collision_layer = 0
+
 [node name="PratoLontano" parent="Background" instance=ExtResource("block")]
 position = Vector3(-20, -0.5, -8)
 cells = Vector2i(65, 3)

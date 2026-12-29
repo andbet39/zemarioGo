@@ -84,7 +84,7 @@ tools/shot.sh res://rooms/bosco.tscn out.png 12 6   # immagine centrata su x=12,
 
 **Interfaces — Produces:**
 - `class_name TestCase extends Node`: `check(ok: bool, msg: String)`, `eq(got, want, msg: String)`, `frames(n: int)` (attesa di n passi di fisica). Il runner esegue ogni metodo `test_*`, anche asincrono, con un'istanza nuova per metodo, ed esce con 1 se qualcosa fallisce.
-- `class_name TerrainBlock extends StaticBody3D` (`@tool`): `@export var cells: Vector2i`, `@export var style: Style` con `enum Style { GRASS, DUNGEON }`. Origine nell'angolo in alto a sinistra; profondità 4 unità, centrata su z = 0.
+- `class_name TerrainBlock extends StaticBody3D` (`@tool`): `@export var cells: Vector2i`, `@export var style: Style` con `enum Style { GRASS, DUNGEON }`. Origine nell'angolo in alto a sinistra; profondità 4 unità, da z = -3 a z = 1 (il fronte vicino al piano di gioco non copre l'eroe).
 - `class_name Hero extends CharacterBody3D`: `run_speed = 8.5`, `jump_speed = 21.0`, `gravity_up = 50.0`, `gravity_down = 75.0`, `max_fall = 30.0`, `coyote_time = 0.1`, `jump_buffer = 0.1`, `jump_cut = 0.45` (tutti `@export`); `facing: int` (1 o -1); `control_enabled: bool`.
 - `class_name SideCamera extends Camera3D`: `target: Node3D`, `bounds: Rect2`, `snap()`. Campo visivo 30°, distanza 22.
 - Azioni: `move_left`, `move_right`, `jump`, `sword`, `hammer`, `pause`, con i tasti e i pulsanti della sezione 5 della spec.
@@ -124,7 +124,8 @@ func test_control_disabled_ignores_input():  # control_enabled = false: la x non
 
 **Interfaces — Produces:** `class_name CharacterVisual extends Node3D`
 - `@export var model: PackedScene`
-- `set_base(anim: StringName)`: animazione di fondo in ciclo, con sfumatura di 0,1 s
+- `set_base(anim: StringName, speed := 1.0)`: animazione di fondo in ciclo, con sfumatura di 0,1 s; solo clip elencate in `BASE_CLIPS`
+- `stop_action()`, `is_action_playing() -> bool`
 - `play_action(anim: StringName, duration: float, upper_body := false)`: la riproduce una volta, adattata alla durata richiesta. Con `upper_body` le gambe continuano l'animazione di fondo.
 - `attach(slot: StringName, scene: PackedScene)` e `clear(slot)`, con slot `handslot.r` e `handslot.l`
 - `set_facing(dir: int)`, `flash()`
@@ -145,7 +146,7 @@ func test_facing():
 
 - [ ] **Step 2:** `tools/test.sh character_visual` → fallisce.
 - [ ] **Step 3:** Implementare con un `AnimationTree` creato da codice: un nodo di transizione per il fondo e un `OneShot` filtrato su `spine`, `chest`, `head` e braccia per le azioni della parte alta.
-- [ ] **Step 4:** Collegare l'eroe: `Idle_A` fermo, `Running_A` in corsa, `Jump_Start`/`Jump_Idle` in aria, `Jump_Land` all'atterraggio, senza mai ritardare i comandi.
+- [ ] **Step 4:** Collegare l'eroe: `Idle_A` fermo, `Running_A` in corsa, `Jump_Idle` in aria, `Jump_Land` all'atterraggio, senza mai ritardare i comandi.
 - [ ] **Step 5:** `tools/test.sh` → tutto passa. Screenshot da fermo, in corsa e in salto.
 - [ ] **Step 6:** Commit `feat: cavaliere animato`.
 
@@ -300,7 +301,7 @@ func test_never_leaves_zone():                    # eroe fuori zona per 600 fram
 - `deaths: int`, `play_time: float`
 - Identificativi usati: `sword`, `hammer`, `heart`, `rock_bosco`, `rock_d2`, `passo_armored`, `boss`
 
-- [ ] **Step 1:** Scrivere i test, con `save_path` su un file temporaneo.
+- [ ] **Step 1:** Scrivere i test, con `save_path` su un file temporaneo diverso per ogni processo (i file di test girano in parallelo).
 
 ```gdscript
 func test_round_trip():                      # flag, checkpoint, morti e tempo sopravvivono a save + load
