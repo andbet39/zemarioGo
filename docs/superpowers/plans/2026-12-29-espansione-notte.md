@@ -226,7 +226,7 @@ func test_new_heart_adds_life_but_not_to_the_ending() -> void:
 **Interfaces:**
 - Consumes: formato del Task 3.
 - Produces: `SaveCode.pack(data: Dictionary) -> String`, `SaveCode.unpack(code: String) -> Dictionary` (vuoto se non valido); `GameState.export_code() -> String`, `GameState.import_code(code: String) -> bool`; `Options.can_import: bool`, vero solo nel titolo.
-- Formato: `TRAMONTO1.` + base64 del JSON compresso (deflate) + `.` + primi 8 caratteri dell'MD5 del JSON. Limite alla decompressione: 65536 byte.
+- Formato: `TRAMONTO1.` + base64 del JSON compresso (deflate) + `.` + primi 8 caratteri dell'MD5 della parte in base64 (così un codice rovinato si scarta prima di decomprimerlo). Limite alla decompressione: 65536 byte.
 
 - [ ] **Step 1:** scrivi le prove:
 

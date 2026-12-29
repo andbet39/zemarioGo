@@ -200,6 +200,71 @@ func test_rooms_appear_on_map_once_visited() -> void:
 	check(WorldMap.is_visited("radura") and not WorldMap.is_visited("bosco"), "solo la Radura")
 
 
+func test_code_buttons() -> void:
+	await RoomManager.show_title()
+	var options: Options = RoomManager.screen.find_children("*", "Options", true, false)[0]
+	eq([options.copy_button.visible, options.import_button.visible], [false, true], "titolo senza partita")
+	await RoomManager.go_to("res://tests/fixtures/room_a.tscn", "", true)
+	RoomManager.pause()
+	await frames(2)
+	options = RoomManager.pause_menu.find_children("*", "Options", true, false)[0]
+	eq([options.copy_button.visible, options.import_button.visible], [true, false], "pausa")
+	RoomManager.resume()
+
+
+## Nel titolo la partita non è ancora caricata: il codice deve contenere quella salvata, non una vuota.
+func test_title_copies_the_saved_game() -> void:
+	install_save("v1_tutto.json")
+	GameState.new_game()
+	await RoomManager.show_title()
+	var options: Options = RoomManager.screen.find_children("*", "Options", true, false)[0]
+	eq(SaveCode.unpack(options.code()).get("flags", []).size(), 36, "progressi nel codice")
+
+
+func test_resume_from_a_code() -> void:
+	GameState.set_flag("hammer")
+	GameState.set_checkpoint("res://tests/fixtures/room_a.tscn", "checkpoint")
+	var code := GameState.export_code()
+	GameState.new_game()
+	GameState.set_flag("sword")
+	await RoomManager.show_title()
+	var title := _title()
+	title.try_code("ciao")
+	check(title.code_notice.visible and not title.confirm.visible, "codice sbagliato: solo un avviso")
+	title.try_code(code)
+	check(title.confirm.visible, "c'è già una partita: chiede")
+	title.cancel_button.pressed.emit()
+	check(GameState.load_game() and GameState.has_flag("sword") and not GameState.has_flag("hammer"), "annullato: tutto come prima")
+	title.try_code(code)
+	title.confirm_button.pressed.emit()
+	await _until(func() -> bool: return RoomManager.current_room != null and not RoomManager.transitioning)
+	check(GameState.has_flag("hammer") and not GameState.has_flag("sword"), "si gioca la partita del codice")
+
+
+## Dopo un codice annullato, "Nuova partita" deve tornare a fare la sua cosa.
+func test_new_game_after_a_cancelled_code() -> void:
+	GameState.set_flag("sword")
+	var code := GameState.export_code()
+	await RoomManager.show_title()
+	_title().try_code(code)
+	_title().cancel_button.pressed.emit()
+	_title().new_button.pressed.emit()
+	_title().confirm_button.pressed.emit()
+	await _until(func() -> bool: return RoomManager.screen is Prologue)
+	check(RoomManager.screen is Prologue, "prologo")
+
+
+## La voce scelta si sposta a destra: la più lunga non deve uscire dal suo riquadro.
+func test_chosen_words_fit() -> void:
+	GameState.set_flag("sword")
+	await RoomManager.show_title()
+	for button: Button in RoomManager.screen.find_children("*", "Button", true, false):
+		if button is ScreenButton:
+			continue
+		var words := button.get_theme_font("font").get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, button.get_theme_font_size("font_size")).x
+		check(words + button.get_theme_stylebox("hover").get_minimum_size().x <= button.get_combined_minimum_size().x + 1.0, "tagliato: " + button.text)
+
+
 func _title() -> TitleScreen:
 	return RoomManager.screen as TitleScreen
 

@@ -89,6 +89,26 @@ func load_game() -> bool:
 	var data := _read(path)
 	if not data.has("version") and not FileAccess.file_exists(save_path + ".v1"):
 		DirAccess.copy_absolute(path, save_path + ".v1")
+	_restore(data)
+	return true
+
+
+## La partita in una riga di testo, da copiare altrove.
+func export_code() -> String:
+	return SaveCode.pack(_data())
+
+
+## Mette la partita di un codice al posto di questa. Se il codice non è valido non cambia niente.
+func import_code(code: String) -> bool:
+	var data := SaveCode.unpack(code)
+	if data.is_empty():
+		return false
+	_restore(data)
+	save_game()
+	return true
+
+
+func _restore(data: Dictionary) -> void:
 	new_game()
 	for id: Variant in data.flags:
 		_flags[str(id)] = true
@@ -101,7 +121,6 @@ func load_game() -> bool:
 	for field: String in data:
 		if field not in KNOWN_FIELDS:
 			_unknown[field] = data[field]
-	return true
 
 
 func save_game() -> void:

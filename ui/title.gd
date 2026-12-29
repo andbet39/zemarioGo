@@ -8,11 +8,19 @@ const DRIFT_SECONDS := 70.0
 var continue_button: Button
 var new_button: Button
 var cancel_button: Button
+var confirm_button: Button
 var confirm: Control
+## Avviso di codice non valido.
+var code_notice: Label
 
 var _menu: Menu
 var _sure: Menu
 var _options: Options
+var _code_menu: Menu
+var _code_field: LineEdit
+## Cosa fare se si accetta di perdere la partita salvata, e da dove lo si è chiesto.
+var _agreed: Callable
+var _asked_from: Menu
 var _time := 0.0
 
 @onready var _camera: Camera3D = $Camera
@@ -75,14 +83,34 @@ func _build() -> void:
 	var question := Label.new()
 	question.text = "La partita salvata andrà persa."
 	_sure.add_child(question)
-	cancel_button = _sure.add("Annulla", func() -> void: _swap(_sure, _menu))
-	_sure.add("Ricomincia da capo", _start_new)
+	cancel_button = _sure.add("Annulla", func() -> void: _swap(_sure, _asked_from))
+	confirm_button = _sure.add("", func() -> void: _agreed.call())
 
 	_options = Options.new()
+	_options.can_import = true
+	_options.import_asked.connect(_ask_code)
 	_place(_options, -330)
 	_options.visible = false
 	_options.closed.connect(_open.bind(false))
 	layer.add_child(_options)
+	_code_menu = _column(layer, -330)
+	_code_menu.visible = false
+	var request := Label.new()
+	request.text = "Incolla il codice della partita."
+	_code_menu.add_child(request)
+	_code_field = LineEdit.new()
+	_code_field.custom_minimum_size.x = 520
+	_code_field.text_submitted.connect(try_code)
+	_code_menu.add_child(_code_field)
+	_code_menu.add("Riprendi", func() -> void: try_code(_code_field.text))
+	_code_menu.add("Annulla", func() -> void: _swap(_code_menu, _options))
+	code_notice = Label.new()
+	code_notice.text = "Questo codice non è valido"
+	code_notice.visible = false
+	layer.add_child(code_notice)
+	code_notice.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	code_notice.offset_left = 78
+	code_notice.offset_top = -380
 	layer.add_child(ScreenButton.new())
 	_menu.focus_first()
 
@@ -106,10 +134,39 @@ func _continue() -> void:
 
 
 func _new() -> void:
-	if GameState.has_save():
-		_swap(_menu, _sure)
-	else:
-		_start_new()
+	_replace_game(_menu, "Ricomincia da capo", _start_new)
+
+
+## Fa `action`, chiedendo prima se c'è una partita che andrebbe persa.
+func _replace_game(from: Menu, words: String, action: Callable) -> void:
+	if not GameState.has_save():
+		action.call()
+		return
+	_asked_from = from
+	_agreed = action
+	confirm_button.text = words
+	_swap(from, _sure)
+
+
+func _ask_code() -> void:
+	if OS.has_feature("web"):
+		var code := Options.browser_prompt("Incolla qui il codice della partita")
+		if code != "":
+			try_code(code)
+		return
+	_code_field.clear()
+	_swap(_options, _code_menu)
+	_code_field.grab_focus()
+
+
+## Prima si guarda se il codice è buono, poi si chiede di perdere la partita che c'è.
+func try_code(code: String) -> void:
+	code_notice.visible = SaveCode.unpack(code).is_empty()
+	if code_notice.visible:
+		return
+	_replace_game(_code_menu if _code_menu.visible else _options, "Riprendi da questo codice", func() -> void:
+		if GameState.import_code(code):
+			RoomManager.start_from_save())
 
 
 func _start_new() -> void:
@@ -121,6 +178,7 @@ func _open(options: bool) -> void:
 
 
 func _swap(from: Menu, to: Menu) -> void:
+	code_notice.visible = false
 	from.visible = false
 	to.visible = true
 	to.focus_first()
