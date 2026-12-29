@@ -11,7 +11,7 @@ const LIBRARIES := [
 ]
 ## Le animazioni usabili come fondo. Tutte vanno in ciclo, tranne le pose ferme.
 const BASE_CLIPS: Array[StringName] = [
-	&"Idle_A", &"Idle_B", &"Walking_A", &"Running_A", &"Jump_Idle", &"Death_A_Pose", &"Throne",
+	&"Idle_A", &"Idle_B", &"Walking_A", &"Running_A", &"Jump_Idle", &"Death_A_Pose", &"Throne", &"Kneel",
 ]
 const SKELETON := "Rig_Medium/Skeleton3D"
 const UPPER_BODY := [

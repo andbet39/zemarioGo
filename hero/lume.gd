@@ -15,7 +15,6 @@ const ENERGY := 4.2
 var _left := HOVER_SECONDS
 var _time := 0.0
 
-@onready var _rings: Array[Node3D] = [$Model/RingA, $Model/RingB]
 @onready var _wave: MeshInstance3D = $Wave
 
 
@@ -44,8 +43,6 @@ func _physics_process(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	_rings[0].rotation += Vector3(1.9, 1.1, 0.0) * delta
-	_rings[1].rotation += Vector3(-1.2, 0.4, 1.7) * delta
 	_model.position.y += sin(_time * 3.0) * 0.12 * delta
 	_light.light_energy = ENERGY * (1.0 + sin(_time * 7.0) * 0.06 + sin(_time * 17.0) * 0.03)
 

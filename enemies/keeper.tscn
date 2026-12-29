@@ -1,0 +1,88 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://enemies/enemy.tscn" id="1"]
+[ext_resource type="Script" path="res://enemies/keeper.gd" id="2"]
+[ext_resource type="PackedScene" path="res://KayKit_Adventurers_2.0_FREE/Characters/gltf/Mage.glb" id="3"]
+[ext_resource type="PackedScene" path="res://visual/fx/lume_model.tscn" id="4"]
+[ext_resource type="Shader" path="res://enemies/ward.gdshader" id="5"]
+
+[sub_resource type="ShaderMaterial" id="ward"]
+render_priority = 1
+shader = ExtResource("5")
+
+[sub_resource type="SphereMesh" id="shell"]
+material = SubResource("ward")
+radius = 1.25
+height = 2.9
+radial_segments = 40
+rings = 20
+
+[sub_resource type="Gradient" id="life"]
+offsets = PackedFloat32Array(0, 0.25, 1)
+colors = PackedColorArray(0.05, 0.02, 0.12, 0, 0.06, 0.03, 0.14, 0.55, 0.1, 0.06, 0.2, 0)
+
+[sub_resource type="Gradient" id="dot"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="dot_tex"]
+gradient = SubResource("dot")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="smoke"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("dot_tex")
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="puff"]
+material = SubResource("smoke")
+size = Vector2(0.9, 0.9)
+
+[node name="Keeper" instance=ExtResource("1")]
+script = ExtResource("2")
+drop_chance = 0.0
+
+[node name="Visual" parent="."]
+model = ExtResource("3")
+
+[node name="Health" parent="."]
+max_points = 9
+
+[node name="Ward" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.3, 0)
+cast_shadow = 0
+mesh = SubResource("shell")
+
+[node name="Shade" type="CPUParticles3D" parent="."]
+position = Vector3(0, 0.9, -0.3)
+cast_shadow = 0
+emitting = false
+amount = 22
+lifetime = 1.4
+mesh = SubResource("puff")
+emission_shape = 3
+emission_box_extents = Vector3(0.45, 0.8, 0.2)
+direction = Vector3(0, 1, 0)
+spread = 25.0
+gravity = Vector3(0, 0.8, 0)
+initial_velocity_min = 0.2
+initial_velocity_max = 0.8
+scale_amount_min = 0.5
+scale_amount_max = 1.3
+color_ramp = SubResource("life")
+
+[node name="Lamp" type="Node3D" parent="."]
+physics_interpolation_mode = 2
+
+[node name="Model" parent="Lamp" instance=ExtResource("4")]
+
+[node name="Light" type="OmniLight3D" parent="Lamp"]
+position = Vector3(0, 0, 0.7)
+light_color = Color(1, 0.66, 0.34, 1)
+light_energy = 2.6
+light_volumetric_fog_energy = 2.5
+omni_range = 11.0
+omni_attenuation = 1.1

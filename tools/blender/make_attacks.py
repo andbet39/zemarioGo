@@ -23,13 +23,14 @@ FPS = 60
 BONES = ["spine", "chest", "head"] + [f"{b}.{s}" for s in "lr" for b in ("upperarm", "lowerarm", "wrist", "hand")]
 
 
-def pose(hand=None, weapon=None, bend=0, twist=0, look=0, turn=0, grip=None, elbow=(-0.6, 0.5, -0.6), shield=None, sit=None):
+def pose(hand=None, weapon=None, bend=0, twist=0, look=0, turn=0, grip=None, elbow=(-0.6, 0.5, -0.6), shield=None, sit=None, kneel=False):
     """hand: mano destra (senza, resta a riposo). weapon: direzione dell'arma. bend: busto in avanti, twist: busto verso destra.
     look e turn: lo stesso per la testa. grip: distanza della mano sinistra lungo il manico, se lo impugna.
+    kneel: un ginocchio a terra; il modello va abbassato di 0.22.
     sit: apertura delle ginocchia, per chi sta seduto: le cosce vanno in avanti, gli stinchi in giù.
     shield: posizione e direzione verso l'alto dello scudo nella mano sinistra, rivolto in avanti."""
     return dict(hand=hand, weapon=weapon, bend=bend, twist=twist, look=look, turn=turn, grip=grip, elbow=elbow,
-                shield=shield, sit=sit)
+                shield=shield, sit=sit, kneel=kneel)
 
 
 LEGS = [f"{b}.{s}" for s in "lr" for b in ("upperleg", "lowerleg", "foot")]
@@ -101,6 +102,12 @@ POSES = {
         0.50: pose((-0.63, -0.42, 0.93), (0, -1, 0.12), bend=7, look=31, turn=7, sit=0.32, elbow=(-0.8, 0.4, -0.3)),
         1.0: pose((-0.62, -0.42, 0.92), (0, -1, 0.1), bend=10, look=34, turn=6, sit=0.30, elbow=(-0.8, 0.4, -0.3)),
     }),
+    # Il guardiano sfinito: un ginocchio a terra, appoggiato al bastone, il cappello che nasconde il viso.
+    "Kneel": (2.40, {
+        0.0: pose((-0.30, -0.56, 0.98), (0.02, 0.10, 1), bend=24, look=26, twist=-6, kneel=True),
+        0.50: pose((-0.30, -0.56, 0.96), (0.02, 0.12, 1), bend=29, look=31, twist=-6, kneel=True),
+        1.0: pose((-0.30, -0.56, 0.98), (0.02, 0.10, 1), bend=24, look=26, twist=-6, kneel=True),
+    }),
 }
 
 
@@ -140,6 +147,11 @@ class Rig:
                 for name, way in ((f"upperleg.{side}", (s * p["sit"], -1, 0.05)), (f"lowerleg.{side}", (0, -0.08, -1)), (f"foot.{side}", (0, -1, -0.35))):
                     base = (world[self.bones[name].parent.name] @ self.local(name)).to_quaternion()
                     aim(name, (base @ Vector((0, 1, 0))).rotation_difference(Vector(way)) @ base)
+        if p["kneel"]:
+            for name, way in (("upperleg.l", (0.12, -1, -0.05)), ("lowerleg.l", (0, -0.05, -1)), ("foot.l", (0.05, -1, -0.3)),
+                              ("upperleg.r", (-0.08, 0.05, -1)), ("lowerleg.r", (0, 1, 0.02)), ("foot.r", (0, 0.35, -1))):
+                base = (world[self.bones[name].parent.name] @ self.local(name)).to_quaternion()
+                aim(name, (base @ Vector((0, 1, 0))).rotation_difference(Vector(way)) @ base)
         if p["shield"] is not None:
             at, up = (Vector(v) for v in p["shield"])
             # Lo scudo è legato all'avambraccio: guarda avanti quando il braccio passa davanti al petto.
