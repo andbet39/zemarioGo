@@ -1,0 +1,82 @@
+{
+	"entries": {
+		"bosco": [
+			"checkpoint",
+			"from_d1",
+			"from_d3",
+			"from_passo",
+			"from_radura"
+		],
+		"cripta": [
+			"from_d1"
+		],
+		"d1": [
+			"from_bosco",
+			"from_cripta",
+			"from_d2"
+		],
+		"d2": [
+			"checkpoint",
+			"from_d1",
+			"from_d3",
+			"from_torre"
+		],
+		"d3": [
+			"from_d2"
+		],
+		"mura": [
+			"from_passo",
+			"from_radura"
+		],
+		"passo": [
+			"from_bosco",
+			"from_mura"
+		],
+		"radura": [
+			"from_bosco",
+			"from_mura",
+			"start"
+		],
+		"torre": [
+			"from_d2"
+		]
+	},
+	"flags": [
+		"boss",
+		"ember/bosco/gradino",
+		"ember/bosco/grotta",
+		"ember/bosco/mensola",
+		"ember/cripta/abisso",
+		"ember/cripta/lastre",
+		"ember/cripta/loggia",
+		"ember/d1/lastra",
+		"ember/d1/nicchia",
+		"ember/d2/loggia",
+		"ember/mura/guglia",
+		"ember/mura/lastra",
+		"ember/mura/montacarichi",
+		"ember/passo/isola",
+		"ember/radura/isola",
+		"ember/radura/sul_vuoto",
+		"ember/torre/balza",
+		"ember/torre/cima",
+		"ember/torre/meta",
+		"hammer",
+		"heart",
+		"heart_cripta",
+		"passo_armored",
+		"rock_bosco",
+		"rock_d1",
+		"rock_d2",
+		"sword",
+		"visited/bosco",
+		"visited/cripta",
+		"visited/d1",
+		"visited/d2",
+		"visited/d3",
+		"visited/mura",
+		"visited/passo",
+		"visited/radura",
+		"visited/torre"
+	]
+}
