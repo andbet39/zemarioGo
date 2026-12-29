@@ -35,7 +35,8 @@ func _reset() -> void:
 	RoomManager.reset()
 	GameState.save_enabled = true
 	GameState.new_game()
-	for path in [GameState.save_path, GameState.save_path + ".tmp"]:
+	for suffix: String in ["", ".tmp", ".bak", ".v1", ".rotto"]:
+		var path: String = GameState.save_path + suffix
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)
 

@@ -32,7 +32,7 @@ func stats() -> Dictionary:
 	return {
 		"Tempo": clock(GameState.play_time),
 		"Cadute in battaglia": str(GameState.deaths),
-		"Cuori antichi": "%d / %d" % [GameState.count_flags("heart"), GameState.HEARTS],
+		"Cuori antichi": "%d / %d" % [GameState.poc_hearts(), GameState.HEARTS],
 		"Faville": "%d / %d" % [GameState.count_flags("ember/"), GameState.EMBERS],
 	}
 

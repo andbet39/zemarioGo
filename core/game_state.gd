@@ -2,6 +2,9 @@ extends Node
 ## Progressi della partita e salvataggio. Autoload GameState.
 ##
 ## Identificativi: sword, hammer, heart, heart_cripta, rock_*, passo_armored, boss, ember/<stanza>/<nome>, visited/<stanza>.
+## Una volta pubblicati non si cambiano: stanno nei salvataggi di chi gioca (tests/fixtures/published.json).
+##
+## Accanto alla partita: .bak è quella del passo prima, .v1 quella della prima versione del gioco, .rotto un file illeggibile.
 
 signal flag_set(id: String)
 
@@ -10,6 +13,11 @@ const HEART_POINTS := 2
 ## Quante faville ci sono in tutto il mondo.
 const EMBERS := 18
 const HEARTS := 2
+## I cuori che contano nel finale: quelli delle avventure nuove allungano la vita e basta.
+const POC_HEARTS: Array[String] = ["heart", "heart_cripta"]
+const SAVE_VERSION := 2
+const FIRST_CHARACTER := "arthur"
+const KNOWN_FIELDS: Array[String] = ["version", "character", "flags", "room", "entry", "deaths", "time"]
 
 var save_path := "user://save.json"
 var save_enabled := true
@@ -19,8 +27,13 @@ var checkpoint_entry := ""
 var deaths := 0
 ## Secondi di gioco, senza menu e pause.
 var play_time := 0.0
+## Chi si sta usando.
+var character := FIRST_CHARACTER
 
 var _flags: Dictionary[String, bool] = {}
+var _version := SAVE_VERSION
+## Campi scritti da una versione più nuova del gioco: non li capiamo, ma tornano nel file come erano.
+var _unknown := {}
 
 
 func new_game() -> void:
@@ -29,6 +42,9 @@ func new_game() -> void:
 	checkpoint_entry = ""
 	deaths = 0
 	play_time = 0.0
+	character = FIRST_CHARACTER
+	_version = SAVE_VERSION
+	_unknown = {}
 
 
 func has_flag(id: String) -> bool:
@@ -52,6 +68,10 @@ func max_points() -> int:
 	return BASE_POINTS + HEART_POINTS * count_flags("heart")
 
 
+func poc_hearts() -> int:
+	return POC_HEARTS.filter(has_flag).size()
+
+
 func set_checkpoint(room: String, entry: String) -> void:
 	checkpoint_room = room
 	checkpoint_entry = entry
@@ -59,13 +79,16 @@ func set_checkpoint(room: String, entry: String) -> void:
 
 
 func has_save() -> bool:
-	return not _read().is_empty()
+	return _readable_path() != ""
 
 
 func load_game() -> bool:
-	var data := _read()
-	if data.is_empty():
+	var path := _readable_path()
+	if path == "":
 		return false
+	var data := _read(path)
+	if not data.has("version") and not FileAccess.file_exists(save_path + ".v1"):
+		DirAccess.copy_absolute(path, save_path + ".v1")
 	new_game()
 	for id: Variant in data.flags:
 		_flags[str(id)] = true
@@ -73,6 +96,11 @@ func load_game() -> bool:
 	checkpoint_entry = str(data.get("entry", ""))
 	deaths = int(data.get("deaths", 0))
 	play_time = float(data.get("time", 0.0))
+	character = str(data.get("character", FIRST_CHARACTER))
+	_version = maxi(int(data.get("version", 0)), SAVE_VERSION)
+	for field: String in data:
+		if field not in KNOWN_FIELDS:
+			_unknown[field] = data[field]
 	return true
 
 
@@ -85,19 +113,36 @@ func save_game() -> void:
 	if file == null:
 		push_warning("Salvataggio non riuscito: %s" % error_string(FileAccess.get_open_error()))
 		return
-	file.store_string(JSON.stringify({
-		"flags": _flags.keys(), "room": checkpoint_room, "entry": checkpoint_entry, "deaths": deaths, "time": play_time,
-	}))
+	file.store_string(JSON.stringify(_data()))
 	file.close()
+	if FileAccess.file_exists(save_path):
+		DirAccess.rename_absolute(save_path, save_path + (".rotto" if _read(save_path).is_empty() else ".bak"))
 	DirAccess.rename_absolute(draft, save_path)
 
 
-## Contenuto del salvataggio; vuoto se manca o non è leggibile.
-func _read() -> Dictionary:
-	if not FileAccess.file_exists(save_path):
+func _data() -> Dictionary:
+	var data := _unknown.duplicate(true)
+	data.merge({
+		"version": _version, "character": character, "flags": _flags.keys(),
+		"room": checkpoint_room, "entry": checkpoint_entry, "deaths": deaths, "time": play_time,
+	}, true)
+	return data
+
+
+## La partita, o la sua copia se la partita manca o è rovinata; vuoto se non c'è niente da riprendere.
+func _readable_path() -> String:
+	for path: String in [save_path, save_path + ".bak"]:
+		if not _read(path).is_empty():
+			return path
+	return ""
+
+
+## Contenuto di un salvataggio; vuoto se manca o non è leggibile.
+func _read(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
 		return {}
 	var json := JSON.new()
-	if json.parse(FileAccess.get_file_as_string(save_path)) != OK:
+	if json.parse(FileAccess.get_file_as_string(path)) != OK:
 		return {}
 	var data: Variant = json.data
 	if data is Dictionary and data.get("flags") is Array:
