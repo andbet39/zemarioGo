@@ -20,7 +20,7 @@ L'utente scrive in italiano e vuole risposte in italiano, in parole semplici. È
 |---|---|---|
 | A | Task 1-2: movimento, cavaliere animato | **Fatta.** Fisica approvata dall'utente: non si tocca |
 | A+ | Ambientazione «il tramonto che non finisce mai» | **Fatta** in `rooms/test_room.tscn`, su richiesta dell'utente. Asticella: «un gioco dall'ambientazione memorabile» |
-| B | Task 3-6: attacchi, combattimento, Minion, corazzato | Da fare |
+| B | Task 3-6: attacchi, combattimento, Minion, corazzato | **Fatta**, in attesa della prova dell'utente (STOP a fine Task 6) |
 | C | Task 7-9: salvataggio, stanze collegate, oggetti | Da fare |
 | D | Task 10-15: asset, schermate, sei stanze, boss, giro completo | Da fare |
 
@@ -49,15 +49,23 @@ sul branch poc-metroidvania. Fermati allo STOP di fine fase per la mia prova.
 | `fireflies.tscn`, `falling_leaves.tscn`, `torch.tscn`, `window_light.tscn` | Lucciole, foglie, torce tremolanti, lame di sole |
 | `AmbienceZone` (`world/scenery/ambience_zone.gd`) | Cambia l'aria quando l'eroe entra. Va collegata a `WorldEnvironment`, `Fill` e `Sun` del Backdrop |
 | `world/scenery/materials/` | `colossus_eyes.tres` è l'azzurro degli occhi, da usare anche per il boss |
+| `Hit`, `Health`, `Hurtbox`, `Hitbox` (`core/`) | Colpi e vita. Il livello di collisione di `Hurtbox` si imposta nella scena |
+| `Hero`, combattimento | `has_sword`, `has_hammer`, `take_hit`, `push_from`, `bounce`, `freeze`, `is_alive()`. Spada in mano, martello sulla schiena. `health.reset()` lo rimette in piedi |
+| `Enemy`, `Minion`, `Armored` (`enemies/`) | Un nuovo mostro eredita `enemy.tscn` e scrive `_think()`. La larghezza del contatto è la costante `HALF_WIDTH`: per il boss ingrandito va resa regolabile |
+| `CharacterVisual.set_guard(on)` | Scudo davanti al corpo, sotto ogni altra azione. Clip `Guard` e `Block` in `attacks.glb` |
+| `visual/fx/` | `slash`, `dust`, `sparks`, `glint`, `Flung.throw()`. **Ogni effetto nuovo va aggiunto a `warmup.gd`**, altrimenti la prima volta il gioco fa uno scatto |
+| `assets/props/hammer.glb`, `heart.glb` | Martello (approvato dall'utente) e cuore, da `tools/blender/make_props.py` |
+| `rooms/test_room.gd` | Vita a schermo e ripartenza, solo per la stanza di prova: sparisce con i Task 8 e 9 |
 | `TestCase` (`tests/test_case.gd`) | `check(ok, msg)`, `eq(got, want, msg)`, `frames(n)`. Il runner esegue ogni metodo `test_*` con un'istanza nuova |
 
 ### Comandi
 
 ```bash
-tools/test.sh                 # tutti i test: oggi 28 ok, 0 fail
+tools/test.sh                 # tutti i test: oggi 82 ok, 0 fail
 tools/test.sh hero            # solo i file di test che contengono "hero"
 tools/shot.sh res://rooms/test_room.tscn /tmp/a.png 12 6     # immagine con telecamera fissa in x=12, y=6
 tools/look.sh res://rooms/test_room.tscn /tmp/b 37,0 70,2    # porta l'eroe in quei punti, telecamera del gioco
+tools/act.sh res://rooms/test_room.tscn /tmp/c.png 72,0 sword 4,8,12   # un'azione, istante per istante
 tools/fps.sh res://rooms/test_room.tscn 40,0 74,0            # fotogrammi al secondo a 3024x1890
 tools/routes.sh               # fa percorrere all'eroe le piante di tools/rooms/layouts.json
 source tools/env.sh           # definisce $GODOT e $BLENDER
@@ -168,7 +176,7 @@ source tools/env.sh           # definisce $GODOT e $BLENDER
 | `Attack_Hammer` | riposo | 30%: mani unite sopra e dietro la testa, busto inarcato | mani davanti sotto i fianchi, busto piegato in avanti | ferma fino all'80%, poi riposo |
 | `Attack_Warrior` | riposo | 15-50%: ascia alta dietro la testa, **ferma**, busto inarcato | mano davanti all'altezza delle ginocchia | ferma fino all'85%, poi riposo |
 
-- [ ] **Step 1:** Scrivere i test. La posizione delle ossa si legge con un `AnimationPlayer` portato all'istante voluto con `seek(t, true)`.
+- [x] **Step 1:** Scrivere i test. La posizione delle ossa si legge con un `AnimationPlayer` portato all'istante voluto con `seek(t, true)`.
 
 ```gdscript
 func test_clips_exist_with_length():   # 0.35, 0.70, 1.00; tolleranza 0.02
@@ -180,16 +188,16 @@ func test_warrior_windup_is_held():
 	# Attack_Warrior: tra il 20% e il 50% handslot.r resta sopra head e si sposta meno di 0.15
 ```
 
-- [ ] **Step 2:** `tools/test.sh attack_clips` → fallisce: le clip non esistono.
-- [ ] **Step 3:** Scrivere lo script. **Ricetta verificata** (tre clip in un solo GLB, durate esatte):
+- [x] **Step 2:** `tools/test.sh attack_clips` → fallisce: le clip non esistono.
+- [x] **Step 3:** Scrivere lo script. **Ricetta verificata** (tre clip in un solo GLB, durate esatte):
   1. `read_factory_settings(use_empty=True)`, `render.fps = 60`, importare `Knight.glb`, eliminare le mesh e tutte le azioni importate;
   2. per ogni clip: nuova azione, chiavi con `rotation_mode = 'QUATERNION'` su `spine`, `chest`, `head`, `upperarm`, `lowerarm` e `wrist` dei due lati, poi una traccia NLA con il nome della clip;
   3. `export_scene.gltf(export_format='GLB', export_animations=True, export_animation_mode='NLA_TRACKS')`.
 
   Le pose si definiscono in una tabella `clip → istante → osso → gradi`. Lancio: `$BLENDER -b --python-exit-code 1 --python tools/blender/make_attacks.py -- KayKit_Adventurers_2.0_FREE/Characters/gltf/Knight.glb assets/animations/attacks.glb`. Se nella sessione c'è mcp-for-blender si può usare per rifinire le pose, ma lo script resta la fonte.
-- [ ] **Step 4:** `tools/test.sh attack_clips` → `5 ok, 0 fail`.
-- [ ] **Step 5:** Immagini di ogni clip a inizio, caricamento, impatto e fine, di lato, con `sword_1handed`, `axe_2handed` e `Skeleton_Axe` in mano. Correggere arti che attraversano il corpo e pose illeggibili: **la sagoma deve bastare a capire quale attacco è**.
-- [ ] **Step 6:** Commit `feat: animazioni di attacco`.
+- [x] **Step 4:** `tools/test.sh attack_clips` → `5 ok, 0 fail`.
+- [x] **Step 5:** Immagini di ogni clip a inizio, caricamento, impatto e fine, di lato, con `sword_1handed`, `axe_2handed` e `Skeleton_Axe` in mano. Correggere arti che attraversano il corpo e pose illeggibili: **la sagoma deve bastare a capire quale attacco è**.
+- [x] **Step 6:** Commit `feat: animazioni di attacco`.
 
 ### Task 4: Colpi, vita e attacchi dell'eroe
 
@@ -206,7 +214,7 @@ func test_warrior_windup_is_held():
 - `Hero`: `health: Health`, `has_sword: bool`, `has_hammer: bool`, `take_hit(hit) -> Hit.Result`, `is_invulnerable() -> bool`, `set_invulnerable(seconds: float)`, `bounce()` (velocità verticale 14), `freeze(seconds: float)`, segnale `died()`
 - `SideCamera.shake(strength: float, seconds: float)`
 
-- [ ] **Step 1:** Scrivere i test, con un bersaglio finto che registra i colpi.
+- [x] **Step 1:** Scrivere i test, con un bersaglio finto che registra i colpi.
 
 ```gdscript
 func test_sword_hits_once_for_1():       # un attacco: 1 colpo, danno 1, tipo SWORD
@@ -225,8 +233,8 @@ func test_weapon_is_lit_like_hero():     # ogni mesh in handslot.r ha layers == 
 func test_shake_ends_where_it_started(): # dopo la durata, la telecamera è dove sarebbe senza scossa
 ```
 
-- [ ] **Step 2:** `tools/test.sh combat` → fallisce.
-- [ ] **Step 3:** Implementare con questi valori.
+- [x] **Step 2:** `tools/test.sh combat` → fallisce.
+- [x] **Step 3:** Implementare con questi valori.
 
 | | Spada | Martello |
 |---|---|---|
@@ -237,9 +245,9 @@ func test_shake_ends_where_it_started(): # dopo la durata, la telecamera è dove
 | In mano | `sword_1handed` | `axe_2handed`, segnaposto fino al Task 10 |
 
   Colpo subito: spinta 7 orizzontale e 8 verticale, comandi sospesi 0,2 s, `Hit_A`, lampo bianco, poi il modello lampeggia per la durata dell'invulnerabilità. In mano resta l'ultima arma usata; la spada se nessuna.
-- [ ] **Step 4:** Dare peso ai colpi. Spada: scia ad arco di 0,12 s, `freeze` di 0,04 s sui colpi andati a segno. Martello: polvere a terra, scossa 0,15 per 0,2 s, `freeze` di 0,07 s. `freeze` sospende solo eroe e bersaglio: `Engine.time_scale` non si tocca, perché renderebbe i test instabili.
-- [ ] **Step 5:** `tools/test.sh` → tutto passa. Immagini di spada e martello all'impatto.
-- [ ] **Step 6:** Commit `feat: colpi, vita e attacchi`.
+- [x] **Step 4:** Dare peso ai colpi. Spada: scia ad arco di 0,12 s, `freeze` di 0,04 s sui colpi andati a segno. Martello: polvere a terra, scossa 0,15 per 0,2 s, `freeze` di 0,07 s. `freeze` sospende solo eroe e bersaglio: `Engine.time_scale` non si tocca, perché renderebbe i test instabili.
+- [x] **Step 5:** `tools/test.sh` → tutto passa. Immagini di spada e martello all'impatto.
+- [x] **Step 6:** Commit `feat: colpi, vita e attacchi`.
 
 ### Task 5: Minion e salto in testa
 
@@ -256,7 +264,7 @@ func test_shake_ends_where_it_started(): # dopo la durata, la telecamera è dove
 
 **Regola del salto in testa:** vale quando l'eroe sta scendendo e i suoi piedi sono sopra il 60% dell'altezza del nemico. Il nemico riceve `Hit(1, STOMP)`, l'eroe rimbalza e ha 0,15 s di immunità al contatto, qualunque sia il risultato. La valuta un solo punto del codice, `Enemy`, prima del danno da contatto.
 
-- [ ] **Step 1:** Scrivere i test.
+- [x] **Step 1:** Scrivere i test.
 
 ```gdscript
 func test_turns_at_edge_and_wall():         # 600 frame su piattaforma di 8 unità: mai caduto, direzione cambiata almeno 2 volte
@@ -270,10 +278,10 @@ func test_drop_heals_one_point():           # drop_chance = 1.0, eroe a 3 punti:
 func test_dead_enemy_does_not_hurt():       # contatto durante l'animazione di morte: 0 danni
 ```
 
-- [ ] **Step 2:** `tools/test.sh minion` → fallisce.
-- [ ] **Step 3:** Implementare. `Skeleton_Minion` (alto 2,2), vita 1, velocità 2,5, `Walking_A`. Alla morte `Death_A` e polvere, sparisce dopo 1 s. Le mesh `*_Eyes` usano `enemy_eyes.tres`: arancio acceso, non illuminato, così al buio si vedono prima gli occhi e poi il mostro. Il cuore lasciato cade a terra, pulsa e sparisce dopo 8 s.
-- [ ] **Step 4:** `tools/test.sh` → tutto passa. Aggiungere due Minion in `test_room`, uno nel bosco e uno nella cripta (x = 24 e x = 60), e guardare le immagini: si distinguono dallo sfondo in entrambi.
-- [ ] **Step 5:** Commit `feat: Minion e salto in testa`.
+- [x] **Step 2:** `tools/test.sh minion` → fallisce.
+- [x] **Step 3:** Implementare. `Skeleton_Minion` (alto 2,2), vita 1, velocità 2,5, `Walking_A`. Alla morte `Death_A` e polvere, sparisce dopo 1 s. Le mesh `*_Eyes` usano `enemy_eyes.tres`: arancio acceso, non illuminato, così al buio si vedono prima gli occhi e poi il mostro. Il cuore lasciato cade a terra, pulsa e sparisce dopo 8 s.
+- [x] **Step 4:** `tools/test.sh` → tutto passa. Aggiungere due Minion in `test_room`, uno nel bosco e uno nella cripta (x = 24 e x = 60), e guardare le immagini: si distinguono dallo sfondo in entrambi.
+- [x] **Step 5:** Commit `feat: Minion e salto in testa`.
 
 ### Task 6: Corazzato
 
@@ -284,7 +292,7 @@ func test_dead_enemy_does_not_hurt():       # contatto durante l'animazione di m
 
 **Interfaces — Produces:** `class_name Armored extends Enemy`: `shield_up: bool`, segnale `shield_broken()`, metodo sovrascrivibile `on_shield_broken()`, `attack_impact_seconds: float`. `zone_half_width` predefinito 6.
 
-- [ ] **Step 1:** Scrivere i test.
+- [x] **Step 1:** Scrivere i test.
 
 ```gdscript
 func test_shield_blocks_sword_and_stomp_from_both_sides():
@@ -301,11 +309,11 @@ func test_attack_can_be_dodged():                 # eroe che si allontana durant
 func test_never_leaves_zone():                    # eroe fuori zona per 600 frame: resta entro zone_half_width
 ```
 
-- [ ] **Step 2:** `tools/test.sh armored` → fallisce.
-- [ ] **Step 3:** Implementare. `Skeleton_Warrior`, `Skeleton_Shield_Large_A` in `handslot.l`, `Skeleton_Axe` in `handslot.r`, vita 4, velocità 2. Comportamento: con l'eroe in zona lo guarda e avanza; entro 2,5 unità attacca; poi 1 s di pausa; senza eroe torna al centro. Il verso si fissa all'inizio del caricamento. Ascia attiva da 0,58 a 0,72 s, area 2,4 × 2,2. Ascia e contatto: 1 punto.
-- [ ] **Step 4:** Rendere chiara la parata, perché è l'informazione su cui si regge il gioco: **colpo parato** = scintille sullo scudo, `freeze` di 0,05 s, eroe respinto di circa 1 unità, scudo che si alza; **rottura** = lo scudo vola via ad arco verso la telecamera, scossa 0,25, il corazzato barcolla 0,8 s (`Hit_B`).
-- [ ] **Step 5:** `tools/test.sh` → tutto passa. Aggiungerlo a `test_room` a x = 74 (zona 3) e guardare le immagini di caricamento, parata e rottura.
-- [ ] **Step 6:** Commit `feat: corazzato con scudo`. Nella stanza di prova l'eroe parte con spada e martello.
+- [x] **Step 2:** `tools/test.sh armored` → fallisce.
+- [x] **Step 3:** Implementare. `Skeleton_Warrior`, `Skeleton_Shield_Large_A` in `handslot.l`, `Skeleton_Axe` in `handslot.r`, vita 4, velocità 2. Comportamento: con l'eroe in zona lo guarda e avanza; entro 2,5 unità attacca; poi 1 s di pausa; senza eroe torna al centro. Il verso si fissa all'inizio del caricamento. Ascia attiva da 0,58 a 0,72 s, area 2,4 × 2,2. Ascia e contatto: 1 punto.
+- [x] **Step 4:** Rendere chiara la parata, perché è l'informazione su cui si regge il gioco: **colpo parato** = scintille sullo scudo, `freeze` di 0,05 s, eroe respinto di circa 1 unità, scudo che si alza; **rottura** = lo scudo vola via ad arco verso la telecamera, scossa 0,25, il corazzato barcolla 0,8 s (`Hit_B`).
+- [x] **Step 5:** `tools/test.sh` → tutto passa. Aggiungerlo a `test_room` a x = 74 (zona 3) e guardare le immagini di caricamento, parata e rottura.
+- [x] **Step 6:** Commit `feat: corazzato con scudo`. Nella stanza di prova l'eroe parte con spada e martello.
 
 > **STOP: prova dell'utente.** Il combattimento in `test_room`: la parata si capisce? Il martello pesa abbastanza?
 
@@ -435,6 +443,8 @@ func test_hud_shows_half_hearts():             # 5 punti su 6: 2 pieni, 1 mezzo,
 ## Fase D: aspetto e contenuti
 
 ### Task 10: Martello, masso e cancello in Blender
+
+> Il martello è già fatto e in uso: restano masso, frammenti e cancello, da aggiungere a `make_props.py`.
 
 **Files:**
 - Create: `tools/blender/make_props.py`, `assets/props/{hammer,rock_block,rock_chunk,gate}.glb`

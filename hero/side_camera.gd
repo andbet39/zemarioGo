@@ -48,6 +48,13 @@ func shake(strength: float, seconds: float) -> void:
 	_shake_left = seconds
 
 
+## Scuote la telecamera che sta inquadrando `node`, se è una di queste.
+static func shake_from(node: Node, strength: float, seconds: float) -> void:
+	var camera := node.get_viewport().get_camera_3d() as SideCamera
+	if camera != null:
+		camera.shake(strength, seconds)
+
+
 ## Si porta subito sul bersaglio, senza scivolare.
 func snap() -> void:
 	_look_ahead = 0.0

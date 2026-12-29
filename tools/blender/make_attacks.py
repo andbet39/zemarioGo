@@ -23,10 +23,15 @@ FPS = 60
 BONES = ["spine", "chest", "head"] + [f"{b}.{s}" for s in "lr" for b in ("upperarm", "lowerarm", "wrist", "hand")]
 
 
-def pose(hand, weapon, bend=0, twist=0, look=0, turn=0, grip=None, elbow=(-0.6, 0.5, -0.6)):
-    """hand: mano destra. weapon: direzione dell'arma. bend: busto in avanti, twist: busto verso destra.
-    look e turn: lo stesso per la testa. grip: distanza della mano sinistra lungo il manico, se lo impugna."""
-    return dict(hand=hand, weapon=weapon, bend=bend, twist=twist, look=look, turn=turn, grip=grip, elbow=elbow)
+def pose(hand=None, weapon=None, bend=0, twist=0, look=0, turn=0, grip=None, elbow=(-0.6, 0.5, -0.6), shield=None):
+    """hand: mano destra (senza, resta a riposo). weapon: direzione dell'arma. bend: busto in avanti, twist: busto verso destra.
+    look e turn: lo stesso per la testa. grip: distanza della mano sinistra lungo il manico, se lo impugna.
+    shield: posizione e direzione verso l'alto dello scudo nella mano sinistra, rivolto in avanti."""
+    return dict(hand=hand, weapon=weapon, bend=bend, twist=twist, look=look, turn=turn, grip=grip, elbow=elbow,
+                shield=shield)
+
+
+GUARD = pose(shield=((0.06, -0.52, 0.95), (0, 0, 1)))
 
 
 # clip -> durata in secondi e pose per istante (frazione della durata). None: posa di riposo.
@@ -50,12 +55,21 @@ CLIPS = {
     }),
     "Attack_Warrior": (1.00, {
         0.0: None,
-        0.15: pose((-0.50, 0.30, 1.52), (0.05, 0.9, 0.6), bend=-20, twist=42, look=-8, elbow=(-0.8, -0.3, 0.0)),
-        0.50: pose((-0.50, 0.33, 1.53), (0.05, 0.9, 0.55), bend=-23, twist=45, look=-8, elbow=(-0.8, -0.3, 0.0)),
+        0.15: pose((-0.40, 0.62, 1.44), (0.05, 0.35, 0.95), bend=-24, twist=46, look=-8, elbow=(-0.8, -0.3, 0.0)),
+        0.50: pose((-0.40, 0.65, 1.45), (0.05, 0.42, 0.92), bend=-27, twist=49, look=-8, elbow=(-0.8, -0.3, 0.0)),
         0.55: pose((-0.48, -0.45, 1.45), (-0.1, -0.6, 0.8), bend=12, twist=12, look=4, elbow=(-0.8, -0.2, -0.3)),
         0.60: pose((-0.25, -0.80, 0.46), (0.0, -1, -0.12), bend=52, twist=-12, look=20),
         0.85: pose((-0.25, -0.80, 0.44), (0.0, -1, -0.14), bend=53, twist=-12, look=20),
         1.0: None,
+    }),
+    # Scudo davanti al corpo: di lato si deve vedere che è protetto.
+    # Un piccolo assestamento: l'esportazione scarta le ossa che non si muovono affatto.
+    "Guard": (0.20, {0.0: pose(shield=((0.10, -0.46, 0.90), (0, 0.05, 1))), 1.0: GUARD}),
+    "Block": (0.35, {
+        0.0: GUARD,
+        0.25: pose(bend=-8, look=-4, shield=((0.04, -0.62, 1.22), (0, 0.25, 1))),
+        0.55: pose(bend=-6, look=-3, shield=((0.04, -0.60, 1.18), (0, 0.2, 1))),
+        1.0: GUARD,
     }),
 }
 
@@ -91,13 +105,20 @@ class Rig:
         torso("spine", p["bend"] * 0.6, p["twist"] * 0.5)
         torso("chest", p["bend"], p["twist"])
         torso("head", p["look"], p["turn"])
+        if p["shield"] is not None:
+            at, up = (Vector(v) for v in p["shield"])
+            # Lo scudo è legato all'avambraccio: guarda avanti quando il braccio passa davanti al petto.
+            self.arm("l", at, up.normalized(), Vector((0.8, -0.2, -0.5)), world, aim, along=Vector((-1, 0, 0)))
+        if p["hand"] is None:
+            return result
         hand, weapon = Vector(p["hand"]), Vector(p["weapon"]).normalized()
         self.arm("r", hand, weapon, Vector(p["elbow"]), world, aim)
         if p["grip"] is not None:
             self.arm("l", hand + weapon * p["grip"], weapon, Vector((0.6, 0.3, -0.7)), world, aim)
         return result
 
-    def arm(self, side, slot, weapon, pole, world, aim):
+    def arm(self, side, slot, weapon, pole, world, aim, along=None):
+        """along: direzione della mano; senza, segue l'avambraccio."""
         upper, lower, wrist, hand = (f"{b}.{side}" for b in ("upperarm", "lowerarm", "wrist", "hand"))
         shoulder = (world["chest"] @ self.local(upper)).translation
         long_a, long_b = self.bones[upper].length, (self.local(wrist).translation).length
@@ -105,7 +126,7 @@ class Rig:
         offset = rest.inverted() @ self.bones[f"handslot.{side}"].matrix_local.translation
         rest_arm = rest.col[1].to_3d().normalized()
         rest_frame = frame(rest_arm, Vector((0, -1, 0)))
-        arm_axis = (slot - shoulder).normalized()
+        arm_axis = along or (slot - shoulder).normalized()
         for _ in range(20):
             turn = (frame(arm_axis, weapon) @ rest_frame.inverted()).to_quaternion()
             wrist_rotation = turn @ rest.to_quaternion()
@@ -113,11 +134,11 @@ class Rig:
             reach = goal - shoulder
             distance = min(max(reach.length, 0.08), (long_a + long_b) * 0.995)
             direction = reach.normalized()
-            along = (long_a ** 2 - long_b ** 2 + distance ** 2) / (2 * distance)
+            near = (long_a ** 2 - long_b ** 2 + distance ** 2) / (2 * distance)
             side_way = (pole - direction * pole.dot(direction)).normalized()
-            elbow = shoulder + direction * along + side_way * math.sqrt(max(long_a ** 2 - along ** 2, 0))
+            elbow = shoulder + direction * near + side_way * math.sqrt(max(long_a ** 2 - near ** 2, 0))
             end = shoulder + direction * distance
-            arm_axis = (end - elbow).normalized()
+            arm_axis = along or (end - elbow).normalized()
         if reach.length > distance + 0.02:
             print(f"  {side}: la mano arriva a {(reach.length - distance):.2f} dal punto voluto")
         for name, way in ((upper, elbow - shoulder), (lower, end - elbow)):

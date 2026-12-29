@@ -5,7 +5,7 @@ Dalla cartella del progetto: python3 tools/rooms/make_test_room.py
 from scene_writer import Scene, vec
 
 s = Scene()
-s.node("TestRoom",None,kind="Node3D")
+s.node("TestRoom",None,kind="Node3D",script=s.ext("res://rooms/test_room.gd","Script"))
 s.node("Backdrop",".",s.ext("res://world/scenery/backdrop.tscn"))
 block=s.ext("res://world/terrain_block.tscn")
 s.node("Terrain",".",kind="Node3D")
@@ -46,8 +46,10 @@ s.node("Fireflies",".",s.ext("res://world/scenery/fireflies.tscn"),position=vec(
 s.node("Enemies",".",kind="Node3D")
 minion=s.ext("res://enemies/minion.tscn")
 for n,x in [("MinionBosco",27),("MinionCripta",60)]: s.node(n,"Enemies",minion,position=vec(x,0.05,0))
+s.node("Corazzato","Enemies",s.ext("res://enemies/armored.tscn"),position=vec(74,0.05,0),zone_half_width=3.0)
 s.node("Hero",".",s.ext("res://hero/hero.tscn"),position=vec(3,0.05,0),has_sword="true",has_hammer="true")
 s.node("Camera",".",kind="Camera3D",node_paths=["target"],script=s.ext("res://hero/side_camera.gd","Script"),target='NodePath("../Hero")',bounds="Rect2(-2, -5, 88, 22)")
 s.node("Help",".",kind="CanvasLayer")
-s.node("Label","Help",kind="Label",offset_left=24.0,offset_top=18.0,text='"A/D o frecce: corri    Spazio: salta (tieni premuto per saltare più in alto)"',**{'theme_override_colors/font_color':'Color(1, 0.92, 0.82, 0.8)','theme_override_font_sizes/font_size':18})
+s.node("Label","Help",kind="Label",offset_left=24.0,offset_top=18.0,text='"A/D o frecce: corri    Spazio: salta    J: spada    K: martello"',**{'theme_override_colors/font_color':'Color(1, 0.92, 0.82, 0.8)','theme_override_font_sizes/font_size':18})
+s.node("Life","Help",kind="Label",offset_left=24.0,offset_top=46.0,text='"Vita"',**{'theme_override_colors/font_color':'Color(1, 0.75, 0.72, 0.95)','theme_override_font_sizes/font_size':22})
 s.save("rooms/test_room.tscn")

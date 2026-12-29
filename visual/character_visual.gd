@@ -18,6 +18,7 @@ const UPPER_BODY := [
 	"upperarm.l", "lowerarm.l", "wrist.l", "hand.l", "handslot.l",
 	"upperarm.r", "lowerarm.r", "wrist.r", "hand.r", "handslot.r",
 ]
+const LEFT_ARM := ["upperarm.l", "lowerarm.l", "wrist.l", "hand.l", "handslot.l"]
 const TURN_SPEED := 20.0
 const FLASH_SECONDS := 0.12
 
@@ -34,6 +35,7 @@ var _tree: AnimationTree
 var _action: AnimationNodeAnimation
 var _shot: AnimationNodeOneShot
 var _slots: Dictionary[StringName, BoneAttachment3D] = {}
+var _guarding := false
 var _action_left := 0.0
 var _flash_left := 0.0
 var _target_yaw := PI / 2.0
@@ -71,6 +73,9 @@ func _ready() -> void:
 	_tree.root_node = NodePath("..")
 	_tree.active = true
 	set_base(base)
+	# Un lampo invisibile all'avvio: prepara la scheda grafica, così il primo colpo non fa scatti.
+	_set_overlay(_white(0.0))
+	_flash_left = FLASH_SECONDS
 
 
 func _physics_process(delta: float) -> void:
@@ -96,9 +101,18 @@ func set_base(anim: StringName, speed := 1.0) -> void:
 func play_action(anim: StringName, duration: float, upper_body := false) -> void:
 	_action.animation = anim
 	_shot.filter_enabled = upper_body
+	# Chi è in guardia tiene lo scudo davanti anche mentre fa altro; solo la parata lo muove.
+	for bone: String in LEFT_ARM:
+		_shot.set_filter_path(NodePath(SKELETON + ":" + bone), not _guarding or anim == &"Block")
 	_tree.set("parameters/action_speed/scale", library().get_animation(anim).length / duration)
 	_tree.set("parameters/shot/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 	_action_left = duration
+
+
+## Tiene lo scudo davanti al corpo, sotto qualunque azione della parte alta.
+func set_guard(on: bool) -> void:
+	_guarding = on
+	_tree.set("parameters/guard/blend_amount", 1.0 if on else 0.0)
 
 
 func stop_action() -> void:
@@ -142,12 +156,16 @@ func set_paused(paused: bool) -> void:
 
 ## Lampo bianco, per i colpi subiti.
 func flash() -> void:
+	_set_overlay(_white(0.75))
+	_flash_left = FLASH_SECONDS
+
+
+static func _white(alpha: float) -> StandardMaterial3D:
 	var white := StandardMaterial3D.new()
 	white.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	white.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	white.albedo_color = Color(1, 1, 1, 0.75)
-	_set_overlay(white)
-	_flash_left = FLASH_SECONDS
+	white.albedo_color = Color(1, 1, 1, alpha)
+	return white
 
 
 func _set_overlay(material: Material) -> void:
@@ -155,7 +173,7 @@ func _set_overlay(material: Material) -> void:
 		mesh.material_overlay = material
 
 
-## base -> base_speed -> shot <- action_speed <- action
+## base -> base_speed -> guard (<- guard_pose) -> shot <- action_speed <- action
 func _build_tree() -> AnimationNodeBlendTree:
 	var tree := AnimationNodeBlendTree.new()
 	var transition := AnimationNodeTransition.new()
@@ -170,6 +188,17 @@ func _build_tree() -> AnimationNodeBlendTree:
 	tree.add_node(&"base_speed", AnimationNodeTimeScale.new())
 	tree.connect_node(&"base_speed", 0, &"base")
 
+	var guard := AnimationNodeBlend2.new()
+	guard.filter_enabled = true
+	for bone: String in LEFT_ARM:
+		guard.set_filter_path(NodePath(SKELETON + ":" + bone), true)
+	var guard_pose := AnimationNodeAnimation.new()
+	guard_pose.animation = &"Guard"
+	tree.add_node(&"guard_pose", guard_pose)
+	tree.add_node(&"guard", guard)
+	tree.connect_node(&"guard", 0, &"base_speed")
+	tree.connect_node(&"guard", 1, &"guard_pose")
+
 	_action = AnimationNodeAnimation.new()
 	_action.animation = &"Idle_A"
 	tree.add_node(&"action", _action)
@@ -182,7 +211,7 @@ func _build_tree() -> AnimationNodeBlendTree:
 	for bone: String in UPPER_BODY:
 		_shot.set_filter_path(NodePath(SKELETON + ":" + bone), true)
 	tree.add_node(&"shot", _shot)
-	tree.connect_node(&"shot", 0, &"base_speed")
+	tree.connect_node(&"shot", 0, &"guard")
 	tree.connect_node(&"shot", 1, &"action_speed")
 	tree.connect_node(&"output", 0, &"shot")
 	return tree

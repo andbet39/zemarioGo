@@ -85,8 +85,12 @@ func take_hit(hit: Hit) -> Hit.Result:
 	visual.flash()
 	health.damage(hit.damage)
 	if is_alive():
-		visual.play_action(&"Hit_A", 0.3, true)
+		_flinch()
 	return Hit.Result.HURT
+
+
+func _flinch() -> void:
+	visual.play_action(&"Hit_A", 0.3, true)
 
 
 ## Sospende il mostro per qualche istante, senza toccare il resto del gioco.
@@ -149,4 +153,4 @@ func _die() -> void:
 func _leave(scene: PackedScene, height: float) -> void:
 	var node: Node3D = scene.instantiate()
 	node.position = position + Vector3(0.0, height, 0.3 if scene == DUST else 0.0)
-	get_parent().add_child.call_deferred(node)
+	get_parent().add_child(node)

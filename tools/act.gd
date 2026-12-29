@@ -1,6 +1,7 @@
 extends Node
 ## Porta l'eroe in un punto, preme un tasto e affianca i ritagli di più istanti.
 ## Argomenti: scena, immagine, x,y, azioni ("sword", "move_right+sword", "-"), istanti in passi di fisica (4,8,12...).
+## Sesto argomento facoltativo: passi di attesa prima di premere (20).
 ## Le azioni di movimento restano premute, le altre durano due passi.
 
 const CROP := Vector2i(400, 330)
@@ -17,9 +18,10 @@ func _ready() -> void:
 	hero.position = Vector3(float(at[0]), float(at[1]) + 0.05, 0.0)
 	hero.velocity = Vector3.ZERO
 	hero.reset_physics_interpolation()
-	await _steps(5)
+	var wait := int(args[5]) if args.size() > 5 else 20
+	await _steps(wait / 2)
 	camera.snap()
-	await _steps(15)
+	await _steps(wait - wait / 2)
 	var actions := args[3].split("+") if args[3] != "-" else PackedStringArray()
 	for action in actions:
 		Input.action_press(action)

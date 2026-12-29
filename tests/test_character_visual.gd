@@ -76,6 +76,22 @@ func test_attach_puts_scene_on_bone() -> void:
 	eq(visual.find_children("*", "BoneAttachment3D", true, false).size(), 0, "dopo clear")
 
 
+func test_guard_keeps_shield_forward_even_attacking() -> void:
+	_setup()
+	await frames(5)
+	check(_left_hand_forward() < 0.3, "a riposo il braccio è basso: %.2f" % _left_hand_forward())
+	visual.set_guard(true)
+	await frames(5)
+	check(_left_hand_forward() > 0.35, "in guardia lo scudo è davanti: %.2f" % _left_hand_forward())
+	visual.play_action(&"Attack_Warrior", 1.0, true)
+	await frames(20)
+	check(_left_hand_forward() > 0.2, "anche mentre attacca: %.2f" % _left_hand_forward())
+	visual.stop_action()
+	visual.set_guard(false)
+	await frames(20)
+	check(_left_hand_forward() < 0.3, "poi torna giù: %.2f" % _left_hand_forward())
+
+
 func test_facing() -> void:
 	_setup()
 	visual.set_facing(-1)
@@ -145,6 +161,11 @@ func _overlays() -> int:
 		if mesh.material_overlay != null:
 			count += 1
 	return count
+
+
+func _left_hand_forward() -> float:
+	var skeleton: Skeleton3D = visual.find_children("*", "Skeleton3D", true, false)[0]
+	return skeleton.get_bone_global_pose(skeleton.find_bone("handslot.l")).origin.z
 
 
 ## Somma degli angoli percorsi dalla coscia sinistra.

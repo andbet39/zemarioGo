@@ -20,6 +20,9 @@ const HAMMER_ON_BACK := Transform3D(Basis(Vector3(0, 0, 1), deg_to_rad(145.0)), 
 const BOUNCE_SPEED := 14.0
 const KNOCKBACK := Vector2(7.0, 8.0)
 const STUN_SECONDS := 0.2
+const PARRIED_PUSH := Vector2(7.0, 0.0)
+const PARRIED_STUN_SECONDS := 0.12
+const PARRIED_FREEZE := 0.05
 const HURT_INVULNERABLE_SECONDS := 1.0
 const BLINK_SECONDS := 0.07
 ## Quanto prima della fine di un attacco si può premere il successivo.
@@ -249,7 +252,7 @@ func _strike() -> void:
 		var dust: Node3D = DUST.instantiate()
 		dust.position = position + Vector3(facing * 1.7, 0.1, 0.2)
 		get_parent().add_child(dust)
-		shake_camera(0.15, 0.2)
+		SideCamera.shake_from(self, 0.15, 0.2)
 
 
 func _cancel_attack() -> void:
@@ -265,15 +268,14 @@ func _cancel_attack() -> void:
 func _on_landed(result: Hit.Result, target: Node, attack: Attack) -> void:
 	if result == Hit.Result.IGNORED:
 		return
-	freeze(attack.freeze)
+	var pause := attack.freeze
+	if result == Hit.Result.BLOCKED and attack == sword_attack:
+		# Parato: si rimbalza indietro, così si capisce che il colpo è arrivato ma non è servito.
+		pause = PARRIED_FREEZE
+		push_from((target as Node3D).global_position.x, PARRIED_PUSH, PARRIED_STUN_SECONDS)
+	freeze(pause)
 	if target.has_method("freeze"):
-		target.freeze(attack.freeze)
-
-
-func shake_camera(strength: float, seconds: float) -> void:
-	var camera := get_viewport().get_camera_3d() as SideCamera
-	if camera != null:
-		camera.shake(strength, seconds)
+		target.freeze(pause)
 
 
 ## Spada in mano e martello sulla schiena; durante la martellata il contrario.
