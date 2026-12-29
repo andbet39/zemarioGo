@@ -59,7 +59,8 @@ static func set_fullscreen(on: bool) -> void:
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED)
 
 
-static func remember_fullscreen(on: bool) -> void:
+static func toggle_fullscreen() -> void:
+	var on := not is_fullscreen()
 	set_fullscreen(on)
 	_save(on)
 

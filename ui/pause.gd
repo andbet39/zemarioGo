@@ -62,6 +62,7 @@ func _ready() -> void:
 	controls.offset_left = 84
 	controls.offset_top = -96
 	add_child(controls)
+	add_child(ScreenButton.new())
 
 	_menu.focus_first()
 	Sound.play(&"ui_accept", -8.0, 0.0)

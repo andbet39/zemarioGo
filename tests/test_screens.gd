@@ -157,6 +157,32 @@ func test_settings_are_remembered() -> void:
 	DirAccess.remove_absolute(Settings.path)
 
 
+func test_screen_button_on_every_menu() -> void:
+	await RoomManager.show_title()
+	await _check_screen_button(RoomManager.screen, "titolo")
+	await RoomManager.go_to("res://tests/fixtures/room_a.tscn", "", true)
+	check(get_tree().root.find_children("*", "ScreenButton", true, false).is_empty(), "non mentre si gioca")
+	RoomManager.pause()
+	await _check_screen_button(RoomManager.pause_menu, "pausa")
+	RoomManager.resume()
+
+
+func _check_screen_button(menu: Node, place: String) -> void:
+	await frames(3)
+	var found := menu.find_children("*", "ScreenButton", true, false)
+	eq(found.size(), 1, "pulsanti in " + place)
+	if found.is_empty():
+		return
+	var button: ScreenButton = found[0]
+	var area := button.get_global_rect()
+	check(button.is_visible_in_tree(), place + ": si vede")
+	check(get_viewport().get_visible_rect().encloses(area), place + ": dentro lo schermo")
+	check(not button.has_focus() and get_viewport().gui_get_focus_owner() != null, place + ": il fuoco resta sul menu")
+	for other: Control in menu.find_children("*", "Button", true, false) + menu.find_children("*", "WorldMap", true, false):
+		if other != button and other.is_visible_in_tree():
+			check(not area.intersects(other.get_global_rect()), "%s: sopra %s" % [place, other.name])
+
+
 func test_map_knows_every_room() -> void:
 	var total := 0
 	for room: String in WorldMap.ROOMS:

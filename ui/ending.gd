@@ -183,6 +183,7 @@ func _build() -> void:
 	_menu.offset_left = 78
 	_menu.offset_top = -210
 	_panel.add_child(_menu)
+	_panel.add_child(ScreenButton.new())
 	if not night_falls:
 		back_button = _menu.add("Torna a cercare il Re", RoomManager.start_from_save)
 	restart_button = _menu.add("Ricomincia da capo", RoomManager.start_new_game)

@@ -20,6 +20,7 @@ godot --path .
 | Pausa e mappa | Esc | Start |
 
 Si può anche saltare in testa ai nemici. Il martello rompe scudi e massi crepati.
+Il pulsante in alto a destra, nel titolo e in pausa, mette il gioco a tutto schermo (su iPhone Safari può non permetterlo: lì non compare).
 Con lo schermo tattile compaiono i tasti semitrasparenti in basso; toccando tastiera o gamepad spariscono.
 Il gioco salva da solo ai bracieri e a ogni oggetto trovato. Ci sono due finali.
 

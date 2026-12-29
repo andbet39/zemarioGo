@@ -83,6 +83,7 @@ func _build() -> void:
 	_options.visible = false
 	_options.closed.connect(_open.bind(false))
 	layer.add_child(_options)
+	layer.add_child(ScreenButton.new())
 	_menu.focus_first()
 
 
