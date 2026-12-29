@@ -28,6 +28,10 @@ func _ready() -> void:
 		_voices.append(_player("Effects"))
 	for i in 2:
 		_players.append(_player("Music"))
+	# Tutto in memoria subito: caricare un file al primo colpo farebbe uno scatto.
+	for file in ResourceLoader.list_directory(FOLDER):
+		if file.ends_with(".ogg"):
+			_stream(StringName(file.get_basename()))
 
 
 ## Suona un effetto. `spread` cambia un po' l'altezza ogni volta, così le ripetizioni non stancano.

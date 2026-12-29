@@ -1,0 +1,287 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/room.gd" id="r0"]
+[ext_resource type="PackedScene" path="res://world/terrain_block.tscn" id="r1"]
+[ext_resource type="PackedScene" path="res://world/scenery/backdrop.tscn" id="r2"]
+[ext_resource type="PackedScene" path="res://world/scenery/fireflies.tscn" id="r3"]
+[ext_resource type="PackedScene" path="res://world/scenery/falling_leaves.tscn" id="r4"]
+[ext_resource type="Script" path="res://world/scenery/shore.gd" id="r5"]
+[ext_resource type="Script" path="res://world/scenery/forest_layer.gd" id="r6"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Tree_Bare_1_A_Color1.gltf" id="r7"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Tree_Bare_2_A_Color1.gltf" id="r8"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Tree_Bare_2_C_Color1.gltf" id="r9"]
+[ext_resource type="Material" path="res://world/scenery/materials/forest_near.tres" id="r10"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Bush_3_A_Color1.gltf" id="r11"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Bush_4_A_Color1.gltf" id="r12"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Rock_3_M_Color1.gltf" id="r13"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Bush_2_A_Color1.gltf" id="r14"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Rock_3_K_Color1.gltf" id="r15"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Grass_2_A_Color1.gltf" id="r16"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Grass_1_A_Color1.gltf" id="r17"]
+[ext_resource type="Material" path="res://world/scenery/materials/silhouette.tres" id="r18"]
+[ext_resource type="PackedScene" path="res://assets/world/rampart.glb" id="r19"]
+[ext_resource type="PackedScene" path="res://assets/world/tower.glb" id="r20"]
+[ext_resource type="PackedScene" path="res://assets/crypt/pier_broken.glb" id="r21"]
+[ext_resource type="PackedScene" path="res://assets/crypt/arcade_broken.glb" id="r22"]
+[ext_resource type="PackedScene" path="res://assets/crypt/king_statue.glb" id="r23"]
+[ext_resource type="PackedScene" path="res://assets/crypt/king_fallen.glb" id="r24"]
+[ext_resource type="PackedScene" path="res://assets/world/war_banner.glb" id="r25"]
+[ext_resource type="PackedScene" path="res://assets/world/battlefield.glb" id="r26"]
+[ext_resource type="PackedScene" path="res://assets/world/graves.glb" id="r27"]
+[ext_resource type="PackedScene" path="res://assets/crypt/skull_pile.glb" id="r28"]
+[ext_resource type="PackedScene" path="res://world/crypt/brazier.tscn" id="r29"]
+[ext_resource type="PackedScene" path="res://world/stele.tscn" id="r30"]
+[ext_resource type="PackedScene" path="res://enemies/mage.tscn" id="r31"]
+[ext_resource type="PackedScene" path="res://enemies/rogue.tscn" id="r32"]
+[ext_resource type="PackedScene" path="res://enemies/minion.tscn" id="r33"]
+[ext_resource type="PackedScene" path="res://world/lift.tscn" id="r34"]
+[ext_resource type="PackedScene" path="res://world/crumbling_slab.tscn" id="r35"]
+[ext_resource type="PackedScene" path="res://world/ember.tscn" id="r36"]
+[ext_resource type="Script" path="res://world/room_entry.gd" id="r37"]
+[ext_resource type="Script" path="res://world/room_exit.gd" id="r38"]
+
+[node name="Mura" type="Node3D"]
+script = ExtResource("r0")
+bounds = Rect2(-2, -5, 56, 28)
+title = "Le Mura Spezzate"
+music = &"surface"
+interior = false
+
+[node name="Terrain" type="Node3D" parent="."]
+
+[node name="M1" parent="Terrain" instance=ExtResource("r1")]
+position = Vector3(-4, 0, 0)
+cells = Vector2i(5, 3)
+style = 1
+
+[node name="M2" parent="Terrain" instance=ExtResource("r1")]
+position = Vector3(10, 2, 0)
+cells = Vector2i(4, 4)
+style = 1
+
+[node name="M3" parent="Terrain" instance=ExtResource("r1")]
+position = Vector3(24, 8, 0)
+cells = Vector2i(6, 3)
+style = 1
+
+[node name="M4" parent="Terrain" instance=ExtResource("r1")]
+position = Vector3(44, 10, 0)
+cells = Vector2i(5, 3)
+style = 1
+
+[node name="Guglia" parent="Terrain" instance=ExtResource("r1")]
+position = Vector3(25, 14, 0)
+cells = Vector2i(2, 1)
+style = 1
+
+[node name="Scenery" type="Node3D" parent="."]
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Actors" type="Node3D" parent="."]
+
+[node name="Ways" type="Node3D" parent="."]
+
+[node name="Backdrop" parent="." instance=ExtResource("r2")]
+position = Vector3(-12, 0, 0)
+
+[node name="Fireflies" parent="." instance=ExtResource("r3")]
+position = Vector3(24, 9, -2)
+
+[node name="FallingLeaves" parent="." instance=ExtResource("r4")]
+position = Vector3(24, 12, -2)
+
+[node name="Shore" type="MeshInstance3D" parent="Scenery"]
+position = Vector3(-14, -0.35, -3)
+script = ExtResource("r5")
+width = 90.0
+depth = 13.0
+
+[node name="AlberiSpogli" type="Node3D" parent="Scenery"]
+position = Vector3(0, -0.7, 0)
+script = ExtResource("r6")
+models = Array[PackedScene]([ExtResource("r7"), ExtResource("r8"), ExtResource("r9")])
+area = Rect2(-8, -11, 72, 4)
+count = 9
+clearings = Array[Vector2]([Vector2(18, 40)])
+scale_range = Vector2(1.2, 1.9)
+material = ExtResource("r10")
+random_seed = 110
+cast_shadow = true
+
+[node name="Sottobosco" type="Node3D" parent="Scenery"]
+position = Vector3(0, -0.5, 0)
+script = ExtResource("r6")
+models = Array[PackedScene]([ExtResource("r11"), ExtResource("r12"), ExtResource("r13"), ExtResource("r14"), ExtResource("r15")])
+area = Rect2(-8, -7, 72, 2.4)
+count = 34
+clearings = Array[Vector2]([])
+scale_range = Vector2(0.8, 1.7)
+material = ExtResource("r10")
+random_seed = 111
+cast_shadow = true
+
+[node name="PrimoPiano" type="Node3D" parent="Scenery"]
+position = Vector3(0, -3.4, 0)
+script = ExtResource("r6")
+models = Array[PackedScene]([ExtResource("r16"), ExtResource("r17")])
+area = Rect2(-8, 4.5, 72, 2)
+count = 130
+clearings = Array[Vector2]([])
+scale_range = Vector2(1.6, 2.8)
+material = ExtResource("r18")
+random_seed = 112
+cast_shadow = false
+
+[node name="Rampart0" parent="Scenery" instance=ExtResource("r19")]
+position = Vector3(-1.5, 0, -4.4)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(0.85, 0.85, 0.85)
+
+[node name="Tower0" parent="Scenery" instance=ExtResource("r20")]
+position = Vector3(8, -0.9, -8)
+rotation_degrees = Vector3(0, 30, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Rampart1" parent="Scenery" instance=ExtResource("r19")]
+position = Vector3(15, -0.9, -9.5)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Tower1" parent="Scenery" instance=ExtResource("r20")]
+position = Vector3(39.4, -0.9, -9)
+rotation_degrees = Vector3(0, -40, 0)
+scale = Vector3(1.25, 1.25, 1.25)
+
+[node name="Rampart2" parent="Scenery" instance=ExtResource("r19")]
+position = Vector3(51, 10, -4.4)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(0.85, 0.85, 0.85)
+
+[node name="PierBroken0" parent="Scenery" instance=ExtResource("r21")]
+position = Vector3(24.8, 8, -3)
+rotation_degrees = Vector3(0, 20, 0)
+scale = Vector3(0.7, 0.7, 0.7)
+
+[node name="ArcadeBroken0" parent="Scenery" instance=ExtResource("r22")]
+position = Vector3(30, 8, -4.8)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(0.8, 0.8, 0.8)
+
+[node name="KingStatue0" parent="Scenery" instance=ExtResource("r23")]
+position = Vector3(46, 10, -3)
+rotation_degrees = Vector3(0, 10, 0)
+scale = Vector3(0.6, 0.6, 0.6)
+
+[node name="KingFallen0" parent="Scenery" instance=ExtResource("r24")]
+position = Vector3(28.6, -1.2, -7)
+rotation_degrees = Vector3(0, -14, 0)
+scale = Vector3(0.8, 0.8, 0.8)
+
+[node name="WarBanner0" parent="Scenery" instance=ExtResource("r25")]
+position = Vector3(4.6, 0, -2.5)
+rotation_degrees = Vector3(0, 12, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="WarBanner1" parent="Scenery" instance=ExtResource("r25")]
+position = Vector3(12, 2, -2.5)
+rotation_degrees = Vector3(0, 24, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="WarBanner2" parent="Scenery" instance=ExtResource("r25")]
+position = Vector3(33, 8, -2.5)
+rotation_degrees = Vector3(0, -6, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="WarBanner3" parent="Scenery" instance=ExtResource("r25")]
+position = Vector3(45.4, 10, -2.5)
+rotation_degrees = Vector3(0, 18, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="WarBanner4" parent="Scenery" instance=ExtResource("r25")]
+position = Vector3(25.8, 14, -2.5)
+rotation_degrees = Vector3(0, 10, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Battlefield0" parent="Scenery" instance=ExtResource("r26")]
+position = Vector3(14.8, 2, -2)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(0.75, 0.75, 0.75)
+
+[node name="Graves0" parent="Scenery" instance=ExtResource("r27")]
+position = Vector3(29.6, 8, -2)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(0.7, 0.7, 0.7)
+
+[node name="SkullPile0" parent="Scenery" instance=ExtResource("r28")]
+position = Vector3(49, 10, -2.2)
+rotation_degrees = Vector3(0, 20, 0)
+scale = Vector3(0.7, 0.7, 0.7)
+
+[node name="Brazier0" parent="Lights" instance=ExtResource("r29")]
+position = Vector3(17, 2, -2.2)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(0.85, 0.85, 0.85)
+
+[node name="Brazier1" parent="Lights" instance=ExtResource("r29")]
+position = Vector3(52, 10, -2.2)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(0.85, 0.85, 0.85)
+
+[node name="Stele0" parent="Actors" instance=ExtResource("r30")]
+position = Vector3(3, 0, 0)
+text = "Mille soldati difesero queste mura dalla notte.\nLa notte non venne. Vennero la fame e la noia."
+
+[node name="Mage0" parent="Actors" instance=ExtResource("r31")]
+position = Vector3(16.4, 2.05, 0)
+
+[node name="Rogue0" parent="Actors" instance=ExtResource("r32")]
+position = Vector3(30, 8.05, 0)
+zone_half_width = 3.5
+
+[node name="Minion0" parent="Actors" instance=ExtResource("r33")]
+position = Vector3(45.5, 10.05, 0)
+zone_half_width = 1.8
+
+[node name="Montacarichi" parent="Actors" instance=ExtResource("r34")]
+position = Vector3(21, 2.5, 0)
+travel = Vector3(0, 5.5, 0)
+
+[node name="Lastra0" parent="Actors" instance=ExtResource("r35")]
+position = Vector3(39.6, 9, 0)
+
+[node name="Lastra1" parent="Actors" instance=ExtResource("r35")]
+position = Vector3(32.5, 11, 0)
+
+[node name="montacarichi" parent="Actors" instance=ExtResource("r36")]
+position = Vector3(21, 11.2, 0)
+
+[node name="lastra" parent="Actors" instance=ExtResource("r36")]
+position = Vector3(42.8, 12.6, 0)
+
+[node name="guglia" parent="Actors" instance=ExtResource("r36")]
+position = Vector3(27.6, 15.3, 0)
+
+[node name="from_radura" type="Marker3D" parent="Ways"]
+position = Vector3(2, 0, 0)
+script = ExtResource("r37")
+facing = 1
+
+[node name="from_passo" type="Marker3D" parent="Ways"]
+position = Vector3(50.6, 10, 0)
+script = ExtResource("r37")
+facing = -1
+
+[node name="VersoRadura" type="Area3D" parent="Ways"]
+position = Vector3(-1.5, 0, 0)
+script = ExtResource("r38")
+target_room = "res://rooms/radura.tscn"
+target_entry = "from_mura"
+height = 12.0
+
+[node name="VersoPasso" type="Area3D" parent="Ways"]
+position = Vector3(53.5, 10, 0)
+script = ExtResource("r38")
+target_room = "res://rooms/passo.tscn"
+target_entry = "from_mura"
+height = 12.0

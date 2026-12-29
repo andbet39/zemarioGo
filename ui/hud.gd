@@ -2,6 +2,7 @@ class_name Hud
 extends CanvasLayer
 ## Tutto ciò che si vede sopra il gioco: vita, armi, suggerimenti, iscrizioni, nomi dei luoghi, vita del boss.
 
+const LETTERS := "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzàèéìòùÈ0123456789.,:;'!?()/· "
 const HINT_SECONDS := 4.0
 const TITLE_SECONDS := 2.6
 
@@ -190,6 +191,23 @@ func _build() -> void:
 	_boss_bar = _bar(Color(0.35, 0.82, 0.9), Vector2(0, 38), Vector2(520, 10))
 	_boss.add_child(_boss_bar)
 	add_child(_boss)
+	_prepare_letters()
+
+
+## Disegna una volta, quasi invisibili, tutte le lettere nelle misure che si useranno:
+## prepararle mentre si gioca costerebbe un fotogramma lungo.
+func _prepare_letters() -> void:
+	var sheet := Control.new()
+	sheet.modulate.a = 0.004
+	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for size: Vector2i in [Vector2i(26, 6), Vector2i(58, 10)]:
+		var label := Label.new()
+		label.text = LETTERS
+		label.add_theme_font_size_override("font_size", size.x)
+		label.add_theme_constant_override("outline_size", size.y)
+		sheet.add_child(label)
+	add_child(sheet)
+	sheet.create_tween().tween_callback(sheet.queue_free).set_delay(0.5)
 
 
 func _bar(color: Color, at: Vector2, size: Vector2) -> ColorRect:

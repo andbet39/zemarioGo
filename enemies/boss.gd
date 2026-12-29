@@ -262,9 +262,7 @@ func _die() -> void:
 	Sound.play(&"victory", 0.0, 0.0)
 	# Gli occhi si spengono per ultimi.
 	_set_eyes(LIT_EYES)
-	get_tree().create_timer(DEATH_SECONDS * 0.75, false).timeout.connect(func() -> void:
-		if is_instance_valid(self):
-			_set_eyes(DARK_EYES))
+	create_tween().tween_callback(_set_eyes.bind(DARK_EYES)).set_delay(DEATH_SECONDS * 0.75)
 
 
 func _set_eyes(material: Material) -> void:

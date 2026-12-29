@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://world/scenery/shaders/abyss.gdshader" id="1"]
+
+[sub_resource type="ShaderMaterial" id="dark"]
+shader = ExtResource("1")
+
+[sub_resource type="QuadMesh" id="quad"]
+size = Vector2(1, 1)
+center_offset = Vector3(0, -0.5, 0)
+
+[node name="Abyss" type="MeshInstance3D"]
+cast_shadow = 0
+mesh = SubResource("quad")
+surface_material_override/0 = SubResource("dark")

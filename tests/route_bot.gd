@@ -78,6 +78,9 @@ func _reach(target: Callable) -> bool:
 		# Una pedana sopra la testa si prende di lato: prima ci si scosta.
 		if hero.is_on_floor() and goal.y > at.y + 1.0 and _hit(at + Vector3.UP * 2.0, Vector3.UP * 3.0):
 			climb = false
+		if hero.is_on_floor() and goal.y > at.y + 1.0 and _is_under(goal):
+			await _step_aside(-side)
+			continue
 		if hero.is_on_floor() and (climb or leap):
 			Input.action_press("jump")
 		elif hero.velocity.y <= 0.0:
@@ -90,11 +93,32 @@ func _reach(target: Callable) -> bool:
 	return false
 
 
+## Vero se proprio la pedana da raggiungere fa da soffitto.
+func _is_under(goal: Vector2) -> bool:
+	var above := _collider(RoomManager.hero.position + Vector3.UP * 2.0, Vector3.UP * 3.0)
+	return above != null and above == _collider(Vector3(goal.x, goal.y + 0.3, 0.0), Vector3.DOWN)
+
+
+## Fino a uscire da sotto la pedana.
+func _step_aside(side: float) -> void:
+	Input.action_release("jump")
+	Input.action_release("move_right" if side < 0.0 else "move_left")
+	Input.action_press("move_left" if side < 0.0 else "move_right")
+	for i in 36:
+		await get_tree().physics_frame
+		if not _hit(RoomManager.hero.position + Vector3(side * 1.4, 0.3, 0.0), Vector3.DOWN * 1.3):
+			break
+
+
 ## Chi gioca davvero qui affronta i mostri; vero se per questo fotogramma ha già deciso i tasti.
 func _fight() -> bool:
 	return false
 
 
 func _hit(from: Vector3, along: Vector3) -> bool:
+	return _collider(from, along) != null
+
+
+func _collider(from: Vector3, along: Vector3) -> Object:
 	var query := PhysicsRayQueryParameters3D.create(from, from + along, 1)
-	return not get_viewport().world_3d.direct_space_state.intersect_ray(query).is_empty()
+	return get_viewport().world_3d.direct_space_state.intersect_ray(query).get("collider")

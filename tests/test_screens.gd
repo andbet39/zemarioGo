@@ -93,7 +93,7 @@ func test_ending_shows_stats() -> void:
 	GameState.set_flag("ember/bosco/x")
 	await RoomManager.finish()
 	var texts := _ending().stats()
-	eq(texts, {"Tempo": "2:05", "Cadute in battaglia": "3", "Cuore antico": "Sì", "Faville": "1 / %d" % GameState.EMBERS}, "conti")
+	eq(texts, {"Tempo": "2:05", "Cadute in battaglia": "3", "Cuori antichi": "1 / 2", "Faville": "1 / %d" % GameState.EMBERS}, "conti")
 
 
 func test_night_falls_only_without_the_king() -> void:

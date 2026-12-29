@@ -32,7 +32,7 @@ func stats() -> Dictionary:
 	return {
 		"Tempo": clock(GameState.play_time),
 		"Cadute in battaglia": str(GameState.deaths),
-		"Cuore antico": "Sì" if GameState.has_flag("heart") else "No",
+		"Cuori antichi": "%d / %d" % [GameState.count_flags("heart"), GameState.HEARTS],
 		"Faville": "%d / %d" % [GameState.count_flags("ember/"), GameState.EMBERS],
 	}
 
@@ -94,7 +94,7 @@ func _play() -> void:
 		_story.parallel().tween_callback(func() -> void: _backdrop.put_colossus_to_sleep(5.0)).set_delay(SUNSET_SECONDS * 0.7)
 		_story.tween_interval(1.2)
 		_say("E finalmente venne la notte.")
-		_say("Dodici faville tornano in cielo: domani sorgerà un sole nuovo." if GameState.count_flags("ember/") >= GameState.EMBERS else "Il colosso chiude gli occhi. Ora potete dormire tutti.")
+		_say("Tutte le faville sono tornate in cielo: domani sorgerà un sole nuovo." if GameState.count_flags("ember/") >= GameState.EMBERS else "Il colosso chiude gli occhi. Ora potete dormire tutti.")
 	else:
 		_story.tween_property(_camera, "position", _far_view(), 6.0).set_trans(Tween.TRANS_SINE)
 		_say("Il cancello è alle tue spalle. Ma il sole è ancora lì.")
@@ -122,7 +122,7 @@ func _release_embers() -> void:
 		add_child(ember)
 		var side := lerpf(-9.0, 9.0, fposmod(i * 0.618, 1.0))
 		var tween := create_tween().set_parallel()
-		var wait := i * 0.35
+		var wait := i * 0.25
 		tween.tween_property(ember, "scale", Vector3.ONE * 0.75, 0.8).set_delay(wait)
 		tween.tween_property(ember, "position:y", 15.0 + fposmod(i * 3.7, 5.0), 9.0).set_delay(wait).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 		tween.tween_property(ember, "position:x", ember.position.x + side, 9.0).set_delay(wait).set_trans(Tween.TRANS_SINE)

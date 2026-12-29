@@ -17,12 +17,15 @@ func _ready() -> void:
 		var start := Time.get_ticks_usec()
 		var last := start
 		var worst := 0
+		var long := 0
 		var count := 0
 		while Time.get_ticks_usec() - start < SECONDS * 1e6:
 			await get_tree().process_frame
 			var now := Time.get_ticks_usec()
 			worst = maxi(worst, now - last)
+			if now - last > 16700:
+				long += 1
 			last = now
 			count += 1
-		print("%s: %d fps medi, frame peggiore %.1f ms" % [args[i], count / SECONDS, worst / 1000.0])
+		print("%s: %d fps medi, frame peggiore %.1f ms, %d oltre 16,7 ms" % [args[i], count / SECONDS, worst / 1000.0, long])
 	get_tree().quit()

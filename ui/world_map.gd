@@ -11,6 +11,8 @@ const ROOMS := {
 	"d2": {"area": Rect2(7.2, 2.0, 2.3, 0.9), "embers": 1, "fire": true},
 	"d3": {"area": Rect2(7.9, 3.4, 1.9, 0.9), "embers": 0, "fire": false},
 	"torre": {"area": Rect2(10.0, 0.2, 1.3, 2.7), "embers": 3, "fire": false},
+	"mura": {"area": Rect2(2.2, -1.4, 4.9, 0.9), "embers": 3, "fire": false},
+	"cripta": {"area": Rect2(4.4, 3.4, 2.7, 0.9), "embers": 3, "fire": false},
 }
 ## Passaggi fra due stanze: da punto a punto, in caselle.
 const WAYS := [
@@ -20,16 +22,22 @@ const WAYS := [
 	["d1", "d2", Vector2(6.7, 2.45), Vector2(7.2, 2.45)],
 	["d2", "d3", Vector2(8.7, 2.9), Vector2(8.7, 3.4)],
 	["d2", "torre", Vector2(9.5, 2.45), Vector2(10.0, 2.45)],
+	["radura", "mura", Vector2(2.6, 0.0), Vector2(2.6, -0.5)],
+	["mura", "passo", Vector2(7.0, -0.5), Vector2(7.0, 0.0)],
+	["d1", "cripta", Vector2(5.4, 2.9), Vector2(5.4, 3.4)],
 ]
 ## Dal trono al bosco si torna per una strada sola.
-const SHORTCUT := [Vector2(7.9, 3.85), Vector2(3.65, 3.85), Vector2(3.65, 1.3)]
+const SHORTCUT := [Vector2(8.7, 4.3), Vector2(8.7, 4.7), Vector2(3.65, 4.7), Vector2(3.65, 1.3)]
 const CELL := 58.0
-const SIZE := Vector2(11.3, 4.4)
+const SIZE := Vector2(11.3, 6.2)
+## Le Mura stanno sopra la prima fila.
+const ORIGIN := Vector2(0, 1.4)
 const INK := Color(1, 0.72, 0.42)
 const PAPER := Color(1, 0.62, 0.38, 0.13)
 const NAMES := {
 	"radura": "Radura", "bosco": "Bosco", "passo": "Passo", "d1": "Catacombe",
 	"d2": "Martello", "d3": "Trono", "torre": "Torre",
+	"mura": "Mura", "cripta": "Cripta",
 }
 
 var _time := 0.0
@@ -50,13 +58,14 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	draw_set_transform(ORIGIN * CELL)
 	var font := get_theme_default_font()
 	for way: Array in WAYS:
 		if is_visited(way[0]) or is_visited(way[1]):
 			var both := is_visited(way[0]) and is_visited(way[1])
 			draw_line(way[2] * CELL, way[3] * CELL, Color(INK, 0.9 if both else 0.35), 5.0)
 	if GameState.has_flag("boss"):
-		for i in 2:
+		for i in SHORTCUT.size() - 1:
 			draw_dashed_line(SHORTCUT[i] * CELL, SHORTCUT[i + 1] * CELL, Color(INK, 0.7), 3.0, 9.0)
 	var here := ""
 	if RoomManager.current_room != null:

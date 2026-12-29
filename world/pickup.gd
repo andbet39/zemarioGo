@@ -16,6 +16,8 @@ const HINTS: Dictionary[String, String] = {
 const GATHER := preload("res://visual/fx/gather.tscn")
 
 @export_enum("sword", "hammer", "heart") var item := "sword"
+## Progresso che ricorda di averlo preso; vuoto = il nome dell'oggetto.
+@export var flag := ""
 ## Alto quanto il passaggio, così non lo si può scavalcare.
 @export var trigger_height := 4.0
 
@@ -28,6 +30,8 @@ var _rest_y := 0.0
 
 
 func _ready() -> void:
+	if flag == "":
+		flag = item
 	collision_layer = 0
 	collision_mask = 2
 	monitorable = false
@@ -40,7 +44,7 @@ func _ready() -> void:
 	add_child(_look)
 	_item = _look.get_node("Item")
 	_rest_y = _item.position.y
-	if GameState.has_flag(item):
+	if GameState.has_flag(flag):
 		taken = true
 		_item.free()
 		if _look.has_node("Shaft"):
@@ -63,10 +67,10 @@ func _on_body_entered(body: Node3D) -> void:
 	if hero == null or taken:
 		return
 	taken = true
-	GameState.set_flag(item)
+	GameState.set_flag(flag)
 	RoomManager.equip_hero()
 	if item == "heart":
-		hero.health.heal(GameState.HEART_POINTS + GameState.BASE_POINTS)
+		hero.health.reset()
 	RoomManager.hud.show_hint(HINTS[item])
 	RoomManager.slow_motion(0.3, 0.55)
 	Sound.play(&"pickup", 0.0, 0.0)

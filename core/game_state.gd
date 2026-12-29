@@ -1,14 +1,15 @@
 extends Node
 ## Progressi della partita e salvataggio. Autoload GameState.
 ##
-## Identificativi: sword, hammer, heart, rock_*, passo_armored, boss, ember/<stanza>/<nome>.
+## Identificativi: sword, hammer, heart, heart_cripta, rock_*, passo_armored, boss, ember/<stanza>/<nome>, visited/<stanza>.
 
 signal flag_set(id: String)
 
 const BASE_POINTS := 6
 const HEART_POINTS := 2
 ## Quante faville ci sono in tutto il mondo.
-const EMBERS := 12
+const EMBERS := 18
+const HEARTS := 2
 
 var save_path := "user://save.json"
 var save_enabled := true
@@ -48,7 +49,7 @@ func count_flags(prefix: String) -> int:
 
 
 func max_points() -> int:
-	return BASE_POINTS + (HEART_POINTS if has_flag("heart") else 0)
+	return BASE_POINTS + HEART_POINTS * count_flags("heart")
 
 
 func set_checkpoint(room: String, entry: String) -> void:

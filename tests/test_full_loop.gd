@@ -45,7 +45,7 @@ func test_loop_from_new_game_to_ending() -> void:
 
 func test_without_hammer_nothing_opens() -> void:
 	GameState.set_flag("sword")
-	for data: Array in [["bosco", 38.8, 6.0], ["d2", 18.6, 0.0], ["passo", 20.0, 0.0]]:
+	for data: Array in [["bosco", 38.8, 6.0], ["d2", 18.6, 0.0], ["d1", 48.8, 6.0], ["passo", 20.0, 0.0]]:
 		await _go(data[0], "")
 		RoomManager.hero.set_invulnerable(30.0)
 		await _stand(data[1], data[2], 3)
@@ -55,7 +55,7 @@ func test_without_hammer_nothing_opens() -> void:
 	var guard: Armored = RoomManager.current_room.get_node("Actors/Guardiano")
 	guard.take_hit(Hit.new(1, Hit.Type.STOMP, 0.0))
 	check(guard.shield_up, "lo scudo regge")
-	for id in ["rock_bosco", "rock_d2", "passo_armored"]:
+	for id in ["rock_bosco", "rock_d1", "rock_d2", "passo_armored"]:
 		check(not GameState.has_flag(id), id)
 
 

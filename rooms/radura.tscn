@@ -79,6 +79,10 @@ style = 1
 position = Vector3(47, 5, 0)
 cells = Vector2i(3, 1)
 
+[node name="Isola2" parent="Terrain" instance=ExtResource("r1")]
+position = Vector3(55, 6, 0)
+cells = Vector2i(2, 1)
+
 [node name="Scenery" type="Node3D" parent="."]
 
 [node name="Lights" type="Node3D" parent="."]
@@ -272,9 +276,21 @@ position = Vector3(55, 0, 0)
 script = ExtResource("r42")
 facing = -1
 
+[node name="from_mura" type="Marker3D" parent="Ways"]
+position = Vector3(56.2, 6, 0)
+script = ExtResource("r42")
+facing = -1
+
 [node name="VersoBosco" type="Area3D" parent="Ways"]
 position = Vector3(57.5, 0, 0)
 script = ExtResource("r43")
 target_room = "res://rooms/bosco.tscn"
 target_entry = "from_radura"
-height = 12.0
+height = 3.8
+
+[node name="VersoMura" type="Area3D" parent="Ways"]
+position = Vector3(58.4, 6, 0)
+script = ExtResource("r43")
+target_room = "res://rooms/mura.tscn"
+target_entry = "from_radura"
+height = 9.0

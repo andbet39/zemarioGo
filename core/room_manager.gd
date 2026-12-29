@@ -160,6 +160,9 @@ func go_to(room: String, entry: String, refill := false) -> void:
 	hero.control_enabled = true
 	room_changed.emit(current_room)
 	_prepare_neighbours()
+	# I primi fotogrammi di una stanza sono i più lunghi: passano sotto il nero.
+	for i in 3:
+		await get_tree().process_frame
 	await _fade(0.0)
 
 

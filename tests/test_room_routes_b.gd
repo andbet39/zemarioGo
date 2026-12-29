@@ -1,11 +1,11 @@
 extends TestCase
 ## Le strade di layouts.json percorse dall'eroe nelle stanze vere, senza nemici e con i passaggi aperti.
 
-const ROOMS := "d1,d2,d3,torre"
+const ROOMS := "d1,d2,d3,torre,cripta"
 
 
 func test_every_route_is_walkable() -> void:
-	for id in ["sword", "hammer", "heart", "rock_bosco", "rock_d2", "passo_armored", "boss"]:
+	for id in ["sword", "hammer", "heart", "rock_bosco", "rock_d1", "rock_d2", "passo_armored", "boss"]:
 		GameState.set_flag(id)
 	var bot := RouteBot.new()
 	add_child(bot)
@@ -14,7 +14,7 @@ func test_every_route_is_walkable() -> void:
 		for node in get_tree().get_nodes_in_group("enemies"):
 			node.free()
 		# Le uscite porterebbero altrove a metà strada.
-		for way in RoomManager.current_room.find_children("*", "RoomExit", true, false):
+		for way in RoomManager.current_room.find_children("*", "RoomExit", true, false) + RoomManager.current_room.find_children("*", "EndTrigger", true, false):
 			way.free()
 		for route: Dictionary in RouteBot.routes(room):
 			for early: float in [0.3, 0.8, 1.3]:

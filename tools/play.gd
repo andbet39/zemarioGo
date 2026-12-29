@@ -17,9 +17,13 @@ const TRIP := [
 
 var _swing_wait := 0
 var _hold := 0
+var _last := 0
+var _frames := 0
+var _long := 0
 
 
 func _ready() -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	GameState.save_path = "user://play_%d.json" % OS.get_process_id()
 	early = 0.6
 	await RoomManager.start_new_game()
@@ -46,11 +50,26 @@ func _ready() -> void:
 		await get_tree().physics_frame
 		if RoomManager.screen is Ending:
 			break
+	print("Fotogrammi: %d, lunghi %d" % [_frames, _long])
 	print("FINALE: %s  tempo %s  morti %d  notte %s" % [RoomManager.screen is Ending, Ending.clock(GameState.play_time), GameState.deaths, RoomManager.screen is Ending and (RoomManager.screen as Ending).night_falls])
 	DirAccess.remove_absolute(GameState.save_path)
 	Sound.silence()
 	await get_tree().create_timer(0.2).timeout
 	get_tree().quit()
+
+
+## Con la finestra aperta segnala i fotogrammi oltre 16,7 ms e dove accadono.
+func _process(_delta: float) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var now := Time.get_ticks_usec()
+	var spent := (now - _last) / 1000.0
+	_last = now
+	_frames += 1
+	if spent > 16.7 and _frames > 3 and RoomManager.hero != null:
+		_long += 1
+		var at := RoomManager.hero.position
+		print("lungo %.0f ms in %s a (%.0f, %.0f)%s" % [spent, RoomManager.current_room.name if RoomManager.current_room != null else "-", at.x, at.y, " durante il cambio" if RoomManager.transitioning else ""])
 
 
 func _points() -> int:

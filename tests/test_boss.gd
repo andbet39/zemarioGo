@@ -196,6 +196,18 @@ func test_arena_closes_then_opens_shortcut() -> void:
 	check(not RoomManager.hud.is_boss_shown(), "la barra sparisce")
 
 
+func test_no_safe_corner_in_the_arena() -> void:
+	var room := await _arena()
+	RoomManager.hero.appear(Vector3(9.5, 0, 0), 1)
+	await frames(10)
+	RoomManager.hero.appear(Vector3(6.6, 0, 0), 1)
+	RoomManager.hero.set_invulnerable(60.0)
+	var hits := [0]
+	(room.get_node("Actors/Re") as Boss).attacked.connect(func(_kind: StringName) -> void: hits[0] += 1)
+	await _game_seconds(16.0)
+	check(hits[0] > 0, "il Re arriva anche vicino al cancello")
+
+
 func test_death_resets_fight() -> void:
 	GameState.set_checkpoint("res://rooms/d2.tscn", "checkpoint")
 	var room := await _arena()

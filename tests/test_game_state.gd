@@ -3,6 +3,14 @@ extends TestCase
 const STATE := preload("res://core/game_state.gd")
 
 
+func test_every_heart_adds_one() -> void:
+	eq(GameState.max_points(), 6, "tre cuori")
+	GameState.set_flag("heart")
+	eq(GameState.max_points(), 8, "quattro")
+	GameState.set_flag("heart_cripta")
+	eq(GameState.max_points(), 10, "cinque")
+
+
 func test_round_trip() -> void:
 	GameState.set_flag("sword")
 	GameState.deaths = 3

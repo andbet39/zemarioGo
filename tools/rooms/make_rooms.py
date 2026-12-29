@@ -11,7 +11,7 @@ from scene_writer import Scene, vec
 LAYOUTS = json.load(open("tools/rooms/layouts.json"))
 ROOMS = {}
 #: Blocchi di pietra nelle stanze all'aperto.
-STONE = {"Rudere", "Architrave"}
+STONE = {"Rudere", "Architrave", "Merlo", "M1", "M2", "M3", "M4", "Guglia"}
 
 
 def room(function):
@@ -75,6 +75,11 @@ class RoomScene(Scene):
         """Fondale di pietra dietro il piano di gioco: copre il lago dove si guarda sotto il suo livello."""
         self.node(self.label("fondale"), "Terrain", self.ext("res://world/terrain_block.tscn"), position=vec(x, y, -4.2),
                   cells=f"Vector2i({w}, {h})", style=1)
+
+    def abyss(self, left, right):
+        """Il buio di un vuoto, fra due bordi. Finisce un po' dietro i blocchi, così non lascia fessure."""
+        self.node(self.label("abisso"), "Scenery", self.ext("res://world/scenery/abyss.tscn"),
+                  position=vec((left + right) / 2, 0.3, -2.95), scale=vec(right - left + 1, 7, 1))
 
     def outside(self, offset=0, fireflies=None, leaves=None):
         self.node("Backdrop", ".", self.ext("res://world/scenery/backdrop.tscn"), position=vec(offset, 0, 0))
@@ -190,7 +195,9 @@ def radura():
     s.ember("isola", 50, 6.3)
     s.entry("start", 2, 0)
     s.entry("from_bosco", 55, 0, -1)
-    s.exit("VersoBosco", 57.5, 0, "bosco", "from_radura")
+    s.entry("from_mura", 56.2, 6, -1)
+    s.exit("VersoBosco", 57.5, 0, "bosco", "from_radura", 3.8)
+    s.exit("VersoMura", 58.4, 6, "mura", "from_radura", 9)
     s.done()
 
 
@@ -264,7 +271,9 @@ def passo():
     s.enemy("mage", 17, 5)
     s.ember("isola", 14.8, 6.3)
     s.entry("from_bosco", 2, 0)
-    s.exit("VersoBosco", -1.5, 0, "bosco", "from_passo")
+    s.entry("from_mura", 1.5, 5)
+    s.exit("VersoBosco", -1.5, 0, "bosco", "from_passo", 2.9)
+    s.exit("VersoMura", -1.5, 5, "mura", "from_passo", 9)
     s.node("Fine", "Ways", kind="Area3D", position=vec(38, 3, 0), script=s.ext("res://world/end_trigger.gd", "Script"))
     s.node("Zona", "Ways/Fine", kind="CollisionShape3D", shape=s.box_shape("end", 1, 6, 4))
     s.done()
@@ -277,6 +286,8 @@ def d1():
     s.back(-6, -2.1, 32, 4)
     s.back(-6, 24, 32, 8)
     # Lo sfondo sta 2 più in basso del piano di gioco: così i vuoti si leggono come vuoti.
+    for left, right in ((8, 13), (23, 27), (35, 39)):
+        s.abyss(left, right)
     # Pareti di loculi, vicine: qui sotto si deve sentire il peso della terra.
     for k, x in enumerate((-1.6, 9.8, 21.2, 32.6, 44.0, 55.4)):
         s.put("ossuary" if k in (1, 4) else "catacomb_wall", x, -2, -5.9, 0, (1.04, 1.48, 1) if k in (1, 4) else (1.04, 1.1, 1))
@@ -298,10 +309,10 @@ def d1():
     s.put("candles", 50.6, 0, -2.3, 20, 0.85)
     s.put("gargoyle", 26.9, 6.6, -3.9)
     s.put("gargoyle", 49.7, 6.6, -3.9)
-    s.put("candles", 51.2, 6, -2.2, 0, 0.7)
+    s.put("candles", 48.8, 6, -2.2, 0, 0.6)
     for x, y in ((4.1, 3.4), (26.9, 5.0), (49.7, 3.4)):
         s.torch(x, y, -4.0)
-    for x, y, z, e, r in ((-1.6, 2.2, -4.4, 1.6, 6), (21.2, 2.2, -4.4, 1.5, 6), (32.6, 2.8, -4.4, 1.5, 6), (28.6, 3.4, -1.7, 1.4, 5), (50.6, 1.5, -1.7, 1.4, 5), (51.2, 7.3, -1.6, 1.5, 5), (55.0, 2.2, -4.4, 1.6, 6)):
+    for x, y, z, e, r in ((-1.6, 2.2, -4.4, 1.6, 6), (21.2, 2.2, -4.4, 1.5, 6), (32.6, 2.8, -4.4, 1.5, 6), (28.6, 3.4, -1.7, 1.4, 5), (50.6, 1.5, -1.7, 1.4, 5), (48.8, 7.2, -1.6, 1.5, 5), (55.0, 2.2, -4.4, 1.6, 6)):
         s.fire(x, y, z, e, r)
     s.air(26, 4, 64, 26, ambient_color="Color(0.17, 0.2, 0.44, 1)", ambient_energy=0.62, fill_energy=0.32)
     s.stele(5.2, 0, "Cammina piano. Loro ti vedono prima che tu veda loro.")
@@ -310,11 +321,14 @@ def d1():
     s.enemy("minion", 43, 0, zone_half_width=3.0)
     s.thing("crumbling_slab", "Lastra", 44, 3)
     s.ember("lastra", 44, 4.4)
-    s.ember("nicchia", 50.6, 7.3)
+    s.ember("nicchia", 48.6, 7.4)
+    s.thing("breakable_rock", "Masso", 50, 10, flag='"rock_d1"', cells="Vector2i(1, 2)")
     s.entry("from_bosco", 2, 0)
     s.entry("from_d2", 50.5, 0, -1)
     s.exit("VersoBosco", -1.5, 0, "bosco", "from_d1", 11)
+    s.entry("from_cripta", 49, 6, -1)
     s.exit("VersoD2", 53.5, 0, "d2", "from_d1", 3.8)
+    s.exit("VersoCripta", 53.5, 6, "cripta", "from_d1", 4)
     s.done()
 
 
@@ -407,7 +421,7 @@ def d3():
     s.air(15, 6, 44, 34, ambient_color="Color(0.24, 0.2, 0.46, 1)", ambient_energy=0.6, fill_energy=0.4)
     s.thing("gate", "Ingresso", 4, 0, starts_open="true")
     s.thing("gate", "Scorciatoia", 28, 0, open_flag='"boss"')
-    s.enemy("boss", 22, 0, "Re", throne="Vector3(0, 2.1, -5.4)", zone_half_width=11.5)
+    s.enemy("boss", 22, 0, "Re", throne="Vector3(0, 2.1, -5.4)", zone_half_width=15.5)
     s.node("Arena", "Actors", kind="Area3D", node_paths=["boss", "entrance"], position=vec(9.5, 3, 0),
            script=s.ext("res://rooms/boss_arena.gd", "Script"), boss='NodePath("../Re")', entrance='NodePath("../Ingresso")')
     s.node("Zona", "Actors/Arena", kind="CollisionShape3D", shape=s.box_shape("arena", 2, 12, 4))
@@ -467,6 +481,107 @@ def torre():
     s.stele(19.0, 42, "Da quassù l'ho visto piangere.\nIl colosso non fa la guardia al Re: aspetta la notte, come noi.")
     s.entry("from_d2", 2.4, 0)
     s.exit("VersoD2", 0.4, 0, "d2", "from_torre", 5)
+    s.done()
+
+
+@room
+def mura():
+    s = RoomScene("mura", (-2, -5, 56, 28), "Le Mura Spezzate")
+    s.outside(-12, (24, 9, -2), (24, 12, -2))
+    s.shore(-14, 90)
+    s.layer("AlberiSpogli", "Scenery", BARE, (-8, -11, 72, 4), 9, [(18, 40)], (1.2, 1.9), "forest_near", 110, -0.7)
+    s.layer("Sottobosco", "Scenery", UNDERGROWTH, (-8, -7, 72, 2.4), 34, [], (0.8, 1.7), "forest_near", 111, -0.5)
+    s.layer("PrimoPiano", "Scenery", ["Grass_2_A", "Grass_1_A"], (-8, 4.5, 72, 2), 130, [], (1.6, 2.8), "silhouette", 112, -3.4, False)
+    # Ciò che resta della cinta: torri e cortine a gradoni verso il castello.
+    s.put("rampart", -1.5, 0, -4.4, 0, 0.85)
+    s.put("tower", 8.0, -0.9, -8.0, 30, 1.0)
+    s.put("rampart", 15.0, -0.9, -9.5, 0, 0.9)
+    s.put("tower", 39.4, -0.9, -9.0, -40, 1.25)
+    s.put("rampart", 51.0, 10, -4.4, 0, 0.85)
+    s.put("pier_broken", 24.8, 8, -3.0, 20, 0.7)
+    s.put("arcade_broken", 30.0, 8, -4.8, 0, 0.8)
+    s.put("king_statue", 46.0, 10, -3.0, 10, 0.6)
+    s.put("king_fallen", 28.6, -1.2, -7.0, -14, 0.8)
+    for x, y, ry in ((4.6, 0, 12), (12.0, 2, 24), (33.0, 8, -6), (45.4, 10, 18), (25.8, 14, 10)):
+        s.put("war_banner", x, y, -2.5, ry, 0.9)
+    s.put("battlefield", 14.8, 2, -2.0, 0, 0.75)
+    s.put("graves", 29.6, 8, -2.0, 0, 0.7)
+    s.put("skull_pile", 49.0, 10, -2.2, 20, 0.7)
+    for x, y in ((17.0, 2), (52.0, 10)):
+        s.put("res://world/crypt/brazier.tscn", x, y, -2.2, 0, 0.85, group="Lights")
+    s.stele(3.0, 0, "Mille soldati difesero queste mura dalla notte.\nLa notte non venne. Vennero la fame e la noia.")
+    s.enemy("mage", 16.4, 2)
+    s.enemy("rogue", 30, 8, zone_half_width=3.5)
+    s.enemy("minion", 45.5, 10, zone_half_width=1.8)
+    s.thing("lift", "Montacarichi", 21, 2.5, travel=vec(0, 5.5, 0))
+    s.thing("crumbling_slab", "Lastra0", 39.6, 9)
+    s.thing("crumbling_slab", "Lastra1", 32.5, 11)
+    s.ember("montacarichi", 21, 11.2)
+    s.ember("lastra", 42.8, 12.6)
+    s.ember("guglia", 27.6, 15.3)
+    s.entry("from_radura", 2, 0)
+    s.entry("from_passo", 50.6, 10, -1)
+    s.exit("VersoRadura", -1.5, 0, "radura", "from_mura")
+    s.exit("VersoPasso", 53.5, 10, "passo", "from_mura")
+    s.done()
+
+
+@room
+def cripta():
+    s = RoomScene("cripta", (-2, -5, 66, 24), "La Cripta Dimenticata", "dungeon", True)
+    s.outside(-6, (30, 5, -3))
+    s.back(-6, -1.25, 37, 4)
+    for left, right in ((10, 18), (20, 27), (39, 56)):
+        s.abyss(left, right)
+    walls = ("wall_lancets", "wall_rose", "wall_lancets", "wall_lancets", "wall_rose", "wall_lancets", "wall_lancets")
+    for k, wall in enumerate(walls):
+        x = -1.0 + 11 * k
+        s.put("nave_floor", x, -1.2, -9)
+        s.put("vault", x, 0.0, -9)
+        s.put(wall, x, -1.2, -15.2)
+        s.put("triforium", x, 14.15, -4.6)
+        s.put("arcade_broken" if k in (2, 5) else "arcade", x, 0, -4.6)
+        s.put("pier", x - 5.5, -1.2, -4.6, 0, (1, 1.18, 1))
+    s.put("pier", 70.5, -1.2, -4.6, 0, (1, 1.18, 1))
+    s.put("king_statue", 10.0, -1.2, -9.6, 12, 1.1)
+    s.put("king_statue", 32.0, -1.2, -9.6, -10, 1.1)
+    s.put("king_fallen", 45.0, -1.2, -8.8, 14, 1.0)
+    s.put("royal_tomb", 5.2, 0, -3.0, -8, 0.7)
+    s.put("open_tomb", 32.4, 0, -2.5, 8, 0.72)
+    s.put("coffin_upright", 29.0, 0, -2.6, -12)
+    s.put("royal_tomb", 65.0, 0, -3.2, -10, 0.72)
+    s.put("king_statue", 57.6, 0, -3.0, 14, 0.62)
+    s.put("king_statue", 63.0, 0, -3.0, -14, 0.62)
+    for x, y, k in ((8.6, 0, 0.8), (36.8, 0, 0.8), (58.9, 0, 0.7), (61.6, 0, 0.7), (32.0, 6, 0.7)):
+        s.put("candles", x, y, -2.2, x * 17, k)
+        s.fire(x, y + 1.3, -1.6, 1.5, 5)
+    s.put("skull_pile", 28.0, 0, -2.2, 0, 0.7)
+    s.put("urns", 1.0, 0, -2.3, 0, 0.8)
+    s.put("roots", 21.0, 15.0, -4.8, 0, 0.9)
+    s.put("roots", 49.0, 15.4, -4.8, 160, 1.0)
+    for x, y in ((14.4, 5.0), (43.6, 5.6), (51.0, 5.0)):
+        s.put("chains", x, y, -3.0)
+    for x in (4.5, 37.5, 59.5):
+        s.torch(x, 3.4, -3.4)
+    for x in (10, 43):
+        s.put("res://world/crypt/rose_light.tscn", x, 7.6, -14.4, group="Lights")
+    for x in (21, 32, 54):
+        s.window(x, 8.6, -14.4)
+    s.put("res://world/crypt/chandelier.tscn", 21, 10.4, -8.6, 20, group="Lights")
+    s.put("res://world/crypt/chandelier.tscn", 54, 10.4, -8.6, -10, group="Lights")
+    s.air(31, 6, 76, 34, ambient_color="Color(0.18, 0.21, 0.46, 1)")
+    s.stele(3.2, 0, "Qui dormivano i re prima di Aldric.\nQuando il sole si fermò, anche loro aprirono gli occhi.")
+    for name, x, y in (("Lastra0", 12.5, 1), ("Lastra1", 24.5, 1.5), ("Lastra2", 41.5, 1), ("Lastra3", 47, 2.5), ("Lastra4", 52.5, 1)):
+        s.thing("crumbling_slab", name, x, y)
+    s.enemy("armored", 32, 0, zone_half_width=4.5)
+    s.enemy("mage", 31.6, 6)
+    s.enemy("mage", 57.6, 0)
+    s.ember("abisso", 19, 3.4)
+    s.ember("loggia", 30, 7.3)
+    s.ember("lastre", 47, 5.6)
+    s.thing("pickup", "Cuore", 60.3, 0, item='"heart"', flag='"heart_cripta"')
+    s.entry("from_d1", 2, 0)
+    s.exit("VersoD1", -1.5, 0, "d1", "from_cripta")
     s.done()
 
 
