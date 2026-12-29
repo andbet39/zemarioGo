@@ -4,6 +4,16 @@
 [ext_resource type="Script" path="res://visual/character_visual.gd" id="2"]
 [ext_resource type="PackedScene" path="res://KayKit_Adventurers_2.0_FREE/Characters/gltf/Knight.glb" id="3"]
 
+[ext_resource type="Script" path="res://core/health.gd" id="4"]
+[ext_resource type="Script" path="res://core/hurtbox.gd" id="5"]
+[ext_resource type="Script" path="res://core/hitbox.gd" id="6"]
+
+[sub_resource type="BoxShape3D" id="sword"]
+size = Vector3(1.8, 1.6, 1.5)
+
+[sub_resource type="BoxShape3D" id="hammer"]
+size = Vector3(2.2, 2.4, 1.5)
+
 [sub_resource type="BoxShape3D" id="body"]
 size = Vector3(0.8, 2.2, 0.8)
 
@@ -19,6 +29,7 @@ shape = SubResource("body")
 [node name="Visual" type="Node3D" parent="."]
 script = ExtResource("2")
 model = ExtResource("3")
+layers = 3
 
 [node name="KeyLight" type="OmniLight3D" parent="."]
 position = Vector3(1.2, 3.2, 3.6)
@@ -29,3 +40,32 @@ light_specular = 0.6
 light_cull_mask = 2
 omni_range = 8.0
 omni_attenuation = 0.8
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("4")
+max_points = 6
+
+[node name="Hurtbox" type="Area3D" parent="." node_paths=PackedStringArray("target")]
+collision_layer = 8
+script = ExtResource("5")
+target = NodePath("..")
+
+[node name="Shape" type="CollisionShape3D" parent="Hurtbox"]
+position = Vector3(0, 1.1, 0)
+shape = SubResource("body")
+
+[node name="SwordBox" type="Area3D" parent="."]
+position = Vector3(1.1, 1.1, 0)
+collision_mask = 16
+script = ExtResource("6")
+
+[node name="Shape" type="CollisionShape3D" parent="SwordBox"]
+shape = SubResource("sword")
+
+[node name="HammerBox" type="Area3D" parent="."]
+position = Vector3(1.2, 1.2, 0)
+collision_mask = 16
+script = ExtResource("6")
+
+[node name="Shape" type="CollisionShape3D" parent="HammerBox"]
+shape = SubResource("hammer")

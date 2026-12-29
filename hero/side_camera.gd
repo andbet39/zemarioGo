@@ -16,6 +16,9 @@ const MAX_LAG_FALLING := 1.5
 
 var _center := Vector2.ZERO
 var _look_ahead := 0.0
+var _shake_strength := 0.0
+var _shake_seconds := 0.0
+var _shake_left := 0.0
 
 
 func _ready() -> void:
@@ -34,7 +37,15 @@ func _physics_process(delta: float) -> void:
 	_center.x = lerpf(_center.x, goal.x, 1.0 - exp(-FOLLOW_SPEED.x * delta))
 	_center.y = lerpf(_center.y, goal.y, 1.0 - exp(-FOLLOW_SPEED.y * delta))
 	_center.y = clampf(_center.y, goal.y - MAX_LAG_RISING, goal.y + MAX_LAG_FALLING)
+	_shake_left = maxf(_shake_left - delta, 0.0)
 	_apply()
+
+
+## Scossa che si spegne in `seconds` secondi.
+func shake(strength: float, seconds: float) -> void:
+	_shake_strength = strength
+	_shake_seconds = seconds
+	_shake_left = seconds
 
 
 ## Si porta subito sul bersaglio, senza scivolare.
@@ -61,6 +72,9 @@ func _apply() -> void:
 	_center.x = _clamp_axis(_center.x, bounds.position.x, bounds.end.x, half.x)
 	_center.y = _clamp_axis(_center.y, bounds.position.y, bounds.end.y, half.y)
 	position = Vector3(_center.x, _center.y, DISTANCE)
+	if _shake_left > 0.0:
+		var fade := _shake_strength * _shake_left / _shake_seconds
+		position += Vector3(randf_range(-fade, fade), randf_range(-fade, fade), 0.0)
 
 
 func _clamp_axis(value: float, low: float, high: float, half: float) -> float:

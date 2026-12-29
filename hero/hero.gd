@@ -1,10 +1,56 @@
 class_name Hero
 extends CharacterBody3D
-## L'eroe: corsa e salto. I valori si regolano dall'editor.
+## L'eroe: corsa, salto, attacchi e colpi subiti. I valori si regolano dall'editor.
+
+signal died()
 
 ## Fa combaciare i passi dell'animazione con la velocità di corsa.
 const RUN_ANIMATION_SPEED := 1.6
 const LAND_SECONDS := 0.25
+
+const SWORD := preload("res://KayKit_Adventurers_2.0_FREE/Assets/gltf/sword_1handed.gltf")
+const HAMMER := preload("res://assets/props/hammer.glb")
+const SLASH := preload("res://visual/fx/slash.tscn")
+const DUST := preload("res://visual/fx/dust.tscn")
+const HAND := &"handslot.r"
+const BACK := &"chest"
+## Il martello a riposo: di traverso sulla schiena, con la testa in basso.
+const HAMMER_ON_BACK := Transform3D(Basis(Vector3(0, 0, 1), deg_to_rad(145.0)), Vector3(-0.3, 0.52, -0.4))
+
+const BOUNCE_SPEED := 14.0
+const KNOCKBACK := Vector2(7.0, 8.0)
+const STUN_SECONDS := 0.2
+const HURT_INVULNERABLE_SECONDS := 1.0
+const BLINK_SECONDS := 0.07
+## Quanto prima della fine di un attacco si può premere il successivo.
+const ATTACK_BUFFER := 0.1
+
+
+## Tempi e forza di un attacco. `strike_from` e `strike_to`: quando la zona d'attacco è attiva.
+class Attack:
+	var action: StringName
+	var clip: StringName
+	var type: Hit.Type
+	var damage: int
+	var seconds: float
+	var strike_from: float
+	var strike_to: float
+	## Sospensione di chi colpisce e chi è colpito: dà peso al colpo.
+	var freeze: float
+
+	func _init(p_action: StringName, p_clip: StringName, p_type: Hit.Type, p_damage: int, p_seconds: float, p_from: float, p_to: float, p_freeze: float) -> void:
+		action = p_action
+		clip = p_clip
+		type = p_type
+		damage = p_damage
+		seconds = p_seconds
+		strike_from = p_from
+		strike_to = p_to
+		freeze = p_freeze
+
+
+static var sword_attack := Attack.new(&"sword", &"Attack_Sword", Hit.Type.SWORD, 1, 0.35, 0.08, 0.20, 0.04)
+static var hammer_attack := Attack.new(&"hammer", &"Attack_Hammer", Hit.Type.HAMMER, 2, 0.70, 0.35, 0.50, 0.07)
 
 @export_group("Corsa")
 @export var run_speed := 8.5
@@ -23,6 +69,16 @@ const LAND_SECONDS := 0.25
 ## Velocità che resta quando si rilascia il tasto durante la salita.
 @export_range(0.0, 1.0) var jump_cut := 0.45
 
+@export_group("Armi")
+@export var has_sword := false:
+	set(value):
+		has_sword = value
+		_show_weapons()
+@export var has_hammer := false:
+	set(value):
+		has_hammer = value
+		_show_weapons()
+
 var facing := 1
 var control_enabled := true
 
@@ -30,18 +86,41 @@ var _coyote_left := 0.0
 var _buffer_left := 0.0
 var _jump_held := false
 var _was_grounded := true
+var _landing := false
+
+var _attack: Attack
+var _attack_time := 0.0
+var _struck := false
+var _queued: Attack
+var _queue_left := 0.0
+
+var _freeze_left := 0.0
+var _stun_left := 0.0
+var _invulnerable_left := 0.0
+var _blinking := false
 
 @onready var visual: CharacterVisual = $Visual
+@onready var health: Health = $Health
+@onready var _hitboxes: Dictionary[Attack, Hitbox] = {sword_attack: $SwordBox, hammer_attack: $HammerBox}
 
 
 func _ready() -> void:
 	add_to_group("hero")
-	# KeyLight illumina solo il livello 2: l'eroe si stacca sempre dallo sfondo.
-	for mesh: MeshInstance3D in visual.find_children("*", "MeshInstance3D", true, false):
-		mesh.layers = 3
+	health.died.connect(_die)
+	for attack in _hitboxes:
+		_hitboxes[attack].landed.connect(_on_landed.bind(attack))
+	_show_weapons()
 
 
 func _physics_process(delta: float) -> void:
+	_read_buttons()
+	if _freeze_left > 0.0:
+		_freeze_left -= delta
+		if _freeze_left <= 0.0:
+			visual.set_paused(false)
+		return
+	_tick_hurt(delta)
+	_fight(delta)
 	_run(delta)
 	_jump(delta)
 	var gravity := gravity_up if velocity.y > 0.0 else gravity_down
@@ -52,10 +131,182 @@ func _physics_process(delta: float) -> void:
 	RenderingServer.global_shader_parameter_set(&"hero_position", global_position)
 
 
+func is_alive() -> bool:
+	return health.points > 0
+
+
+func is_invulnerable() -> bool:
+	return _invulnerable_left > 0.0
+
+
+func set_invulnerable(seconds: float) -> void:
+	_invulnerable_left = maxf(_invulnerable_left, seconds)
+
+
+func take_hit(hit: Hit) -> Hit.Result:
+	if is_invulnerable() or not is_alive():
+		return Hit.Result.IGNORED
+	_cancel_attack()
+	push_from(hit.source_x, KNOCKBACK, STUN_SECONDS)
+	visual.play_action(&"Hit_A", 0.3)
+	visual.flash()
+	set_invulnerable(HURT_INVULNERABLE_SECONDS)
+	_blinking = true
+	health.damage(hit.damage)
+	return Hit.Result.HURT
+
+
+## Spinge l'eroe lontano da `source_x` e gli toglie i comandi per `stun` secondi.
+func push_from(source_x: float, speed: Vector2, stun: float) -> void:
+	var away := signf(global_position.x - source_x)
+	if away == 0.0:
+		away = -facing
+	velocity = Vector3(away * speed.x, speed.y, 0.0)
+	_stun_left = stun
+	_jump_held = false
+
+
+## Rimbalzo dopo un salto in testa.
+func bounce() -> void:
+	velocity.y = BOUNCE_SPEED
+	_coyote_left = 0.0
+	_jump_held = false
+
+
+## Sospende l'eroe per qualche istante, senza toccare il resto del gioco.
+func freeze(seconds: float) -> void:
+	_freeze_left = maxf(_freeze_left, seconds)
+	visual.set_paused(true)
+
+
+## I tasti si leggono anche mentre l'eroe è sospeso, così nessuna pressione va persa.
+func _read_buttons() -> void:
+	if not _can_command():
+		return
+	if Input.is_action_just_pressed("jump"):
+		_buffer_left = jump_buffer
+	for attack: Attack in _hitboxes:
+		if Input.is_action_just_pressed(attack.action):
+			_queued = attack
+			_queue_left = ATTACK_BUFFER
+
+
+func _can_command() -> bool:
+	return control_enabled and is_alive()
+
+
+## Durante il martello e subito dopo un colpo l'eroe non risponde ai comandi.
+func _can_move() -> bool:
+	return _can_command() and _stun_left <= 0.0 and _attack != hammer_attack
+
+
+func _tick_hurt(delta: float) -> void:
+	_stun_left = maxf(_stun_left - delta, 0.0)
+	_invulnerable_left = maxf(_invulnerable_left - delta, 0.0)
+	if _blinking:
+		_blinking = is_invulnerable() and is_alive()
+		visual.visible = not _blinking or fmod(_invulnerable_left, BLINK_SECONDS * 2.0) > BLINK_SECONDS
+
+
+func _fight(delta: float) -> void:
+	if _attack != null:
+		_attack_time += delta
+		if not _struck and _attack_time >= _attack.strike_from:
+			_strike()
+		if _attack_time >= _attack.seconds:
+			_attack = null
+			_show_weapons()
+	if _attack == null and _queue_left > 0.0 and _can_move() and _owns(_queued):
+		if _queued != hammer_attack or is_on_floor():
+			_start(_queued)
+	_queue_left -= delta
+
+
+func _owns(attack: Attack) -> bool:
+	return has_sword if attack == sword_attack else has_hammer
+
+
+func _start(attack: Attack) -> void:
+	_attack = attack
+	_attack_time = 0.0
+	_struck = false
+	_queue_left = 0.0
+	_landing = false
+	_show_weapons()
+	visual.play_action(attack.clip, attack.seconds, true)
+
+
+func _strike() -> void:
+	_struck = true
+	var box := _hitboxes[_attack]
+	box.activate(_attack.damage, _attack.type, _attack.strike_to - _attack.strike_from)
+	if _attack == sword_attack:
+		var slash: Node3D = SLASH.instantiate()
+		slash.position = Vector3(facing * 0.1, 1.1, 0.5)
+		slash.scale.x = facing
+		add_child(slash)
+	else:
+		var dust: Node3D = DUST.instantiate()
+		dust.position = position + Vector3(facing * 1.7, 0.1, 0.2)
+		get_parent().add_child(dust)
+		shake_camera(0.15, 0.2)
+
+
+func _cancel_attack() -> void:
+	if _attack == null:
+		return
+	_hitboxes[_attack].deactivate()
+	_attack = null
+	_queue_left = 0.0
+	visual.stop_action()
+	_show_weapons()
+
+
+func _on_landed(result: Hit.Result, target: Node, attack: Attack) -> void:
+	if result == Hit.Result.IGNORED:
+		return
+	freeze(attack.freeze)
+	if target.has_method("freeze"):
+		target.freeze(attack.freeze)
+
+
+func shake_camera(strength: float, seconds: float) -> void:
+	var camera := get_viewport().get_camera_3d() as SideCamera
+	if camera != null:
+		camera.shake(strength, seconds)
+
+
+## Spada in mano e martello sulla schiena; durante la martellata il contrario.
+func _show_weapons() -> void:
+	if not is_node_ready():
+		return
+	var swinging := _attack == hammer_attack
+	if swinging:
+		visual.attach(HAND, HAMMER)
+	elif has_sword:
+		visual.attach(HAND, SWORD)
+	else:
+		visual.clear(HAND)
+	if has_hammer and not swinging:
+		visual.attach(BACK, HAMMER, HAMMER_ON_BACK)
+	else:
+		visual.clear(BACK)
+
+
+func _die() -> void:
+	visual.play_action(&"Death_A", visual.library().get_animation(&"Death_A").length)
+	died.emit()
+
+
 func _run(delta: float) -> void:
-	var direction := signf(Input.get_axis("move_left", "move_right")) if control_enabled else 0.0
-	if direction != 0.0:
+	if _stun_left > 0.0:
+		return
+	var direction := signf(Input.get_axis("move_left", "move_right")) if _can_move() else 0.0
+	# Durante un attacco non ci si gira: il colpo va dove è partito.
+	if direction != 0.0 and _attack == null:
 		facing = int(direction)
+	for box: Hitbox in _hitboxes.values():
+		box.position.x = absf(box.position.x) * facing
 	velocity.x = move_toward(velocity.x, direction * run_speed, run_speed / acceleration_time * delta)
 
 
@@ -63,9 +314,7 @@ func _jump(delta: float) -> void:
 	var grounded := is_on_floor()
 	if grounded:
 		_coyote_left = coyote_time
-	if control_enabled and Input.is_action_just_pressed("jump"):
-		_buffer_left = jump_buffer
-	if _buffer_left > 0.0 and _coyote_left > 0.0:
+	if _buffer_left > 0.0 and _coyote_left > 0.0 and _can_move():
 		velocity.y = jump_speed
 		_buffer_left = 0.0
 		_coyote_left = 0.0
@@ -73,7 +322,7 @@ func _jump(delta: float) -> void:
 	if not grounded:
 		_coyote_left -= delta
 	_buffer_left -= delta
-	if _jump_held and not (control_enabled and Input.is_action_pressed("jump")):
+	if _jump_held and not (_can_command() and Input.is_action_pressed("jump")):
 		if velocity.y > 0.0:
 			velocity.y *= jump_cut
 		_jump_held = false
@@ -83,6 +332,9 @@ func _jump(delta: float) -> void:
 
 func _animate() -> void:
 	visual.set_facing(facing)
+	if not is_alive():
+		visual.set_base(&"Death_A_Pose")
+		return
 	var grounded := is_on_floor()
 	var running := absf(velocity.x) > 0.5
 	if not grounded:
@@ -92,8 +344,10 @@ func _animate() -> void:
 	else:
 		visual.set_base(&"Idle_A")
 	# L'atterraggio è solo estetico: si interrompe appena ci si muove.
-	if grounded and not _was_grounded and not running:
+	if grounded and not _was_grounded and not running and not visual.is_action_playing():
 		visual.play_action(&"Jump_Land", LAND_SECONDS)
-	elif running or not grounded:
+		_landing = true
+	elif _landing and (running or not grounded):
 		visual.stop_action()
+		_landing = false
 	_was_grounded = grounded

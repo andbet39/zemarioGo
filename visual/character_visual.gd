@@ -22,6 +22,8 @@ const TURN_SPEED := 20.0
 const FLASH_SECONDS := 0.12
 
 @export var model: PackedScene
+## Livelli di luce del modello e di ciò che ha in mano. Il 2 è quello della luce dell'eroe.
+@export_flags_3d_render var layers := 1
 
 var base := &"Idle_A"
 
@@ -60,6 +62,8 @@ func _ready() -> void:
 	rotation.y = _target_yaw
 	_root = model.instantiate()
 	add_child(_root)
+	for mesh: MeshInstance3D in _root.find_children("*", "MeshInstance3D", true, false):
+		mesh.layers = layers
 	_tree = AnimationTree.new()
 	_tree.add_animation_library(&"", library())
 	_tree.tree_root = _build_tree()
@@ -88,7 +92,7 @@ func set_base(anim: StringName, speed := 1.0) -> void:
 
 
 ## Riproduce una volta `anim` in `duration` secondi. Con `upper_body` le gambe
-## continuano l'animazione di fondo.
+## continuano l'animazione di fondo: serve a tutte le clip Attack_*, che non muovono le gambe.
 func play_action(anim: StringName, duration: float, upper_body := false) -> void:
 	_action.animation = anim
 	_shot.filter_enabled = upper_body
@@ -107,14 +111,18 @@ func is_action_playing() -> bool:
 	return _action_left > 0.0
 
 
-## Mette un oggetto in uno slot ("handslot.r" o "handslot.l"), al posto di quello che c'era.
-func attach(slot: StringName, scene: PackedScene) -> void:
+## Mette un oggetto su un osso (di solito "handslot.r" o "handslot.l"), al posto di quello che c'era.
+func attach(slot: StringName, scene: PackedScene, offset := Transform3D.IDENTITY) -> void:
 	clear(slot)
 	var holder := BoneAttachment3D.new()
 	_root.get_node(SKELETON).add_child(holder)
 	holder.bone_name = slot
-	holder.add_child(scene.instantiate())
+	var item: Node3D = scene.instantiate()
+	item.transform = offset
+	holder.add_child(item)
 	_slots[slot] = holder
+	for mesh: MeshInstance3D in item.find_children("*", "MeshInstance3D", true, false):
+		mesh.layers = layers
 
 
 func clear(slot: StringName) -> void:
@@ -125,6 +133,11 @@ func clear(slot: StringName) -> void:
 
 func set_facing(direction: int) -> void:
 	_target_yaw = direction * PI / 2.0
+
+
+## Ferma o riprende l'animazione, lasciando il modello nella posa in cui si trova.
+func set_paused(paused: bool) -> void:
+	process_mode = Node.PROCESS_MODE_DISABLED if paused else Node.PROCESS_MODE_INHERIT
 
 
 ## Lampo bianco, per i colpi subiti.
