@@ -125,6 +125,7 @@ scale_range = Vector2(1.2, 2.2)
 material = ExtResource("r16")
 random_seed = 72
 cast_shadow = false
+below_view = true
 
 [node name="Rampart0" parent="Scenery" instance=ExtResource("r17")]
 position = Vector3(0.5, -0.9, -9.5)

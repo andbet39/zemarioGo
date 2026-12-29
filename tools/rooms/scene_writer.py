@@ -40,8 +40,12 @@ class Scene:
         line += f" instance={instance}" if instance else ""
         self._body += [line + "]"] + [f"{k} = {v}" for k, v in properties.items()] + [""]
 
-    def layer(self, name, parent, models, area, count, clearings, scale, material, seed, y, shadow=True):
-        """Una fascia di vegetazione (ForestLayer). `area` è (x, z, larghezza, profondità)."""
+    def layer(self, name, parent, models, area, count, clearings, scale, material, seed, y, front=False):
+        """Una fascia di vegetazione (ForestLayer). `area` è (x, z, larghezza, profondità).
+
+        Con `front` è in primo piano: niente ombra, e scende con la telecamera.
+        """
+        more = {"below_view": "true"} if front else {}
         self.node(name, parent, kind="Node3D", position=vec(0, y, 0),
             script=self.ext("res://world/scenery/forest_layer.gd", "Script"),
             models="Array[PackedScene]([%s])" % ", ".join(self.tree(m) for m in models),
@@ -49,7 +53,7 @@ class Scene:
             clearings="Array[Vector2]([%s])" % ", ".join("Vector2(%g, %g)" % c for c in clearings),
             scale_range="Vector2(%g, %g)" % scale,
             material=self.ext("res://world/scenery/materials/%s.tres" % material, "Material"),
-            random_seed=seed, cast_shadow=str(shadow).lower())
+            random_seed=seed, cast_shadow=str(not front).lower(), **more)
 
     def save(self, path):
         lines = ["[gd_scene format=3]", ""]

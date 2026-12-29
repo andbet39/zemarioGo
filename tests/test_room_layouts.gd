@@ -70,6 +70,13 @@ func test_no_upside_down_sky() -> void:
 		check(not blocks.is_empty() or room.name in ["Radura", "Passo", "Mura"], room.name + " senza fondale")
 
 
+func test_foreground_stays_below_view() -> void:
+	# Davanti al piano di gioco la vegetazione ha le radici in vista, se non segue la telecamera.
+	for room in _rooms():
+		for layer: ForestLayer in _all(room, "ForestLayer"):
+			eq(layer.below_view, layer.area.position.y > TerrainBlock.FRONT, "%s/%s" % [room.name, layer.name])
+
+
 func test_embers_and_names() -> void:
 	var embers := 0
 	var flags := {}

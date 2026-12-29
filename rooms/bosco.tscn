@@ -183,6 +183,7 @@ scale_range = Vector2(1.4, 2.6)
 material = ExtResource("r24")
 random_seed = 44
 cast_shadow = false
+below_view = true
 
 [node name="GiantRibs0" parent="Scenery" instance=ExtResource("r25")]
 position = Vector3(27, -1, -8.5)

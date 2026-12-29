@@ -161,7 +161,7 @@ def forest(s, x0, x1, clearings, seed, dense=1.0, low=None):
     s.layer("AlberiDiBrace", "Scenery", EMBER_TREES, (x0, -10, wide, 4), int(wide * 0.15 * dense), clearings, (0.9, 1.25), "forest_ember", seed + 1, -0.7)
     s.layer("AlberiSpogli", "Scenery", BARE, (x0, -9, wide, 5), int(wide * 0.16), clearings, (1.1, 1.7), "forest_near", seed + 2, -0.7)
     s.layer("Sottobosco", "Scenery", UNDERGROWTH, (x0, -6.5, wide, 2.6), int(wide * 0.75), [], (0.7, 1.5), "forest_near", seed + 3, -0.45)
-    s.layer("PrimoPiano", "Scenery", ["Grass_2_A", "Grass_1_A"], (x0, 4.5, wide, 2), int(wide * 2.2), low or [], (1.4, 2.6), "silhouette", seed + 4, -1.7, False)
+    s.layer("PrimoPiano", "Scenery", ["Grass_2_A", "Grass_1_A"], (x0, 4.5, wide, 2), int(wide * 2.2), low or [], (1.4, 2.6), "silhouette", seed + 4, -1.7, front=True)
 
 
 @room
@@ -253,7 +253,7 @@ def passo():
     s.shore(-14, 80)
     s.layer("AlberiSpogli", "Scenery", BARE, (-8, -10, 60, 5), 7, [(14, 33)], (1.2, 1.8), "forest_near", 70, -0.7)
     s.layer("Sottobosco", "Scenery", ["Rock_3_M", "Rock_3_K", "Bush_2_A"], (-8, -6.5, 60, 2.6), 30, [], (0.7, 1.4), "forest_near", 71, -0.45)
-    s.layer("PrimoPiano", "Scenery", ["Grass_2_A", "Grass_1_A"], (-8, 4.5, 60, 2), 90, [], (1.2, 2.2), "silhouette", 72, -1.7, False)
+    s.layer("PrimoPiano", "Scenery", ["Grass_2_A", "Grass_1_A"], (-8, 4.5, 60, 2), 90, [], (1.2, 2.2), "silhouette", 72, -1.7, front=True)
     s.put("rampart", 0.5, -0.9, -9.5, 0, 1.0)
     s.put("castle_portal", 37.4, 0, -3.2, 0, 0.95)
     s.put("rampart", 47.5, 0, -3.6, 0, 1.0)
@@ -491,7 +491,7 @@ def mura():
     s.shore(-14, 90)
     s.layer("AlberiSpogli", "Scenery", BARE, (-8, -11, 72, 4), 9, [(18, 40)], (1.2, 1.9), "forest_near", 110, -0.7)
     s.layer("Sottobosco", "Scenery", UNDERGROWTH, (-8, -7, 72, 2.4), 34, [], (0.8, 1.7), "forest_near", 111, -0.5)
-    s.layer("PrimoPiano", "Scenery", ["Grass_2_A", "Grass_1_A"], (-8, 4.5, 72, 2), 130, [], (1.6, 2.8), "silhouette", 112, -3.4, False)
+    s.layer("PrimoPiano", "Scenery", ["Grass_2_A", "Grass_1_A"], (-8, 4.5, 72, 2), 130, [], (1.6, 2.8), "silhouette", 112, -3.4, front=True)
     # Ciò che resta della cinta: torri e cortine a gradoni verso il castello.
     s.put("rampart", -1.5, 0, -4.4, 0, 0.85)
     s.put("tower", 8.0, -0.9, -8.0, 30, 1.0)
@@ -618,7 +618,7 @@ def ending():
     for x in (-12.6, -5.2):
         s.put("res://world/crypt/brazier.tscn", x, 0, -2.2, group="Lights")
     s.layer("Sottobosco", "Scenery", ["Rock_3_M", "Rock_3_K", "Bush_2_A"], (-14, -6.5, 24, 2.4), 12, [], (0.7, 1.3), "forest_near", 95, -0.6)
-    s.layer("PrimoPiano", "Scenery", ["Grass_2_A", "Grass_1_A"], (-16, 4.5, 44, 2), 70, [], (1.2, 2.2), "silhouette", 96, -1.9, False)
+    s.layer("PrimoPiano", "Scenery", ["Grass_2_A", "Grass_1_A"], (-16, 4.5, 44, 2), 70, [], (1.2, 2.2), "silhouette", 96, -1.9, front=True)
     s.save("ui/ending.tscn")
 
 

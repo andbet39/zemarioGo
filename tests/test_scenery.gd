@@ -36,6 +36,27 @@ func test_forest_respects_clearings_and_area() -> void:
 		check(place.x >= 0.0 and place.x <= 50.0 and place.z >= -10.0 and place.z <= -5.0, "albero fuori area: %s" % place)
 
 
+func test_foreground_never_shows_its_roots() -> void:
+	var layer := ForestLayer.new()
+	layer.area = Rect2(0, 4.5, 50, 2)
+	layer.below_view = true
+	layer.position.y = -1.7
+	add_child(layer)
+	var camera := Camera3D.new()
+	camera.fov = 30.0
+	add_child(camera)
+	camera.make_current()
+	# Eroe a terra, nella grotta, in alto e di nuovo a terra.
+	for height: float in [3.0, -5.0, 12.0, 3.0]:
+		camera.position = Vector3(20, height, SideCamera.DISTANCE)
+		await frames(3)
+		for z: float in [4.5, 6.5]:
+			var bottom := height - (SideCamera.DISTANCE - z) * tan(deg_to_rad(15.0))
+			check(layer.position.y <= bottom, "telecamera a %.0f: radici a %.2f, bordo a %.2f" % [height, layer.position.y, bottom])
+		if height >= 3.0:
+			check(absf(layer.position.y + 1.7) < 0.05, "telecamera a %.0f: altezza %.2f" % [height, layer.position.y])
+
+
 func _block(cells: Vector2i, style: TerrainBlock.Style) -> TerrainBlock:
 	var block: TerrainBlock = BLOCK.instantiate()
 	block.cells = cells

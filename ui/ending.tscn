@@ -119,3 +119,4 @@ scale_range = Vector2(1.2, 2.2)
 material = ExtResource("r20")
 random_seed = 96
 cast_shadow = false
+below_view = true

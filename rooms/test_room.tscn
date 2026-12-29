@@ -198,6 +198,7 @@ scale_range = Vector2(1.4, 2.6)
 material = ExtResource("r23")
 random_seed = 31
 cast_shadow = false
+below_view = true
 
 [node name="Ruins" type="Node3D" parent="."]
 

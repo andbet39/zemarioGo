@@ -4,6 +4,9 @@ extends Node3D
 ## Sparge modelli KayKit in un'area, sempre allo stesso modo per lo stesso seme.
 ## Serve per il bosco dietro il piano di gioco e per le sagome in primo piano.
 
+## Quanto le radici stanno sotto il bordo dell'inquadratura.
+const ROOT_MARGIN := 0.02
+
 @export var models: Array[PackedScene]:
 	set(value):
 		models = value
@@ -35,12 +38,30 @@ extends Node3D
 		random_seed = value
 		_rebuild()
 @export var cast_shadow := true
+## Per il primo piano: scende con la telecamera, così le radici restano sotto il bordo dell'inquadratura.
+@export var below_view := false
 
 var _places: PackedVector3Array
+var _rest_height := 0.0
 
 
 func _ready() -> void:
 	_rebuild()
+	_rest_height = position.y
+	# Dopo la telecamera, che si muove nello stesso passo.
+	process_physics_priority = 1
+	set_physics_process(below_view and not Engine.is_editor_hint())
+
+
+## Mai più in alto di dove è stato messo: salendo esce dall'inquadratura.
+func _physics_process(_delta: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	# Il punto più lontano dello strato è quello che vede il bordo più in basso.
+	var distance := camera.global_position.z - area.position.y
+	var bottom := camera.global_position.y - distance * tan(deg_to_rad(camera.fov / 2.0))
+	position.y = minf(_rest_height, bottom - ROOT_MARGIN)
 
 
 func places() -> PackedVector3Array:

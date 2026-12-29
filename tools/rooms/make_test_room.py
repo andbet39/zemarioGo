@@ -20,7 +20,7 @@ s.layer("Alberi", "Forest",["Tree_4_B","Tree_4_C","Tree_3_C","Tree_4_A"],(-12,-1
 s.layer("AlberiDiBrace", "Forest",["Tree_3_A","Tree_3_B","Tree_3_C"],(-10,-10,64,4),9,[(18,30),(37,70)],(0.9,1.25),"forest_ember",8,-0.7)
 s.layer("AlberiSpogli", "Forest",["Tree_Bare_1_A","Tree_Bare_2_A","Tree_Bare_2_C"],(-6,-9,58,5),9,[(45,70)],(1.1,1.7),"forest_near",15,-0.7)
 s.layer("Sottobosco", "Forest",["Bush_3_A","Bush_4_A","Rock_3_M","Bush_2_A","Rock_3_K"],(-10,-6.5,62,3),46,[(48.5,70)],(0.7,1.5),"forest_near",23,-0.45)
-s.layer("PrimoPiano", "Forest",["Grass_2_A","Grass_1_A"],(-6,4.5,58,2),130,[],(1.4,2.6),"silhouette",31,-1.7,False)
+s.layer("PrimoPiano", "Forest",["Grass_2_A","Grass_1_A"],(-6,4.5,58,2),130,[],(1.4,2.6),"silhouette",31,-1.7, front=True)
 # --- rovine nel bosco
 s.node("Ruins",".",kind="Node3D")
 for i,(m,x,y,z,ry,rz) in enumerate([("pillar",36.2,-0.1,-2.2,10,0),("pillar",44.6,-0.9,-3.6,-20,9),("wall_broken",28.5,-0.6,-6,14,0),("pillar",9,-0.6,-4.6,30,-7),("rubble_half",24.4,-0.5,-4.4,0,0)]):
