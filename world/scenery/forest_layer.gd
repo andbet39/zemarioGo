@@ -74,7 +74,7 @@ func _rebuild() -> void:
 		groups[model].append([Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size), at), Color(tint, tint, tint)])
 	for i in models.size():
 		if not groups[i].is_empty():
-			_add_group(_mesh_of(models[i]), groups[i])
+			_add_group(mesh_of(models[i]), groups[i])
 
 
 func _add_group(mesh: Mesh, items: Array) -> void:
@@ -93,7 +93,7 @@ func _add_group(mesh: Mesh, items: Array) -> void:
 	add_child(node, false, Node.INTERNAL_MODE_BACK)
 
 
-static func _mesh_of(scene: PackedScene) -> Mesh:
+static func mesh_of(scene: PackedScene) -> Mesh:
 	var root := scene.instantiate()
 	var found: Mesh = (root as MeshInstance3D).mesh if root is MeshInstance3D else (root.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
 	root.free()

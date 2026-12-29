@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://world/scenery/shaders/light_shaft.gdshader" id="1"]
+
+[sub_resource type="ShaderMaterial" id="shaft"]
+shader = ExtResource("1")
+shader_parameter/strength = 0.2
+shader_parameter/slant = 4.5
+
+[sub_resource type="QuadMesh" id="quad"]
+size = Vector2(2.1, 11)
+center_offset = Vector3(0, -4.5, 0)
+
+[node name="RoseLight" type="Node3D"]
+
+[node name="Shaft0" type="MeshInstance3D" parent="."]
+position = Vector3(-2.4, 1.2, 0)
+cast_shadow = 0
+mesh = SubResource("quad")
+surface_material_override/0 = SubResource("shaft")
+
+[node name="Shaft1" type="MeshInstance3D" parent="."]
+position = Vector3(0.3, 2.2, 0.6)
+cast_shadow = 0
+mesh = SubResource("quad")
+surface_material_override/0 = SubResource("shaft")
+
+[node name="Shaft2" type="MeshInstance3D" parent="."]
+position = Vector3(2.6, 0.8, 0.3)
+cast_shadow = 0
+mesh = SubResource("quad")
+surface_material_override/0 = SubResource("shaft")
+
+[node name="Pool" type="SpotLight3D" parent="."]
+rotation_degrees = Vector3(-42, -165, 0)
+light_color = Color(1, 0.62, 0.36, 1)
+light_energy = 9.0
+light_volumetric_fog_energy = 0.0
+spot_range = 22.0
+spot_angle = 26.0
+spot_angle_attenuation = 0.7

@@ -27,27 +27,40 @@
 [ext_resource type="PackedScene" path="res://KayKit_Dungeon_Pack_1.1_FREE/Assets/gltf/pillar.gltf" id="r24"]
 [ext_resource type="PackedScene" path="res://KayKit_Dungeon_Pack_1.1_FREE/Assets/gltf/wall_broken.gltf" id="r25"]
 [ext_resource type="PackedScene" path="res://KayKit_Dungeon_Pack_1.1_FREE/Assets/gltf/rubble_half.gltf" id="r26"]
-[ext_resource type="PackedScene" path="res://KayKit_Dungeon_Pack_1.1_FREE/Assets/gltf/wall.gltf" id="r27"]
-[ext_resource type="PackedScene" path="res://KayKit_Dungeon_Pack_1.1_FREE/Assets/gltf/wall_cracked.gltf" id="r28"]
-[ext_resource type="PackedScene" path="res://KayKit_Dungeon_Pack_1.1_FREE/Assets/gltf/wall_pillar.gltf" id="r29"]
-[ext_resource type="PackedScene" path="res://KayKit_Dungeon_Pack_1.1_FREE/Assets/gltf/wall_archedwindow_open.gltf" id="r30"]
-[ext_resource type="PackedScene" path="res://KayKit_Dungeon_Pack_1.1_FREE/Assets/gltf/wall_archedwindow_gated.gltf" id="r31"]
-[ext_resource type="PackedScene" path="res://world/scenery/torch.tscn" id="r32"]
-[ext_resource type="PackedScene" path="res://KayKit_Dungeon_Pack_1.1_FREE/Assets/gltf/banner_thin_red.gltf" id="r33"]
-[ext_resource type="PackedScene" path="res://KayKit_Dungeon_Pack_1.1_FREE/Assets/gltf/sword_shield.gltf" id="r34"]
-[ext_resource type="PackedScene" path="res://KayKit_Dungeon_Pack_1.1_FREE/Assets/gltf/candle_lit.gltf" id="r35"]
-[ext_resource type="PackedScene" path="res://KayKit_Dungeon_Pack_1.1_FREE/Assets/gltf/barrel_large.gltf" id="r36"]
-[ext_resource type="PackedScene" path="res://KayKit_Dungeon_Pack_1.1_FREE/Assets/gltf/barrel_small.gltf" id="r37"]
-[ext_resource type="PackedScene" path="res://KayKit_Dungeon_Pack_1.1_FREE/Assets/gltf/trunk_large_A.gltf" id="r38"]
-[ext_resource type="PackedScene" path="res://KayKit_Dungeon_Pack_1.1_FREE/Assets/gltf/column.gltf" id="r39"]
-[ext_resource type="Script" path="res://world/scenery/ambience_zone.gd" id="r40"]
-[ext_resource type="PackedScene" path="res://world/scenery/window_light.tscn" id="r41"]
-[ext_resource type="PackedScene" path="res://world/scenery/falling_leaves.tscn" id="r42"]
-[ext_resource type="PackedScene" path="res://world/scenery/fireflies.tscn" id="r43"]
-[ext_resource type="PackedScene" path="res://enemies/minion.tscn" id="r44"]
-[ext_resource type="PackedScene" path="res://enemies/armored.tscn" id="r45"]
-[ext_resource type="PackedScene" path="res://hero/hero.tscn" id="r46"]
-[ext_resource type="Script" path="res://hero/side_camera.gd" id="r47"]
+[ext_resource type="PackedScene" path="res://world/scenery/fire.tscn" id="r27"]
+[ext_resource type="PackedScene" path="res://assets/crypt/nave_floor.glb" id="r28"]
+[ext_resource type="PackedScene" path="res://assets/crypt/vault.glb" id="r29"]
+[ext_resource type="PackedScene" path="res://assets/crypt/triforium.glb" id="r30"]
+[ext_resource type="PackedScene" path="res://assets/crypt/pier.glb" id="r31"]
+[ext_resource type="PackedScene" path="res://assets/crypt/arcade.glb" id="r32"]
+[ext_resource type="PackedScene" path="res://assets/crypt/arcade_broken.glb" id="r33"]
+[ext_resource type="PackedScene" path="res://assets/crypt/wall_rose.glb" id="r34"]
+[ext_resource type="PackedScene" path="res://assets/crypt/wall_lancets.glb" id="r35"]
+[ext_resource type="PackedScene" path="res://assets/crypt/ossuary.glb" id="r36"]
+[ext_resource type="PackedScene" path="res://assets/crypt/king_statue.glb" id="r37"]
+[ext_resource type="PackedScene" path="res://assets/crypt/royal_tomb.glb" id="r38"]
+[ext_resource type="PackedScene" path="res://assets/crypt/roots.glb" id="r39"]
+[ext_resource type="PackedScene" path="res://assets/crypt/stairs.glb" id="r40"]
+[ext_resource type="PackedScene" path="res://assets/crypt/rubble.glb" id="r41"]
+[ext_resource type="PackedScene" path="res://assets/crypt/open_tomb.glb" id="r42"]
+[ext_resource type="PackedScene" path="res://assets/crypt/skull_pile.glb" id="r43"]
+[ext_resource type="PackedScene" path="res://assets/crypt/candles.glb" id="r44"]
+[ext_resource type="PackedScene" path="res://assets/crypt/urns.glb" id="r45"]
+[ext_resource type="PackedScene" path="res://assets/crypt/coffin_upright.glb" id="r46"]
+[ext_resource type="PackedScene" path="res://assets/crypt/banner.glb" id="r47"]
+[ext_resource type="PackedScene" path="res://assets/crypt/chains.glb" id="r48"]
+[ext_resource type="PackedScene" path="res://world/scenery/torch.tscn" id="r49"]
+[ext_resource type="PackedScene" path="res://world/crypt/brazier.tscn" id="r50"]
+[ext_resource type="PackedScene" path="res://world/crypt/chandelier.tscn" id="r51"]
+[ext_resource type="PackedScene" path="res://world/crypt/rose_light.tscn" id="r52"]
+[ext_resource type="PackedScene" path="res://world/scenery/window_light.tscn" id="r53"]
+[ext_resource type="Script" path="res://world/scenery/ambience_zone.gd" id="r54"]
+[ext_resource type="PackedScene" path="res://world/scenery/falling_leaves.tscn" id="r55"]
+[ext_resource type="PackedScene" path="res://world/scenery/fireflies.tscn" id="r56"]
+[ext_resource type="PackedScene" path="res://enemies/minion.tscn" id="r57"]
+[ext_resource type="PackedScene" path="res://enemies/armored.tscn" id="r58"]
+[ext_resource type="PackedScene" path="res://hero/hero.tscn" id="r59"]
+[ext_resource type="Script" path="res://hero/side_camera.gd" id="r60"]
 
 [sub_resource type="BoxShape3D" id="crypt_box"]
 size = Vector3(34, 24, 6)
@@ -132,7 +145,7 @@ script = ExtResource("r4")
 models = Array[PackedScene]([ExtResource("r5"), ExtResource("r6"), ExtResource("r7"), ExtResource("r8")])
 area = Rect2(-12, -13, 66, 7)
 count = 24
-clearings = Array[Vector2]([Vector2(16, 31), Vector2(35, 50)])
+clearings = Array[Vector2]([Vector2(16, 31), Vector2(35, 70)])
 scale_range = Vector2(0.95, 1.35)
 material = ExtResource("r9")
 random_seed = 4
@@ -144,7 +157,7 @@ script = ExtResource("r4")
 models = Array[PackedScene]([ExtResource("r10"), ExtResource("r11"), ExtResource("r7")])
 area = Rect2(-10, -10, 64, 4)
 count = 9
-clearings = Array[Vector2]([Vector2(18, 30), Vector2(37, 50)])
+clearings = Array[Vector2]([Vector2(18, 30), Vector2(37, 70)])
 scale_range = Vector2(0.9, 1.25)
 material = ExtResource("r12")
 random_seed = 8
@@ -156,7 +169,7 @@ script = ExtResource("r4")
 models = Array[PackedScene]([ExtResource("r13"), ExtResource("r14"), ExtResource("r15")])
 area = Rect2(-6, -9, 58, 5)
 count = 9
-clearings = Array[Vector2]([])
+clearings = Array[Vector2]([Vector2(45, 70)])
 scale_range = Vector2(1.1, 1.7)
 material = ExtResource("r9")
 random_seed = 15
@@ -168,7 +181,7 @@ script = ExtResource("r4")
 models = Array[PackedScene]([ExtResource("r16"), ExtResource("r17"), ExtResource("r18"), ExtResource("r19"), ExtResource("r20")])
 area = Rect2(-10, -6.5, 62, 3)
 count = 46
-clearings = Array[Vector2]([])
+clearings = Array[Vector2]([Vector2(48.5, 70)])
 scale_range = Vector2(0.7, 1.5)
 material = ExtResource("r9")
 random_seed = 23
@@ -210,238 +223,317 @@ rotation_degrees = Vector3(0, 0, 0)
 
 [node name="Crypt" type="Node3D" parent="."]
 
-[node name="Muro_0_0" parent="Crypt" instance=ExtResource("r27")]
-position = Vector3(52, 0, -3.4)
-
-[node name="Muro_0_1" parent="Crypt" instance=ExtResource("r28")]
-position = Vector3(56, 0, -3.4)
-
-[node name="Muro_0_2" parent="Crypt" instance=ExtResource("r27")]
-position = Vector3(60, 0, -3.4)
-
-[node name="Muro_0_3" parent="Crypt" instance=ExtResource("r29")]
-position = Vector3(64, 0, -3.4)
-
-[node name="Muro_0_4" parent="Crypt" instance=ExtResource("r27")]
-position = Vector3(68, 0, -3.4)
-
-[node name="Muro_0_5" parent="Crypt" instance=ExtResource("r28")]
-position = Vector3(72, 0, -3.4)
-
-[node name="Muro_0_6" parent="Crypt" instance=ExtResource("r29")]
-position = Vector3(76, 0, -3.4)
-
-[node name="Muro_0_7" parent="Crypt" instance=ExtResource("r27")]
-position = Vector3(80, 0, -3.4)
-
-[node name="Muro_0_8" parent="Crypt" instance=ExtResource("r27")]
-position = Vector3(84, 0, -3.4)
-
-[node name="Muro_4_0" parent="Crypt" instance=ExtResource("r29")]
-position = Vector3(52, 4, -3.4)
-
-[node name="Muro_4_1" parent="Crypt" instance=ExtResource("r27")]
-position = Vector3(56, 4, -3.4)
-
-[node name="Muro_4_2" parent="Crypt" instance=ExtResource("r30")]
-position = Vector3(60, 4, -3.4)
-
-[node name="Muro_4_3" parent="Crypt" instance=ExtResource("r27")]
-position = Vector3(64, 4, -3.4)
-
-[node name="Muro_4_4" parent="Crypt" instance=ExtResource("r30")]
-position = Vector3(68, 4, -3.4)
-
-[node name="Muro_4_5" parent="Crypt" instance=ExtResource("r27")]
-position = Vector3(72, 4, -3.4)
-
-[node name="Muro_4_6" parent="Crypt" instance=ExtResource("r31")]
-position = Vector3(76, 4, -3.4)
-
-[node name="Muro_4_7" parent="Crypt" instance=ExtResource("r27")]
-position = Vector3(80, 4, -3.4)
-
-[node name="Muro_4_8" parent="Crypt" instance=ExtResource("r30")]
-position = Vector3(84, 4, -3.4)
-
-[node name="Muro_8_0" parent="Crypt" instance=ExtResource("r27")]
-position = Vector3(52, 8, -3.4)
-
-[node name="Muro_8_1" parent="Crypt" instance=ExtResource("r30")]
-position = Vector3(56, 8, -3.4)
-
-[node name="Muro_8_2" parent="Crypt" instance=ExtResource("r27")]
-position = Vector3(60, 8, -3.4)
-
-[node name="Muro_8_3" parent="Crypt" instance=ExtResource("r28")]
-position = Vector3(64, 8, -3.4)
-
-[node name="Muro_8_4" parent="Crypt" instance=ExtResource("r27")]
-position = Vector3(68, 8, -3.4)
-
-[node name="Muro_8_5" parent="Crypt" instance=ExtResource("r30")]
-position = Vector3(72, 8, -3.4)
-
-[node name="Muro_8_6" parent="Crypt" instance=ExtResource("r27")]
-position = Vector3(76, 8, -3.4)
-
-[node name="Muro_8_7" parent="Crypt" instance=ExtResource("r28")]
-position = Vector3(80, 8, -3.4)
-
-[node name="Muro_8_8" parent="Crypt" instance=ExtResource("r27")]
-position = Vector3(84, 8, -3.4)
-
-[node name="Muro_12_0" parent="Crypt" instance=ExtResource("r25")]
-position = Vector3(52, 12, -3.4)
-
-[node name="Muro_12_1" parent="Crypt" instance=ExtResource("r27")]
-position = Vector3(56, 12, -3.4)
-
-[node name="Muro_12_2" parent="Crypt" instance=ExtResource("r28")]
-position = Vector3(60, 12, -3.4)
-
-[node name="Muro_12_3" parent="Crypt" instance=ExtResource("r27")]
-position = Vector3(64, 12, -3.4)
-
-[node name="Muro_12_4" parent="Crypt" instance=ExtResource("r27")]
-position = Vector3(68, 12, -3.4)
-
-[node name="Muro_12_5" parent="Crypt" instance=ExtResource("r27")]
-position = Vector3(72, 12, -3.4)
-
-[node name="Muro_12_6" parent="Crypt" instance=ExtResource("r28")]
-position = Vector3(76, 12, -3.4)
-
-[node name="Muro_12_7" parent="Crypt" instance=ExtResource("r27")]
-position = Vector3(80, 12, -3.4)
-
-[node name="Muro_12_8" parent="Crypt" instance=ExtResource("r27")]
-position = Vector3(84, 12, -3.4)
-
-[node name="Torcia0" parent="Crypt" instance=ExtResource("r32")]
-position = Vector3(52, 2.2, -2.85)
-
-[node name="Torcia1" parent="Crypt" instance=ExtResource("r32")]
-position = Vector3(64.1, 3.2, -2.85)
-
-[node name="Torcia2" parent="Crypt" instance=ExtResource("r32")]
-position = Vector3(71.2, 2.4, -2.85)
-
-[node name="Torcia3" parent="Crypt" instance=ExtResource("r32")]
-position = Vector3(79.5, 3, -2.85)
-
-[node name="Torcia4" parent="Crypt" instance=ExtResource("r32")]
-position = Vector3(75.6, 8.6, -2.85)
-
-[node name="Torcia5" parent="Crypt" instance=ExtResource("r32")]
-position = Vector3(83, 9.6, -2.85)
-
-[node name="Arredo0" parent="Crypt" instance=ExtResource("r33")]
-position = Vector3(64, 3.4, -3.4)
+[node name="Pavimento0" parent="Crypt" instance=ExtResource("r28")]
+position = Vector3(56.5, -0.05, -9)
 rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
 
-[node name="Arredo1" parent="Crypt" instance=ExtResource("r33")]
-position = Vector3(61.9, 7.4, -3.4)
+[node name="Volta0" parent="Crypt" instance=ExtResource("r29")]
+position = Vector3(56.5, 0, -9)
 rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
 
-[node name="Arredo2" parent="Crypt" instance=ExtResource("r34")]
-position = Vector3(68, 9.9, -2.9)
+[node name="Galleria0" parent="Crypt" instance=ExtResource("r30")]
+position = Vector3(56.5, 14.15, -4.6)
 rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
 
-[node name="Arredo3" parent="Crypt" instance=ExtResource("r24")]
-position = Vector3(65, 0, -2.1)
+[node name="Pavimento1" parent="Crypt" instance=ExtResource("r28")]
+position = Vector3(67.5, -0.05, -9)
 rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
 
-[node name="Arredo4" parent="Crypt" instance=ExtResource("r24")]
-position = Vector3(77.4, 0, -2.1)
+[node name="Volta1" parent="Crypt" instance=ExtResource("r29")]
+position = Vector3(67.5, 0, -9)
 rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
 
-[node name="Arredo5" parent="Crypt" instance=ExtResource("r24")]
-position = Vector3(77.4, 4, -2.1)
+[node name="Galleria1" parent="Crypt" instance=ExtResource("r30")]
+position = Vector3(67.5, 14.15, -4.6)
 rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
 
-[node name="Arredo6" parent="Crypt" instance=ExtResource("r35")]
-position = Vector3(63.2, 0, -1.4)
-rotation_degrees = Vector3(0, 20, 0)
+[node name="Pavimento2" parent="Crypt" instance=ExtResource("r28")]
+position = Vector3(78.5, -0.05, -9)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
 
-[node name="Arredo7" parent="Crypt" instance=ExtResource("r35")]
-position = Vector3(70.9, 0, -1.7)
-rotation_degrees = Vector3(0, -40, 0)
+[node name="Volta2" parent="Crypt" instance=ExtResource("r29")]
+position = Vector3(78.5, 0, -9)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
 
-[node name="Arredo8" parent="Crypt" instance=ExtResource("r36")]
-position = Vector3(81.8, 0, -1.9)
+[node name="Galleria2" parent="Crypt" instance=ExtResource("r30")]
+position = Vector3(78.5, 14.15, -4.6)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Pilastro0" parent="Crypt" instance=ExtResource("r31")]
+position = Vector3(51, 0, -4.6)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Pilastro1" parent="Crypt" instance=ExtResource("r31")]
+position = Vector3(62, 0, -4.6)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Pilastro2" parent="Crypt" instance=ExtResource("r31")]
+position = Vector3(73, 0, -4.6)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Pilastro3" parent="Crypt" instance=ExtResource("r31")]
+position = Vector3(84, 0, -4.6)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Arco0" parent="Crypt" instance=ExtResource("r32")]
+position = Vector3(56.5, 0, -4.6)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Arco1" parent="Crypt" instance=ExtResource("r32")]
+position = Vector3(67.5, 0, -4.6)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="ArcoRotto" parent="Crypt" instance=ExtResource("r33")]
+position = Vector3(78.5, 0, -4.6)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Rosone" parent="Crypt" instance=ExtResource("r34")]
+position = Vector3(67.5, 0, -15.2)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Finestre0" parent="Crypt" instance=ExtResource("r35")]
+position = Vector3(51, 0, -15.2)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Finestre1" parent="Crypt" instance=ExtResource("r35")]
+position = Vector3(84, 0, -15.2)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Facciata" parent="Crypt" instance=ExtResource("r35")]
+position = Vector3(49.8, 0, -9.4)
+rotation_degrees = Vector3(0, 90, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Loculi" parent="Crypt" instance=ExtResource("r36")]
+position = Vector3(56.5, 0, -5)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Re" parent="Crypt" instance=ExtResource("r37")]
+position = Vector3(67.5, 0, -10.2)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="TombaReale" parent="Crypt" instance=ExtResource("r38")]
+position = Vector3(61.2, 0, -9.5)
+rotation_degrees = Vector3(0, 25, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Radici" parent="Crypt" instance=ExtResource("r39")]
+position = Vector3(80.6, 14.6, -5.6)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Scala" parent="Crypt" instance=ExtResource("r40")]
+position = Vector3(80.4, 0, -12.6)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Macerie0" parent="Crypt" instance=ExtResource("r41")]
+position = Vector3(82, 0, -6.6)
 rotation_degrees = Vector3(0, 10, 0)
+scale = Vector3(1, 1, 1)
 
-[node name="Arredo9" parent="Crypt" instance=ExtResource("r37")]
-position = Vector3(80.3, 0, -1.7)
-rotation_degrees = Vector3(0, 40, 0)
+[node name="TombaAperta" parent="Crypt" instance=ExtResource("r42")]
+position = Vector3(76.2, 0, -8.4)
+rotation_degrees = Vector3(0, -12, 0)
+scale = Vector3(1, 1, 1)
 
-[node name="Arredo10" parent="Crypt" instance=ExtResource("r26")]
-position = Vector3(73, 0, -2.4)
-rotation_degrees = Vector3(0, 0, 0)
+[node name="Teschi0" parent="Crypt" instance=ExtResource("r43")]
+position = Vector3(63.4, 0, -2.3)
+rotation_degrees = Vector3(0, 20, 0)
+scale = Vector3(0.8, 0.8, 0.8)
 
-[node name="Arredo11" parent="Crypt" instance=ExtResource("r38")]
-position = Vector3(73.8, 6, -1.8)
+[node name="Teschi1" parent="Crypt" instance=ExtResource("r43")]
+position = Vector3(80.4, 0, -2.2)
+rotation_degrees = Vector3(0, -30, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Candele0" parent="Crypt" instance=ExtResource("r44")]
+position = Vector3(71.2, 0, -2.4)
 rotation_degrees = Vector3(0, 15, 0)
+scale = Vector3(0.9, 0.9, 0.9)
 
-[node name="Arredo12" parent="Crypt" instance=ExtResource("r35")]
-position = Vector3(72.6, 6, -1.3)
-rotation_degrees = Vector3(0, 0, 0)
+[node name="Candele1" parent="Crypt" instance=ExtResource("r44")]
+position = Vector3(73.2, 6, -2.3)
+rotation_degrees = Vector3(0, -10, 0)
+scale = Vector3(0.75, 0.75, 0.75)
 
-[node name="Arredo13" parent="Crypt" instance=ExtResource("r39")]
-position = Vector3(51, 0, -1.9)
+[node name="Urne" parent="Crypt" instance=ExtResource("r45")]
+position = Vector3(76.8, 0, -2.3)
+rotation_degrees = Vector3(0, -15, 0)
+scale = Vector3(0.85, 0.85, 0.85)
+
+[node name="Bara" parent="Crypt" instance=ExtResource("r46")]
+position = Vector3(82.6, 0, -2.75)
+rotation_degrees = Vector3(0, -22, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Stendardo0" parent="Crypt" instance=ExtResource("r47")]
+position = Vector3(62, 12.7, -3.35)
 rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Stendardo1" parent="Crypt" instance=ExtResource("r47")]
+position = Vector3(73, 12.7, -3.35)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Catene0" parent="Crypt" instance=ExtResource("r48")]
+position = Vector3(74, 5.9, -2.6)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Catene1" parent="Crypt" instance=ExtResource("r48")]
+position = Vector3(80, 7.9, -2.6)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(0.55, 0.55, 0.55)
+
+[node name="Torcia0" parent="Crypt" instance=ExtResource("r49")]
+position = Vector3(51, 3.1, -3.45)
+
+[node name="Torcia1" parent="Crypt" instance=ExtResource("r49")]
+position = Vector3(62, 3.1, -3.45)
+
+[node name="Torcia2" parent="Crypt" instance=ExtResource("r49")]
+position = Vector3(73, 3.1, -3.45)
+
+[node name="Braciere0" parent="Crypt" instance=ExtResource("r50")]
+position = Vector3(63.9, 0, -7.6)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Braciere1" parent="Crypt" instance=ExtResource("r50")]
+position = Vector3(71.1, 0, -7.6)
+rotation_degrees = Vector3(0, 20, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Lampadario0" parent="Crypt" instance=ExtResource("r51")]
+position = Vector3(60.5, 10.2, -8)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Lampadario1" parent="Crypt" instance=ExtResource("r51")]
+position = Vector3(76.4, 8.8, -8.6)
+rotation_degrees = Vector3(0, 25, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Lume0" parent="Crypt" instance=ExtResource("r27")]
+position = Vector3(56.5, 3.4, -4)
+energy = 1.6
+reach = 5
+flame = false
+
+[node name="Lume1" parent="Crypt" instance=ExtResource("r27")]
+position = Vector3(53.4, 1.4, -3.8)
+energy = 1.2
+reach = 4
+flame = false
+
+[node name="Lume2" parent="Crypt" instance=ExtResource("r27")]
+position = Vector3(71.2, 1.4, -1.9)
+energy = 1.2
+reach = 4
+flame = false
+
+[node name="Lume3" parent="Crypt" instance=ExtResource("r27")]
+position = Vector3(73.4, 7.2, -1.9)
+energy = 1.2
+reach = 4
+flame = false
+
+[node name="Lume4" parent="Crypt" instance=ExtResource("r27")]
+position = Vector3(63.2, 1.6, -1.6)
+energy = 1.1
+reach = 4
+flame = false
+
+[node name="Lume5" parent="Crypt" instance=ExtResource("r27")]
+position = Vector3(80.3, 1.6, -1.6)
+energy = 1.1
+reach = 4
+flame = false
+
+[node name="LuceRosone" parent="Crypt" instance=ExtResource("r52")]
+position = Vector3(67.5, 9.6, -14.4)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Finestra0" parent="Crypt" instance=ExtResource("r53")]
+position = Vector3(59.3, 8.6, -14.4)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1.3, 1.3, 1.3)
+
+[node name="Finestra1" parent="Crypt" instance=ExtResource("r53")]
+position = Vector3(75.7, 8.6, -14.4)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1.3, 1.3, 1.3)
+
+[node name="Finestra2" parent="Crypt" instance=ExtResource("r53")]
+position = Vector3(84, 10.6, -14.4)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1.3, 1.3, 1.3)
+
+[node name="Finestra3" parent="Crypt" instance=ExtResource("r53")]
+position = Vector3(80.6, 8.8, -14.4)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1.3, 1.3, 1.3)
 
 [node name="AriaCripta" type="Area3D" parent="." node_paths=PackedStringArray("world_environment", "fill", "sun")]
 position = Vector3(69, 8, 0)
-script = ExtResource("r40")
+script = ExtResource("r54")
 world_environment = NodePath("../Backdrop/WorldEnvironment")
 fill = NodePath("../Backdrop/Fill")
 sun = NodePath("../Backdrop/Sun")
+fill_energy = 0.35
 
 [node name="Zona" type="CollisionShape3D" parent="AriaCripta"]
 shape = SubResource("crypt_box")
 
-[node name="Finestra0" parent="Crypt" instance=ExtResource("r41")]
-position = Vector3(67.8, 6.6, -2.7)
-
-[node name="Finestra1" parent="Crypt" instance=ExtResource("r41")]
-position = Vector3(75.8, 6.6, -2.7)
-
-[node name="Finestra2" parent="Crypt" instance=ExtResource("r41")]
-position = Vector3(83.8, 6.6, -2.7)
-
-[node name="Finestra3" parent="Crypt" instance=ExtResource("r41")]
-position = Vector3(55.8, 10.6, -2.7)
-
-[node name="Finestra4" parent="Crypt" instance=ExtResource("r41")]
-position = Vector3(71.8, 10.6, -2.7)
-
-[node name="FallingLeaves" parent="." instance=ExtResource("r42")]
+[node name="FallingLeaves" parent="." instance=ExtResource("r55")]
 position = Vector3(23, 4.5, -2)
 
-[node name="Fireflies" parent="." instance=ExtResource("r43")]
+[node name="Fireflies" parent="." instance=ExtResource("r56")]
 position = Vector3(23, 2.2, -1.5)
 
 [node name="Enemies" type="Node3D" parent="."]
 
-[node name="MinionBosco" parent="Enemies" instance=ExtResource("r44")]
+[node name="MinionBosco" parent="Enemies" instance=ExtResource("r57")]
 position = Vector3(27, 0.05, 0)
 
-[node name="MinionCripta" parent="Enemies" instance=ExtResource("r44")]
+[node name="MinionCripta" parent="Enemies" instance=ExtResource("r57")]
 position = Vector3(60, 0.05, 0)
 
-[node name="Corazzato" parent="Enemies" instance=ExtResource("r45")]
+[node name="Corazzato" parent="Enemies" instance=ExtResource("r58")]
 position = Vector3(74, 0.05, 0)
 zone_half_width = 3.0
 
-[node name="Hero" parent="." instance=ExtResource("r46")]
+[node name="Hero" parent="." instance=ExtResource("r59")]
 position = Vector3(3, 0.05, 0)
 has_sword = true
 has_hammer = true
 
 [node name="Camera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
-script = ExtResource("r47")
+script = ExtResource("r60")
 target = NodePath("../Hero")
 bounds = Rect2(-2, -5, 88, 22)
 

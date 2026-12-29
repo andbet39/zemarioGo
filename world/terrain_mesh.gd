@@ -9,10 +9,14 @@ const SOIL := Color("7d5145")
 const ROCK_DEEP := Color("140f22")
 const GRASS_COOL := Color("3f6350")
 const GRASS_WARM := Color("728650")
-const BRICK := [Color("5c6078"), Color("6a6c82"), Color("50546c"), Color("726c80")]
-const SLAB := [Color("83839a"), Color("747890"), Color("8d8898")]
+const BRICK := [Color("5c6078"), Color("6a6c82"), Color("50546c"), Color("726c80"), Color("64607a"), Color("565f74")]
+const SLAB := [Color("8a8798"), Color("7c7e94"), Color("989098"), Color("747a90")]
+const TRIM := [Color("a39a9c"), Color("938b94"), Color("aaa3a2")]
 const MOSS := Color("55704e")
 const BRICK_DEEP := Color("16162a")
+## Altezza della fascia scolpita sotto le lastre, sui blocchi abbastanza grandi.
+const FRIEZE := 0.8
+const SKULL := preload("res://assets/crypt/block_skull.glb")
 
 
 static func grass(size: Vector2, back: float, front: float, seed_value: int) -> ArrayMesh:
@@ -32,53 +36,136 @@ static func dungeon(size: Vector2, back: float, front: float, seed_value: int) -
 	var painter := MeshPainter.new()
 	var random := RandomNumberGenerator.new()
 	random.seed = seed_value
+	var stain := FastNoiseLite.new()
+	stain.seed = seed_value
+	stain.frequency = 0.09
 	# Nucleo scuro: è la malta che si vede tra le pietre.
-	var core := Vector3(size.x - 0.2, size.y - 0.2, front - back - 0.2)
+	var core := Vector3(size.x - 0.24, size.y - 0.2, front - back - 0.24)
 	painter.chamfer_box(Vector3(size.x / 2.0, -size.y / 2.0, (front + back) / 2.0), core, 0.02, BRICK_DEEP, BRICK_DEEP)
-	var rows := maxi(roundi((size.y - 0.35) / 0.82), 1)
-	var row_height := (size.y - 0.35) / rows
-	for row in rows:
-		var y := -0.35 - row_height * (row + 0.5)
-		var x := -random.randf_range(0.0, 0.8)
-		while x < size.x:
-			var width := random.randf_range(1.0, 2.0)
-			var left := maxf(x, 0.0)
-			var right := minf(x + width, size.x)
-			if size.x - right < 0.45:
-				right = size.x
-			x = right
-			if right - left > 0.15:
-				var bump := random.randf_range(-0.06, 0.06)
-				var brick := Vector3(right - left - 0.07, row_height - 0.07, 0.5)
-				_stone(painter, random, Vector3((left + right) / 2.0, y, front - 0.25 + bump), brick, BRICK, -y)
-		for side: float in [0.25, size.x - 0.25]:
-			var z := back
-			while z < front - 0.4:
-				var depth := minf(random.randf_range(0.9, 1.7), front - 0.4 - z)
-				if depth > 0.15:
-					_stone(painter, random, Vector3(side, y, z + depth / 2.0), Vector3(0.54, row_height - 0.07, depth - 0.07), BRICK, -y)
-				z += maxf(depth, 0.16)
-	# Lastre di pavimento, con un piccolo sbalzo.
-	var slabs := maxi(roundi(size.x / 1.9), 1)
-	var slab_width := (size.x + 0.16) / slabs
-	for i in slabs:
-		for part: Vector2 in [Vector2(back, back + 1.9), Vector2(back + 1.9, front + 0.14)]:
-			var drop := random.randf_range(0.0, 0.035)
-			var center := Vector3(-0.08 + slab_width * (i + 0.5), -0.17 - drop, (part.x + part.y) / 2.0)
-			var slab := Vector3(slab_width - 0.05, 0.34, part.y - part.x - 0.05)
-			var color: Color = SLAB[random.randi() % SLAB.size()]
-			if random.randf() < 0.22:
-				color = color.lerp(MOSS, 0.6)
-			painter.chamfer_box(center, slab, 0.06, color, color.lightened(0.16))
+	var top := 0.35
+	if size.y >= 2.0 and size.x >= 4.0:
+		_frieze(painter, random, stain, size.x, top, front)
+		_side_stones(painter, random, stain, size.x, top, FRIEZE, back, front, 1.0)
+		top += FRIEZE
+	# Nei muri alti il buio cresce più piano: non sono terreno che sprofonda.
+	var gloom := minf(1.0, 4.0 / size.y)
+	while top < size.y - 0.05:
+		var tall := random.randf_range(0.5, 1.05)
+		if size.y - top - tall < 0.4:
+			tall = size.y - top
+		tall = minf(tall, 1.2)
+		_course(painter, random, stain, size.x, top, tall, front, gloom)
+		_side_stones(painter, random, stain, size.x, top, tall, back, front, gloom)
+		top += tall
+	_slabs(painter, random, stain, size.x, back, front)
 	return painter.commit()
 
 
-static func _stone(painter: MeshPainter, random: RandomNumberGenerator, center: Vector3, size: Vector3, colors: Array, depth: float) -> void:
+## Un corso di pietre sul fronte: larghezze diverse, ogni tanto due sottili sovrapposte.
+static func _course(painter: MeshPainter, random: RandomNumberGenerator, stain: FastNoiseLite, width: float, top: float, tall: float, front: float, gloom: float) -> void:
+	var x := 0.0
+	while x < width - 0.01:
+		var wide := random.randf_range(0.7, 2.5)
+		if width - x - wide < 0.5:
+			wide = width - x
+		var parts := [Vector2(top, tall)]
+		if tall > 0.8 and random.randf() < 0.35:
+			parts = [Vector2(top, tall * 0.5), Vector2(top + tall * 0.5, tall * 0.5)]
+		for part: Vector2 in parts:
+			var bump := random.randf_range(-0.1, 0.08)
+			var tilt := random.randf_range(0.0, 0.05)
+			var center := Vector3(x + wide / 2.0, -part.x - part.y / 2.0, front - 0.25 + bump)
+			_stone(painter, random, stain, center, Vector3(wide - 0.06 - tilt, part.y - 0.06 - tilt, 0.5), BRICK, center.y * gloom)
+		x += wide
+
+
+static func _side_stones(painter: MeshPainter, random: RandomNumberGenerator, stain: FastNoiseLite, width: float, top: float, tall: float, back: float, front: float, gloom: float) -> void:
+	for side: float in [0.25, width - 0.25]:
+		var z := back
+		while z < front - 0.45:
+			var deep := random.randf_range(0.8, 1.8)
+			if front - 0.4 - z - deep < 0.4:
+				deep = front - 0.4 - z
+			var center := Vector3(side + random.randf_range(-0.04, 0.04), -top - tall / 2.0, z + deep / 2.0)
+			_stone(painter, random, stain, center, Vector3(0.5, tall - 0.07, deep - 0.07), BRICK, center.y * gloom)
+			z += deep
+
+
+## Fascia scolpita: cornice, dentelli e, a intervalli irregolari, un teschio in rilievo.
+static func _frieze(painter: MeshPainter, random: RandomNumberGenerator, stain: FastNoiseLite, width: float, top: float, front: float) -> void:
+	var x := 0.0
+	var until_skull := random.randi_range(0, 1)
+	while x < width - 0.01:
+		var wide := random.randf_range(1.5, 2.6)
+		if width - x - wide < 1.0:
+			wide = width - x
+		var middle := x + wide / 2.0
+		_stone(painter, random, stain, Vector3(middle, -top - 0.08, front - 0.12), Vector3(wide - 0.04, 0.16, 0.5), TRIM, -0.2, 0.04)
+		_stone(painter, random, stain, Vector3(middle, -top - FRIEZE + 0.08, front - 0.2), Vector3(wide - 0.04, 0.14, 0.5), BRICK, -0.6, 0.04)
+		if until_skull == 0 and wide < 2.45:
+			_relief(painter, Vector3(middle, -top - 0.42, front + 0.06))
+			for side: float in [-1.0, 1.0]:
+				var room := wide / 2.0 - 0.45
+				if room > 0.2:
+					_stone(painter, random, stain, Vector3(middle + side * (0.45 + room / 2.0), -top - 0.42, front - 0.27), Vector3(room - 0.06, 0.46, 0.4), BRICK, -0.4)
+			until_skull = random.randi_range(2, 4)
+		else:
+			var teeth := maxi(roundi(wide / 0.42), 2)
+			for i in teeth:
+				if random.randf() < 0.12:
+					continue
+				var tooth := Vector3(x + wide * (i + 0.5) / teeth, -top - 0.34 - random.randf_range(0.0, 0.03), front - 0.24)
+				_stone(painter, random, stain, tooth, Vector3(wide / teeth * 0.56, 0.36, 0.4), TRIM, -0.4, 0.05)
+			until_skull = maxi(until_skull - 1, 0)
+		x += wide
+
+
+static func _relief(painter: MeshPainter, at: Vector3) -> void:
+	var arrays := ForestLayer.mesh_of(SKULL).surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	for k in range(0, order.size(), 3):
+		painter.triangle(points[order[k]] + at, points[order[k + 1]] + at, points[order[k + 2]] + at, normals[order[k]], colors[order[k]])
+
+
+## Lastre di pavimento irregolari, con un piccolo sbalzo, qualche scheggiatura e muschio che pende.
+static func _slabs(painter: MeshPainter, random: RandomNumberGenerator, stain: FastNoiseLite, width: float, back: float, front: float) -> void:
+	for line: Vector2 in [Vector2(back, back + 1.3), Vector2(back + 1.3, back + 2.5), Vector2(back + 2.5, front + 0.16)]:
+		var x := -0.08
+		while x < width + 0.07:
+			var wide := random.randf_range(1.0, 2.5)
+			if width + 0.08 - x - wide < 0.7:
+				wide = width + 0.08 - x
+			var chip := random.randf_range(0.05, 0.16) if random.randf() < 0.25 else random.randf_range(0.0, 0.04)
+			var center := Vector3(x + wide / 2.0, -0.17 - random.randf_range(0.0, 0.035), (line.x + line.y - chip) / 2.0)
+			var color := _tint(random, stain, center, SLAB)
+			var damp := stain.get_noise_2d(center.x * 1.7, center.z * 1.7 + 40.0)
+			color = color.lerp(MOSS, clampf(damp * 2.2, 0.0, 0.65))
+			painter.chamfer_box(center, Vector3(wide - 0.05, 0.34, line.y - line.x - chip - 0.05), 0.06, color, color.lightened(0.17))
+			if damp > 0.08 and line.y > front:
+				for i in random.randi_range(2, 4):
+					var from := center + Vector3(random.randf_range(-0.45, 0.4) * wide, 0.1, (line.y - line.x - chip) / 2.0 + 0.01)
+					var span := random.randf_range(0.12, 0.3)
+					var drip := Vector3(span / 2.0, -random.randf_range(0.3, 0.7), 0.02)
+					painter.triangle(from, from + Vector3(span, 0, 0), from + drip, Vector3.BACK, MOSS.darkened(random.randf_range(0.0, 0.3)))
+			x += wide
+
+
+static func _tint(random: RandomNumberGenerator, stain: FastNoiseLite, at: Vector3, colors: Array) -> Color:
 	var color: Color = colors[random.randi() % colors.size()]
-	if random.randf() < 0.1:
+	var mood := stain.get_noise_2d(at.x, at.y + at.z)
+	return color.lerp(Color("5a4668") if mood > 0.0 else Color("4c6470"), clampf(absf(mood) * 0.9, 0.0, 0.4))
+
+
+## depth: quota rispetto alla superficie; più si scende, più la pietra sprofonda nel buio.
+static func _stone(painter: MeshPainter, random: RandomNumberGenerator, stain: FastNoiseLite, center: Vector3, size: Vector3, colors: Array, depth: float, bevel := 0.07) -> void:
+	var color := _tint(random, stain, center, colors)
+	if random.randf() < 0.08:
 		color = color.lerp(MOSS, 0.5)
-	color = color.lerp(BRICK_DEEP, smoothstep(0.5, 6.0, depth) * 0.9)
-	painter.chamfer_box(center, size, 0.07, color, color.lightened(0.12))
+	color = color.lerp(BRICK_DEEP, smoothstep(0.6, 7.0, -depth) * 0.85)
+	painter.chamfer_box(center, size, bevel, color, color.lightened(0.14))
 
 
 ## Punto e direzione verso l'esterno lungo il contorno visibile: lato sinistro,
