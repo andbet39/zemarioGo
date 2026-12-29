@@ -12,6 +12,7 @@ func _init() -> void:
 	title = "Arthur"
 	model = preload("res://KayKit_Adventurers_2.0_FREE/Characters/gltf/Knight.glb")
 	attacks = [Hero.sword_attack, Hero.hammer_attack]
+	controls = "J  spada     K  martello"
 
 
 func _owned_actions() -> Array[String]:

@@ -7,6 +7,7 @@ signal room_changed(room: Room)
 const HERO := preload("res://hero/hero.tscn")
 ## Dove stanno gli script che le stanze usano.
 const SCRIPT_FOLDERS: Array[String] = ["res://core/", "res://enemies/", "res://hero/", "res://rooms/", "res://visual/", "res://world/"]
+const CHANGE := preload("res://visual/fx/gather.tscn")
 const START_ENTRY := "start"
 const FADE_SECONDS := 0.15
 const SCREEN_FADE_SECONDS := 0.7
@@ -262,6 +263,20 @@ func equip_hero() -> void:
 	hero.set_character(GameState.character)
 	hero.health.set_max(GameState.max_points())
 	hero.dim(Backdrop.night_in(current_room))
+
+
+## Passa a un altro personaggio, sul posto e con la stessa vita. La fiamma non cambia di mano: si riprende dal fuoco.
+func change_character(id: String) -> void:
+	if hero == null or id == GameState.character or id not in Character.available():
+		return
+	GameState.character = id
+	GameState.save_game()
+	hero.flame.put_out()
+	equip_hero()
+	var burst: Node3D = CHANGE.instantiate()
+	burst.position = hero.position + Vector3(0.0, 1.2, 0.4)
+	current_room.add_child(burst)
+	Sound.play(&"reveal", -3.0)
 
 
 func _on_hero_died() -> void:

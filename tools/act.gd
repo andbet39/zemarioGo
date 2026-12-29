@@ -3,8 +3,9 @@ extends Node
 ## Argomenti: scena, immagine, x,y, azioni ("sword", "move_right+sword", "-"), istanti in passi di fisica (4,8,12...).
 ## Sesto argomento facoltativo: passi di attesa prima di premere (20).
 ## Le azioni di movimento restano premute, le altre durano due passi.
+## Con WIDE=1 i ritagli sono larghi.
 
-const CROP := Vector2i(400, 330)
+var CROP := Vector2i(800, 480) if OS.has_environment("WIDE") else Vector2i(400, 330)
 
 
 func _ready() -> void:

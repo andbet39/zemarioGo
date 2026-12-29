@@ -2,7 +2,7 @@ class_name Hit
 extends RefCounted
 ## Un colpo. Chi lo riceve decide come reagire in base al tipo.
 
-enum Type { SWORD, HAMMER, STOMP, ENEMY }
+enum Type { SWORD, HAMMER, STOMP, ENEMY, SPELL }
 enum Result { IGNORED, BLOCKED, HURT }
 
 var damage: int

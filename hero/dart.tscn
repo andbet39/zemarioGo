@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://hero/dart.gd" id="1"]
+[ext_resource type="Shader" path="res://hero/comet.gdshader" id="2"]
+[ext_resource type="Shader" path="res://world/flame/halo.gdshader" id="3"]
+
+[sub_resource type="ShaderMaterial" id="comet"]
+render_priority = 2
+shader = ExtResource("2")
+
+[sub_resource type="QuadMesh" id="tail"]
+material = SubResource("comet")
+size = Vector2(2.6, 0.9)
+center_offset = Vector3(-1.05, 0, 0)
+
+[sub_resource type="ShaderMaterial" id="halo"]
+render_priority = 1
+shader = ExtResource("3")
+shader_parameter/color = Color(1, 0.6, 0.24, 1)
+shader_parameter/strength = 0.55
+shader_parameter/rays = 1.2
+
+[sub_resource type="QuadMesh" id="halo_quad"]
+material = SubResource("halo")
+size = Vector2(2.6, 2.6)
+
+[sub_resource type="Gradient" id="life"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(1, 0.9, 0.6, 1, 1, 0.55, 0.18, 0.8, 0.9, 0.25, 0.05, 0)
+
+[sub_resource type="Gradient" id="dot"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="dot_tex"]
+gradient = SubResource("dot")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="glow"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+disable_fog = true
+vertex_color_use_as_albedo = true
+albedo_color = Color(2.4, 1.7, 1, 1)
+albedo_texture = SubResource("dot_tex")
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="spark"]
+material = SubResource("glow")
+size = Vector2(0.13, 0.13)
+
+[node name="Dart" type="Node3D"]
+script = ExtResource("1")
+speed = 18.0
+reach = 9.0
+damage = 1
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Comet" type="MeshInstance3D" parent="Model"]
+cast_shadow = 0
+mesh = SubResource("tail")
+
+[node name="Halo" type="MeshInstance3D" parent="Model"]
+cast_shadow = 0
+mesh = SubResource("halo_quad")
+
+[node name="Trail" type="CPUParticles3D" parent="Model"]
+cast_shadow = 0
+amount = 26
+lifetime = 0.45
+mesh = SubResource("spark")
+emission_shape = 1
+emission_sphere_radius = 0.12
+direction = Vector3(-1, 0, 0)
+spread = 60.0
+gravity = Vector3(0, -1.5, 0)
+initial_velocity_min = 0.4
+initial_velocity_max = 2.0
+scale_amount_min = 0.4
+scale_amount_max = 1.3
+color_ramp = SubResource("life")
+
+[node name="Light" type="OmniLight3D" parent="."]
+position = Vector3(0, 0.1, 0.7)
+light_color = Color(1, 0.64, 0.32, 1)
+light_energy = 3.2
+light_volumetric_fog_energy = 2.0
+omni_range = 6.0

@@ -463,6 +463,37 @@ def basalt_arch():
 
 
 @piece
+def hidden_slab():
+    """Pietra dei guardiani, 4 x 0.6 x 2.6, che esiste solo alla luce del lume. Origine al centro della superficie."""
+    p = new("hidden_slab", 111, 0)
+    rnd = p.random
+    x = -2.0
+    for wide in (0.95, 1.05, 1.05, 0.95):
+        for z, deep in ((-0.66, 1.28), (0.66, 1.28)):
+            p.box((x + wide / 2, -0.19, z), (wide - 0.05, 0.38, deep - 0.04), p.pick(PALE + SEA_STONE, 0.08), 0.05, rough=0.015)
+        x += wide
+    # Il bordo di bronzo con un solco di luce, e sotto la pietra spezzata che non tocca niente.
+    p.box((0, -0.45, 0), (3.6, 0.2, 2.3), p.pick(VERDIGRIS), 0.05)
+    p.box((0, -0.40, 1.17), (3.5, 0.05, 0.06), HONEY, 0.01, layer="glow")
+    for k in range(11):
+        sx, sz = rnd.uniform(-1.6, 1.6), rnd.uniform(-0.8, 0.9)
+        r = rnd.uniform(0.16, 0.36)
+        tall = rnd.uniform(0.35, 1.05) * (1.15 - abs(sx) / 2.2)
+        p.loft([[Vector((sx + math.cos(math.tau * i / 5 + k) * r * w, y, sz + math.sin(math.tau * i / 5 + k) * r * w)) for i in range(5)]
+                for y, w in ((-0.5, 1.0), (-0.5 - tall * 0.55, 0.62), (-0.5 - tall, 0.06))], p.pick(BASALT, 0.12))
+    # Il segno dei guardiani sul fronte: una falce con il lume dentro.
+    with p.at(0, -0.36, 1.24):
+        p.lathe([(0.02, -0.17), (0.12, -0.06), (0.12, 0.05), (0.02, 0.17)], HONEY, 6, layer="glow")
+        moon = [Vector((math.cos(a) * 0.3, math.sin(a) * 0.3, 0.02)) for a in (math.radians(d) for d in range(140, 401, 26))]
+        p.tube(moon, [0.02 + 0.05 * math.sin(math.pi * i / (len(moon) - 1)) for i in range(len(moon))], p.pick(BRONZE), 5)
+    for s in (-1, 1):
+        for y in (0.004,):
+            p.box((s * 1.0, y, 0), (0.5, 0.012, 0.05), HONEY, 0.004, layer="glow")
+            p.box((s * 1.0, y, 0), (0.05, 0.012, 0.5), HONEY, 0.004, layer="glow")
+    p.build(False)
+
+
+@piece
 def sea_lantern():
     """Lume dei naufraghi: palo ricurvo con lanterna e corde. Alto 4.6."""
     p = new("sea_lantern", 85, 0.2)

@@ -66,6 +66,22 @@ CLIPS = {
         0.85: pose((-0.25, -0.80, 0.44), (0.0, -1, -0.14), bend=53, twist=-12, look=20),
         1.0: None,
     }),
+    # Il bastone del Mago: per il dardo si carica indietro e affonda in avanti, puntato sul bersaglio.
+    "Attack_Dart": (0.45, {
+        0.0: None,
+        0.18: pose((-0.56, 0.16, 1.20), (-0.15, 0.30, 0.95), bend=-10, twist=36, turn=8),
+        0.33: pose((-0.22, -0.72, 1.12), (0.02, -0.80, 0.60), bend=16, twist=-10, look=4),
+        0.58: pose((-0.20, -0.70, 1.08), (0.04, -0.76, 0.65), bend=14, twist=-12, look=4),
+        1.0: None,
+    }),
+    # Per il lume si raccoglie e poi lo alza al cielo, guardandolo.
+    "Attack_Lume": (0.60, {
+        0.0: None,
+        0.20: pose((-0.42, -0.34, 0.74), (0.0, -0.25, 0.97), bend=20, twist=8, look=16),
+        0.42: pose((-0.40, -0.44, 1.72), (0.0, -0.28, 0.96), bend=-12, twist=-6, look=-20),
+        0.72: pose((-0.40, -0.42, 1.70), (0.0, -0.24, 0.97), bend=-11, twist=-6, look=-18),
+        1.0: None,
+    }),
     # Scudo davanti al corpo: di lato si deve vedere che è protetto.
     # Un piccolo assestamento: l'esportazione scarta le ossa che non si muovono affatto.
     "Guard": (0.20, {0.0: pose(shield=((0.10, -0.46, 0.90), (0, 0.05, 1))), 1.0: GUARD}),

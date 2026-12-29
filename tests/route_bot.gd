@@ -13,6 +13,25 @@ static func routes(room: String) -> Array:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://tools/rooms/layouts.json"))[room].routes
 
 
+## Tutte le strade di queste stanze, con tre anticipi del salto. Restituisce quelle su cui si è fermato.
+func walk_rooms(rooms: PackedStringArray) -> PackedStringArray:
+	var failed: PackedStringArray = []
+	for room in rooms:
+		await RoomManager.go_to("res://rooms/%s.tscn" % room, "", true)
+		for node in get_tree().get_nodes_in_group("enemies"):
+			node.free()
+		# Le uscite porterebbero altrove a metà strada.
+		for way in RoomManager.current_room.find_children("*", "RoomExit", true, false) + RoomManager.current_room.find_children("*", "EndTrigger", true, false):
+			way.free()
+		for route: Dictionary in RouteBot.routes(room):
+			for moment: float in [0.3, 0.8, 1.3]:
+				early = moment
+				var stuck := await walk(route)
+				if stuck != "":
+					failed.append("%s, %s (anticipo %.1f): %s" % [room, route.name, early, stuck])
+	return failed
+
+
 ## Vuoto se la strada si percorre, altrimenti dove si è fermato.
 func walk(route: Dictionary) -> String:
 	var hero := RoomManager.hero

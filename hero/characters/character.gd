@@ -4,6 +4,7 @@ extends RefCounted
 
 const ALL: Dictionary[String, String] = {
 	"arthur": "res://hero/characters/arthur.gd",
+	"mago": "res://hero/characters/ambrosius.gd",
 }
 const FIRST := "arthur"
 
@@ -18,6 +19,8 @@ var title: String
 var model: PackedScene
 ## Il primo colpo è quello del tasto "sword", il secondo quello del tasto "hammer".
 var attacks: Array[Hero.Attack]
+## I suoi due colpi nelle righe dei comandi in pausa.
+var controls: String
 
 
 ## Un nome sconosciuto, per esempio di una versione più nuova del gioco, diventa Arthur.

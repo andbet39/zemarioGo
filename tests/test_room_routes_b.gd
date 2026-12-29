@@ -9,18 +9,8 @@ func test_every_route_is_walkable() -> void:
 		GameState.set_flag(id)
 	var bot := RouteBot.new()
 	add_child(bot)
-	for room in ROOMS.split(","):
-		await RoomManager.go_to("res://rooms/%s.tscn" % room, "", true)
-		for node in get_tree().get_nodes_in_group("enemies"):
-			node.free()
-		# Le uscite porterebbero altrove a metà strada.
-		for way in RoomManager.current_room.find_children("*", "RoomExit", true, false) + RoomManager.current_room.find_children("*", "EndTrigger", true, false):
-			way.free()
-		for route: Dictionary in RouteBot.routes(room):
-			for early: float in [0.3, 0.8, 1.3]:
-				bot.early = early
-				var stuck: String = await bot.walk(route)
-				check(stuck == "", "%s, %s (anticipo %.1f): %s" % [room, route.name, early, stuck])
+	for stuck in await bot.walk_rooms(ROOMS.split(",")):
+		check(false, stuck)
 
 
 func test_arrivals_stay_where_they_are() -> void:

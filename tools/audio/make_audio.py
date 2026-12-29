@@ -231,6 +231,31 @@ def charge():
 
 
 @sound
+def dart():
+    """Il dardo parte: uno strappo d'aria e una scintilla di vetro."""
+    rush = band(noise(0.3), 700, 5200) * env(0.3, 0.02, 0.26)
+    glass = modes([1175, 1760, 2637], [9, 12, 16], [1, 0.6, 0.35], 0.4)
+    return peak(mix((0, 0.8, rush), (0, 0.5, np.sin(sweep(900, 320, 0.18)) * decay(0.18, 15)), (0.01, 0.55, glass)), 0.45)
+
+
+@sound
+def lume():
+    """Il lume si alza: tre note che salgono su un respiro di coro."""
+    notes = mix(*[(0.07 * k, 0.7, bell(hz(n), 1.6)) for k, n in enumerate(("D5", "A5", "E6"))],
+                (0, 0.6, choir(hz("A4"), 1.6, 0.2, 1.1)), (0, 0.4, band(noise(0.6), 400, 2600) * env(0.6, 0.2, 0.4)))
+    return peak(reverb(np.vstack([notes, notes]), 0.45, 1.8, 6500), 0.5)
+
+
+@sound
+def reveal():
+    """La pietra nascosta si ricompone: granelli che si rincorrono e un fondo che si posa."""
+    grains = [(0.05 * k + rng.uniform(0, 0.02), 0.45, bell(hz(n), 0.7)) for k, n in enumerate(("A5", "D6", "E6", "A6", "F6", "D6"))]
+    low = np.sin(sweep(90, 147, 0.5)) * env(0.5, 0.2, 0.3)
+    wave = mix(*grains, (0.1, 0.7, low), (0, 0.5, choir(hz("D4"), 1.4, 0.3, 0.9)))
+    return peak(reverb(np.vstack([wave, wave]), 0.45, 1.6, 7000), 0.42)
+
+
+@sound
 def orb():
     wave = np.sin(sweep(260, 620, 0.45) + 2.2 * np.sin(sweep(90, 40, 0.45))) * env(0.45, 0.06, 0.3)
     return peak(mix((0, 1, wave), (0, 0.6, band(noise(0.45), 500, 2600) * env(0.45, 0.1, 0.3))), 0.45)

@@ -2,7 +2,7 @@ class_name PauseMenu
 extends CanvasLayer
 ## Il gioco fermo e scurito: mappa, comandi, opzioni.
 
-const CONTROLS := "A D  muoviti     Spazio  salta     J  spada     K  martello"
+const CONTROLS := "A D  muoviti     Spazio  salta     "
 const PAD_CONTROLS := "gamepad:  levetta  ·  A  ·  X  ·  Y"
 
 var resume_button: Button
@@ -11,6 +11,9 @@ var title_button: Button
 var travel_button: Button
 ## Verso la mappa del regno, da dentro una missione.
 var leave_button: Button
+
+## Passa a un compagno liberato, accanto a un fuoco.
+var character_button: Button
 
 var _menu: Menu
 var _options: Options
@@ -36,6 +39,9 @@ func _ready() -> void:
 	add_child(_menu)
 	resume_button = _menu.add("Riprendi", _close)
 	var mission := Places.of_room(RoomManager.current_room.scene_file_path)
+	var next := _next_character()
+	character_button = _menu.add("Gioca con %s" % Character.make(next).title, _change_character.bind(next))
+	character_button.visible = next != GameState.character and RoomManager.near_fire()
 	travel_button = _menu.add("Viaggia", _go_to_realm)
 	travel_button.visible = mission == "" and Places.can_travel("regno") and RoomManager.near_fire()
 	leave_button = _menu.add("Lascia la missione", _go_to_realm)
@@ -77,7 +83,7 @@ func _add_map() -> void:
 func _add_controls() -> void:
 	var controls := Label.new()
 	controls.visible = not RoomManager.touch.in_use
-	controls.text = CONTROLS + "\n" + PAD_CONTROLS
+	controls.text = CONTROLS + RoomManager.hero.character.controls + "\n" + PAD_CONTROLS
 	controls.add_theme_font_size_override("font_size", 21)
 	controls.modulate.a = 0.75
 	controls.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
@@ -97,6 +103,17 @@ func _input(event: InputEvent) -> void:
 
 func _close() -> void:
 	RoomManager.resume()
+
+
+## Il prossimo fra quelli che si possono scegliere; lo stesso, se è solo.
+func _next_character() -> String:
+	var ids := Character.available()
+	return ids[(ids.find(GameState.character) + 1) % ids.size()]
+
+
+func _change_character(id: String) -> void:
+	RoomManager.resume()
+	RoomManager.change_character(id)
 
 
 func _go_to_realm() -> void:

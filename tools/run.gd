@@ -14,11 +14,13 @@ func _ready() -> void:
 	add_child(tool)
 
 
-## Aggiunge una stanza a `parent` e aspetta che l'eroe ci sia. I flag "a,b" sono progressi già ottenuti.
+## Aggiunge una stanza a `parent` e aspetta che l'eroe ci sia. FLAGS=a,b sono progressi già ottenuti, WHO=mago chi si usa.
 static func open_room(parent: Node, path: String) -> Hero:
 	GameState.save_enabled = false
 	for id in OS.get_environment("FLAGS").split(",", false):
 		GameState.set_flag(id)
+	if OS.has_environment("WHO"):
+		GameState.character = OS.get_environment("WHO")
 	parent.add_child(load(path).instantiate())
 	var tree := parent.get_tree()
 	while tree.get_first_node_in_group("hero") == null:
