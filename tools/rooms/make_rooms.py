@@ -1,6 +1,6 @@
-"""Prima versione delle sette stanze del mondo. Attenzione: sovrascrive i ritocchi fatti a mano.
+"""Prima versione delle stanze del mondo. Attenzione: sovrascrive i ritocchi fatti a mano.
 
-Dalla cartella del progetto: python3 tools/rooms/make_rooms.py [radura bosco passo d1 d2 d3 torre]
+Dalla cartella del progetto: python3 tools/rooms/make_rooms.py [radura bosco ... faro_scogliera faro_scala]
 Le piante (blocchi e strade) stanno in layouts.json; qui ci sono contenuto e scenografia.
 """
 import json
@@ -11,7 +11,7 @@ from scene_writer import Scene, vec
 LAYOUTS = json.load(open("tools/rooms/layouts.json"))
 ROOMS = {}
 #: Blocchi di pietra nelle stanze all'aperto.
-STONE = {"Rudere", "Architrave", "Merlo", "M1", "M2", "M3", "M4", "Guglia"}
+STONE = {"Rudere", "Architrave", "Merlo", "M1", "M2", "M3", "M4", "Guglia", "R1", "R2", "R3", "R4", "R5"}
 
 
 def room(function):
@@ -81,8 +81,9 @@ class RoomScene(Scene):
         self.node(self.label("abisso"), "Scenery", self.ext("res://world/scenery/abyss.tscn"),
                   position=vec((left + right) / 2, 0.3, -2.95), scale=vec(right - left + 1, 7, 1))
 
-    def outside(self, offset=0, fireflies=None, leaves=None):
-        self.node("Backdrop", ".", self.ext("res://world/scenery/backdrop.tscn"), position=vec(offset, 0, 0))
+    def outside(self, offset=0, fireflies=None, leaves=None, below=0):
+        """`below`: quanto il lago sta più in basso del solito."""
+        self.node("Backdrop", ".", self.ext("res://world/scenery/backdrop.tscn"), position=vec(offset, -below, 0))
         if fireflies:
             self.node("Fireflies", ".", self.ext("res://world/scenery/fireflies.tscn"), position=vec(*fireflies))
         if leaves:
@@ -173,28 +174,6 @@ def forest(s, x0, x1, clearings, seed, dense=1.0, low=None):
     s.layer("AlberiSpogli", "Scenery", BARE, (x0, -9, wide, 5), int(wide * 0.16), clearings, (1.1, 1.7), "forest_near", seed + 2, -0.7)
     s.layer("Sottobosco", "Scenery", UNDERGROWTH, (x0, -6.5, wide, 2.6), int(wide * 0.75), [], (0.7, 1.5), "forest_near", seed + 3, -0.45)
     s.layer("PrimoPiano", "Scenery", ["Grass_2_A", "Grass_1_A"], (x0, 4.5, wide, 2), int(wide * 2.2), low or [], (1.4, 2.6), "silhouette", seed + 4, -1.7, front=True)
-
-
-@room
-def faro_prova():
-    """Da togliere: serve solo a provare fiamma e vento (ripari a 8, 13 e 18 unità)."""
-    s = RoomScene("faro_prova", (-2, -5, 80, 17), "Prova del vento", script="res://rooms/faro_prova.gd")
-    s.outside(12, (36, 2.2, -1.5))
-    s.shore(-14, 110)
-    s.layer("Sottobosco", "Scenery", ["Rock_3_M", "Rock_3_K", "Bush_2_A"], (-8, -6.5, 94, 2.6), 46, [], (0.7, 1.4), "forest_near", 171, -0.45)
-    s.layer("PrimoPiano", "Scenery", ["Grass_2_A", "Grass_1_A"], (-8, 4.5, 94, 2), 120, [], (1.2, 2.0), "silhouette", 172, -1.9, front=True)
-    for x, ry in ((17.6, 0), (41, 12), (65.5, -10)):
-        s.put("cloak_statue", x, 0, -1.9, ry)
-    s.put("graves", 22.5, 0, -2.0, 0, 0.8)
-    s.put("battlefield", 53.6, 0, -2.0, 0, 0.8)
-    s.brazier("BraciereA", 5, 0, "a", lit=True)
-    s.brazier("BraciereB", 70, 0, "b", "faro/prova_b")
-    s.stele(9.4, 0, "Quando l'erba si corica, stai dietro la pietra.\nIl vento non ferisce. Spegne.")
-    s.wind("Vento", 8.5, 76, 0, 11, gust_on_first_entry="true")
-    s.enemy("minion", 38, 0, zone_half_width=5.0)
-    s.thing("breakable_rock", "Masso", 59, 4, flag='"faro/prova_masso"', cells="Vector2i(1, 2)")
-    s.entry("start", 1, 0)
-    s.done()
 
 
 @room
@@ -615,6 +594,88 @@ def cripta():
     s.thing("pickup", "Cuore", 60.3, 0, item='"heart"', flag='"heart_cripta"')
     s.entry("from_d1", 2, 0)
     s.exit("VersoD1", -1.5, 0, "d1", "from_cripta")
+    s.done()
+
+
+@room
+def faro_scogliera():
+    s = RoomScene("faro_scogliera", (-2, -5, 90, 17), "La Scogliera", script="res://rooms/coast_room.gd")
+    s.outside(12, (40, 2.2, -1.5), below=2.4)
+    s.shore(-14, 118)
+    s.layer("Sottobosco", "Scenery", ["Rock_3_M", "Rock_3_K", "Bush_2_A"], (-8, -6.5, 104, 2.6), 46, [], (0.7, 1.4), "forest_near", 171, -0.45)
+    s.layer("PrimoPiano", "Scenery", ["Grass_2_A", "Grass_1_A"], (-8, 4.5, 104, 2), 130, [], (1.2, 2.0), "silhouette", 172, -1.9, front=True)
+    for x, y, ry, k in ((-1, -3.2, 0, 0.95), (13, -4.4, 40, 0.9), (31.5, -3.0, 170, 0.9), (46, -4.6, 25, 0.95), (62, -3.2, -20, 1.0), (76, -3.6, 100, 0.95)):
+        s.put("basalt", x, y, -8, ry, k)
+    # Accanto a ogni riparo un guardiano di pietra con il suo lume: dice "fermati qui" senza parole.
+    for x, ry in ((15.4, 0), (25.4, 14), (38.4, 0), (54.2, 10), (68.2, -10)):
+        s.put("cloak_statue", x, 0, -1.7, ry)
+        s.fire(x - 0.6, 1.3, -1.0, 1.5, 5)
+    for x, ry in ((20.6, 0), (48.6, 0), (75.4, 180)):
+        s.put("sea_lantern", x, 0, -2.0, ry)
+        s.fire(x + (1.2 if ry == 0 else -1.2), 3.2, -1.4, 1.5, 5)
+    s.put("graves", 11.2, 0, -2.2, 0, 0.7)
+    s.put("battlefield", 46.8, 0, -2.1, 0, 0.75)
+    s.put("graves", 59.0, 0, -2.0, 180, 0.7)
+    # La porta della torre, con il basalto che la stringe.
+    s.put("castle_portal", 87.6, 0, -3.4, 0, 0.86)
+    s.put("rampart", 95.0, 0, -3.8, 0, 1.0)
+    for x in (83.4, 91.6):
+        s.put("res://world/crypt/brazier.tscn", x, 0, -2.4, group="Lights")
+    s.brazier("BraciereA", 6, 0, "scogliera_a", lit=True)
+    s.brazier("BraciereB", 44, 0, "scogliera_b", "faro/scogliera_b")
+    s.brazier("BraciereC", 80, 0, "scogliera_c", "faro/scogliera_c")
+    s.stele(3.6, 0, "Cent'anni ho tenuto acceso un lume sotto il sole.\nNessuno se n'è mai accorto.")
+    s.wind("Vento", 8, 86, 0, 11, gust_on_first_entry="true")
+    s.enemy("minion", 50, 0, zone_half_width=3.0)
+    s.enemy("rogue", 74.5, 0, zone_half_width=3.0)
+    s.entry("start", 2, 0)
+    s.entry("from_scala", 83, 0, -1)
+    s.exit("VersoScala", 87, 0, "faro_scala", "from_scogliera")
+    s.done()
+
+
+@room
+def faro_scala():
+    s = RoomScene("faro_scala", (-2, -5, 42, 48), "La Scala dei Guardiani", "dungeon", True, script="res://rooms/stair_room.gd")
+    s.outside(0, (18, 3, -3), below=6)
+    s.back(-6, -2.05, 25, 4)
+    for y in (-2, 18, 38):
+        s.put("faro_well", 18, y, -7)
+    # Il meccanismo della lente: ruote ferme da quando il sole si è fermato.
+    s.put("faro_weight", 15.5, 36, -13, 0, 1.5)
+    for name, x, y, z, k in (("Ruota1", 9.5, 37.5, -11, 1.0), ("Ruota2", 15.3, 39.4, -11.4, 0.9), ("Ruota3", 21.5, 37.0, -11, 1.15), ("Ruota4", 6.0, 24.8, -12, 0.8), ("Ruota5", 11.0, 26.2, -12.3, 1.0)):
+        s.put("faro_gear", x, y, z, 0, k, name=name)
+    for k, (y, side) in enumerate(((0, 1), (10, -1), (20, 1)), 1):
+        def at(x):
+            return x if side > 0 else 36 - x
+        s.brazier(f"Braciere{k}", at(23), y, f"scala_{k}", f"faro/scala_{k}")
+        s.thing("breakable_rock", f"Masso{k}", at(26) - (0 if side > 0 else 2), y + 4, gone_flag='"faro/cancello"', cells="Vector2i(1, 2)")
+        s.wind(f"Vento{k}", 0, 36, y, 6, reach=40.0, direction=-side)
+        s.put("wind_window", at(36.3), y, 0, 0 if side > 0 else 180, name=f"Finestra{k}")
+        s.put("cloak_statue", at(16.6), y, -1.7, 0)
+        s.fire(at(16.6) - 0.6, y + 1.3, -1.0, 1.4, 5)
+        s.torch(at(10), y + 3.4, -3.3)
+        s.put("rubble", at(29.4), y, -2.4, 40 * k, 0.6)
+    s.put("graves", 6.4, 0, -2.4, 0, 0.7)
+    s.put("chains", 24.6, 8.0, -3.2)
+    s.put("chains", 14.0, 28.0, -3.2)
+    s.put("skull_pile", 24.4, 10, -2.4, 20, 0.6)
+    s.put("sea_lantern", 24.4, 30, -2.0)
+    s.fire(25.6, 33.2, -1.4, 1.6, 6)
+    s.put("castle_portal", 13.0, 30, -3.2, 0, 0.7)
+    s.air(18, 20, 60, 70, ambient_color="Color(0.27, 0.33, 0.72, 1)")
+    # Lumi lontani sulle scale di fondo: scaldano la pietra e danno la misura della torre.
+    for x, y in ((29, 6.5), (7, 9.5), (33, 15.5), (13, 18.5), (28, 26.5), (5, 29.0), (31, 36.5), (12, 39.5)):
+        s.fire(x, y, -17, 5.0, 13)
+    s.stele(5.4, 0, "Un masso ferma il vento.\nToglilo, e dovrai fermarlo tu.")
+    s.enemy("armored", 22.6, 10, zone_half_width=3.5)
+    s.enemy("mage", 14.0, 20)
+    s.thing("gate", "Cancello", 21, 30, open_flag='"faro/cancello"')
+    s.node("Serratura", "Actors", kind="Node", script=s.ext("res://world/flame/brazier_lock.gd", "Script"),
+           needs='Array[String](["faro/scala_1", "faro/scala_2", "faro/scala_3"])', opens='"faro/cancello"')
+    s.entry("from_scogliera", 2, 0)
+    s.entry("from_lanterna", 17, 30)
+    s.exit("VersoScogliera", -1.5, 0, "faro_scogliera", "from_scala", 4)
     s.done()
 
 

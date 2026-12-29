@@ -7,7 +7,7 @@ enum State { DARK, OPEN, DONE }
 ## Dove sta sulla mappa (da 0 a 1), dove si arriva, che progresso serve e quale la conclude.
 const LIST := {
 	"regno": {"title": "Il vecchio regno", "at": Vector2(0.24, 0.62), "room": "res://rooms/bosco.tscn", "entry": "checkpoint", "needs": "notte", "done": ""},
-	"faro": {"title": "Il faro spento", "title_done": "Il faro", "at": Vector2(0.62, 0.44), "room": "res://rooms/faro_prova.tscn", "entry": "start", "needs": "notte", "done": "faro/acceso"},
+	"faro": {"title": "Il faro spento", "title_done": "Il faro", "at": Vector2(0.62, 0.44), "room": "res://rooms/faro_scogliera.tscn", "entry": "start", "needs": "notte", "done": "faro/acceso"},
 }
 ## Lumi senza nome: le avventure che verranno.
 const FAR_LIGHTS: Array[Vector2] = [Vector2(0.46, 0.16), Vector2(0.87, 0.24), Vector2(0.8, 0.72), Vector2(0.508, 0.82)]

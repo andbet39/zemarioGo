@@ -42,13 +42,18 @@ func _ready() -> void:
 		_world.environment.fog_light_color = WEB_FOG
 		_world.environment.fog_density = WEB_FOG_DENSITY
 	$FarBeam.visible = GameState.has_flag("faro/acceso")
-	if get_parent() is Room and is_night():
+	if get_parent() is Room and night_in(get_parent()):
 		settle_night()
 
 
 ## Vero dopo che il mattino non è venuto.
 static func is_night() -> bool:
 	return GameState.has_flag("notte")
+
+
+## Le missioni sono sempre di notte, anche avviate da sole nell'editor.
+static func night_in(room: Room) -> bool:
+	return is_night() or room != null and Places.of_room(room.scene_file_path) != ""
 
 
 ## Vero nel browser, dove Godot usa un motore grafico più semplice.

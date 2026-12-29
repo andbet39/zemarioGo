@@ -11,6 +11,8 @@ const SPARKS := preload("res://visual/fx/sparks.tscn")
 const CHUNKS_PER_CELL := 8
 
 @export var flag := ""
+## Se c'è questo progresso il masso non compare. Senza `flag`, fino ad allora torna ogni volta che si rientra.
+@export var gone_flag := ""
 @export var cells := Vector2i(1, 2)
 
 var _shake_left := 0.0
@@ -18,7 +20,7 @@ var _pieces: Node3D
 
 
 func _ready() -> void:
-	if not Engine.is_editor_hint() and flag != "" and GameState.has_flag(flag):
+	if not Engine.is_editor_hint() and [flag, gone_flag].any(func(id: String) -> bool: return id != "" and GameState.has_flag(id)):
 		queue_free()
 		return
 	var size := Vector3(cells.x * CELL, cells.y * CELL, 4.0)

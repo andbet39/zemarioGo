@@ -481,6 +481,179 @@ def sea_lantern():
     p.build()
 
 
+def around(a, r, y, squash):
+    """Punto sulla parete di fondo di una torre vista da dentro: a = 0 a destra, pi greco a sinistra."""
+    return Vector((math.cos(a) * r, y, -math.sin(a) * r * squash))
+
+
+@piece
+def faro_well():
+    """La torre da dentro: mezza canna di pietra alta 20, con due scale a chiocciola, feritoie e nicchie. Si impila."""
+    p = new("faro_well", 101, 0.3)
+    rnd = p.random
+    wide, squash, sides = 23.0, 0.72, 26
+    slits = [(0.95, 5.0), (1.57, 12.6), (2.2, 6.2), (1.0, 15.6), (2.15, 16.4)]
+
+    def slit(a, y):
+        return any(abs(a - at) < 0.075 and abs(y - mid) < 2.3 for at, mid in slits)
+
+    y, course = 0.0, 0
+    while y < 19.9:
+        tall = 20.0 - y if 20.0 - y < 2.2 else rnd.uniform(1.25, 1.7)
+        for i in range(-1, sides + 1):
+            a0, a1 = math.pi * (i + 0.5 * (course % 2)) / sides, math.pi * (i + 1 + 0.5 * (course % 2)) / sides
+            if slit((a0 + a1) / 2, y + tall / 2):
+                continue
+            bump = rnd.uniform(-0.16, 0.2)
+            corners = {}
+            for a, t in ((-1, a0 + 0.004), (1, a1 - 0.004)):
+                for b in (-1, 1):
+                    for c in (-1, 1):
+                        corners[(a, b, c)] = around(t, wide - bump if c > 0 else wide + 1.0, y + 0.04 if b < 0 else y + tall - 0.04, squash)
+            middle = around((a0 + a1) / 2, wide, y, squash)
+            inward = Vector((-middle.x, 0, -middle.z)).normalized()
+            p.hexa(corners, p.pick(PALE if course % 8 == 0 else SEA_STONE, 0.12), 0.12, keep=lambda n, inward=inward: n.dot(inward) > -0.2)
+        y += tall
+        course += 1
+    # Il buio fra le pietre e la luna dalle feritoie.
+    for i in range(sides):
+        a0, a1 = math.pi * i / sides, math.pi * (i + 1) / sides
+        p.add([around(a0, wide + 0.4, 0, squash), around(a0, wide + 0.4, 20, squash), around(a1, wide + 0.4, 20, squash), around(a1, wide + 0.4, 0, squash)], MORTAR)
+    for at, mid in slits:
+        with p.at(*around(at, wide + 0.3, mid, squash), ry=90 - math.degrees(-at) + 180):
+            p.box((0, 0, 0.1), (1.5, 4.4, 0.1), hexes("9db4e8")[0], 0.02, layer="glass")
+            for x in (-0.3, 0.3):
+                p.box((x, 0, 0.25), (0.08, 4.4, 0.08), p.pick(IRON), 0.01)
+            p.arch_stones(0, 1.7, 1.7, 1.1, 0.45, 0.8, 0.9, PALE, 5)
+            for side in (-1, 1):
+                yy = -2.6
+                while yy < 3.0:
+                    tall = rnd.uniform(0.9, 1.3)
+                    p.box((side * 1.95, yy + tall / 2, 0.5), (2.2, tall - 0.06, 1.0), p.pick(SEA_STONE, 0.12), 0.1, rough=0.04)
+                    yy += tall
+            p.box((0, 3.1, 0.4), (5.6, 0.9, 0.9), p.pick(SEA_STONE), 0.1)
+            p.box((0, -2.35, 0.8), (2.3, 0.4, 1.2), p.pick(PALE), 0.08)
+    # Due scale parallele: ognuna sale di 10 lungo il fondo, da destra a sinistra. Un tratto è crollato.
+    steps = 58
+    for k, (gap0, gap1) in enumerate(((0.62, 0.72), (0.2, 0.27))):
+        for i in range(steps):
+            t = i / (steps - 1)
+            if gap0 < t < gap1 or rnd.random() < 0.03:
+                continue
+            a, yy = math.pi * (0.02 + 0.96 * t), k * 10 + t * 10
+            with p.at(*around(a, wide - 1.3, yy, squash), ry=math.degrees(a) - 90):
+                p.box((0, 0, 0), (1.35, 0.34, 2.9), p.pick(PALE if i % 7 == 0 else SEA_STONE, 0.1), 0.07, rough=0.03)
+                p.box((0, -0.55, -0.7), (0.7, 0.8, 1.3), p.pick(SEA_STONE), 0.08, taper=1.3)
+                if i % 4 == 0:
+                    p.box((0, 0.85, 1.25), (0.12, 1.5, 0.12), p.pick(IRON), 0.02)
+                if i % 16 == 9:
+                    p.lathe([(0.03, 1.5), (0.2, 1.66), (0.2, 2.0), (0.03, 2.26)], HONEY, 6, (0, 0, 1.25), layer="glow")
+    # Guardiani di pietra, ognuno sulla sua mensola.
+    for a, yy in ((0.62, 11.6), (2.55, 1.9)):
+        with p.at(*around(a, wide - 0.9, yy, squash), ry=math.degrees(a) - 90):
+            p.box((0, -0.35, 0), (2.4, 0.6, 2.0), p.pick(PALE), 0.12)
+            p.lathe([(0.2, -1.9), (1.0, -0.65)], p.pick(SEA_STONE), 8)
+            hooded(p, 4.4)
+    p.build(False)
+
+
+def gear(p, r, thick, teeth, colors, spokes=6):
+    """Ruota dentata nel piano x, y, con il centro nell'origine."""
+    n = teeth * 2
+    ring = lambda radius, z: [Vector((math.cos(math.tau * i / n) * radius, math.sin(math.tau * i / n) * radius, z)) for i in range(n)]
+    outer, inner = r, r * 0.78
+    for i in range(n):
+        j = (i + 1) % n
+        color = p.pick(colors, 0.1)
+        for z, flip in ((thick / 2, False), (-thick / 2, True)):
+            a, b = ring(outer, z), ring(inner, z)
+            face = [b[i], a[i], a[j], b[j]]
+            p.add(face[::-1] if flip else face, color)
+        a0, a1, b0, b1 = ring(outer, -thick / 2), ring(outer, thick / 2), ring(inner, -thick / 2), ring(inner, thick / 2)
+        p.add([a0[i], a0[j], a1[j], a1[i]], lighten(color, 0.12))
+        p.add([b0[j], b0[i], b1[i], b1[j]], darken(color, 0.2))
+        if i % 2 == 0:
+            t = math.tau * (i + 0.5) / n
+            with p.at(math.cos(t) * r * 1.03, math.sin(t) * r * 1.03, 0, rz=math.degrees(t)):
+                p.box((0, 0, 0), (r * 0.13, r * 3.0 / teeth, thick * 0.9), color, 0.05)
+    for i in range(spokes):
+        t = math.tau * i / spokes
+        with p.at(math.cos(t) * r * 0.43, math.sin(t) * r * 0.43, 0, rz=math.degrees(t)):
+            p.box((0, 0, 0), (r * 0.76, r * 0.1, thick * 0.6), p.pick(colors), 0.05)
+    with p.at(0, 0, 0, rx=90):
+        p.lathe([(r * 0.12, -thick), (r * 0.18, -thick * 0.7), (r * 0.18, thick * 0.7), (r * 0.12, thick)], p.pick(GOLD), 12)
+
+
+@piece
+def faro_gear():
+    """Ruota del meccanismo che un tempo girava la lente. Raggio 3, si guarda di fronte."""
+    p = new("faro_gear", 103, 0.1)
+    gear(p, 3.0, 0.5, 18, VERDIGRIS + BRONZE)
+    p.build(False)
+
+
+@piece
+def faro_weight():
+    """Il contrappeso della lente: una campana di pietra e bronzo appesa a due catene. L'origine è in alto, scende di 16."""
+    p = new("faro_weight", 105, 0.15)
+    for x in (-0.8, 0.8):
+        chain(p, x, 0, -11.2, 0.0, 0.16)
+    p.lathe([(0.3, -10.6), (1.1, -11.0), (1.25, -11.6), (1.7, -12.0), (1.9, -14.6), (2.1, -15.0), (1.9, -15.4), (0.9, -16.0)],
+            [p.pick(VERDIGRIS), p.pick(GOLD), p.pick(VERDIGRIS), p.pick(SEA_STONE), p.pick(SEA_STONE), p.pick(GOLD), p.pick(VERDIGRIS)], 14)
+    for i in range(7):
+        a = math.tau * i / 7
+        with p.at(*spin(a, 1.86, -13.2), ry=90 - math.degrees(a)):
+            p.lathe([(0.02, -0.75), (0.28, -0.2), (0.28, 0.3), (0.02, 0.8)], AMBER if i % 2 else p.pick(GOLD), 6, layer="glow" if i % 2 else "stone")
+    p.build(False)
+
+
+@piece
+def wind_window():
+    """La finestra da cui entra il vento, vista di taglio: stipiti, architrave, grata sfondata. Alta 6, guarda verso -x."""
+    p = new("wind_window", 107, 0.25)
+    for z in (-3.1, 1.2):
+        yy = 0.0
+        while yy < 5.9:
+            tall = min(p.random.uniform(0.8, 1.2), 6.0 - yy)
+            p.box((0, yy + tall / 2, z), (1.1 + p.random.uniform(-0.1, 0.12), tall - 0.05, 0.9), p.pick(PALE, 0.1), 0.09, rough=0.03)
+            yy += tall
+    p.box((0, 6.2, -1.0), (1.5, 0.7, 5.6), p.pick(PALE), 0.12)
+    p.box((-0.1, 0.05, -1.0), (1.7, 0.3, 5.2), p.pick(PALE), 0.1)
+    for z, y0, y1 in ((-2.2, 3.4, 5.9), (-1.4, 4.4, 5.9), (-0.6, 5.0, 5.9), (0.2, 3.9, 5.9), (-2.2, 0.2, 1.3), (0.2, 0.2, 0.9)):
+        p.tube([(0, y0, z), (0.1, (y0 + y1) / 2, z), (0, y1, z)], 0.07, p.pick(IRON), 5)
+    p.tube([(0, 5.0, -2.7), (0.05, 4.9, -1.0), (0, 5.0, 0.8)], 0.07, p.pick(IRON), 5)
+    p.build(False)
+
+
+@piece
+def lantern_bay():
+    """Una campata della lanterna in cima al faro: colonne di bronzo, vetri rotti, arco. Larga 8, alta 13."""
+    p = new("lantern_bay", 109, 0.12)
+    rnd = p.random
+    for x in (-4.0, 4.0):
+        p.lathe([(0.85, 0), (0.9, 0.5), (0.6, 0.8), (0.42, 1.2), (0.36, 8.6), (0.6, 9.0), (0.75, 9.4)], [p.pick(c) for c in (PALE, PALE, VERDIGRIS, VERDIGRIS, VERDIGRIS, GOLD)], 12, (x, 0, 0))
+    p.box((0, 0.45, 0), (7.4, 0.9, 0.9), p.pick(PALE), 0.12)
+    for yy in (0.95, 3.6, 6.3, 9.0):
+        p.box((0, yy, 0), (7.5, 0.16, 0.2), p.pick(VERDIGRIS), 0.03)
+    for x in (-1.35, 1.35):
+        p.box((x, 4.95, 0), (0.16, 8.0, 0.2), p.pick(VERDIGRIS), 0.03)
+    # I vetri rimasti, con i bordi spezzati.
+    for i, x in enumerate((-2.62, 0.0, 2.62)):
+        for q in range(3):
+            y0 = 1.05 + 2.68 * q
+            fate = rnd.random()
+            if fate < 0.45:
+                continue
+            w, h = 1.16, 2.45
+            points = [(-w, 0), (w, 0), (w, h), (-w, h)] if fate > 0.78 else [(-w, 0), (w, 0), (w, h * rnd.uniform(0.3, 0.9)), (rnd.uniform(-0.5, 0.6), h * rnd.uniform(0.2, 0.5)), (-w, h * rnd.uniform(0.5, 1.0))]
+            p.add([Vector((x + a, y0 + b, 0)) for a, b in points], mix(hexes("7f8fd0")[0], hexes("e8d6b4")[0], rnd.uniform(0, 0.3)), "glass")
+    arch = arch_path(8.0, 3.4, 10)
+    p.tube([(q.x, 9.4 + q.y, 0) for q, _ in arch], 0.3, p.pick(VERDIGRIS), 6)
+    p.tube([(q.x * 0.86, 9.4 + q.y * 0.82, 0) for q, _ in arch], 0.1, p.pick(GOLD), 5)
+    crown(p, 0.5, 12.7)
+    p.build(False)
+
+
 names = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 for name in names or PIECES:
     PIECES[name]()

@@ -5,7 +5,7 @@ extends Node
 
 func _ready() -> void:
 	GameState.save_enabled = false
-	for id in ["sword", "hammer", "heart", "rock_bosco", "rock_d1", "rock_d2", "passo_armored", "boss"]:
+	for id in ["sword", "hammer", "heart", "rock_bosco", "rock_d1", "rock_d2", "passo_armored", "boss", "faro/cancello"]:
 		GameState.set_flag(id)
 	var bot := RouteBot.new()
 	add_child(bot)

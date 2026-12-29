@@ -11,6 +11,8 @@ const COVER: Array[float] = [0.8, 1.7]
 ## Un attimo di tolleranza: chi sta per arrivare al riparo ce la fa.
 const EXPOSED_SECONDS := 0.12
 const WORLD_LAYER := 1
+## Alla prima raffica l'avviso è cortissimo: nessuno la evita, e da lì in poi si sa che cosa fa.
+const FIRST_WARNING := 0.25
 
 @export var period := 4.0
 @export var warning := 1.0
@@ -68,7 +70,10 @@ func is_sheltered(feet: Vector3) -> bool:
 
 func is_covered(point: Vector3) -> bool:
 	var from := Vector3(point.x, point.y, 0.0)
-	var ray := PhysicsRayQueryParameters3D.create(from, from - Vector3(direction * reach, 0.0, 0.0), WORLD_LAYER)
+	# Il vento nasce sul bordo della zona: ciò che sta oltre non ripara.
+	var edge := global_position.x - direction * size.x / 2.0
+	var length := minf(reach, absf(edge - point.x))
+	var ray := PhysicsRayQueryParameters3D.create(from, from - Vector3(direction * length, 0.0, 0.0), WORLD_LAYER)
 	return not get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 
@@ -135,7 +140,7 @@ func _on_entered(body: Node3D) -> void:
 		return
 	_hero = body
 	if gust_on_first_entry and not _entered and not RoomManager.transitioning:
-		_time = period - warning - gust
+		_time = period - gust - FIRST_WARNING
 	_entered = true
 
 

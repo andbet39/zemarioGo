@@ -1,0 +1,346 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/coast_room.gd" id="r0"]
+[ext_resource type="PackedScene" path="res://world/terrain_block.tscn" id="r1"]
+[ext_resource type="PackedScene" path="res://world/scenery/backdrop.tscn" id="r2"]
+[ext_resource type="PackedScene" path="res://world/scenery/fireflies.tscn" id="r3"]
+[ext_resource type="Script" path="res://world/scenery/shore.gd" id="r4"]
+[ext_resource type="Script" path="res://world/scenery/forest_layer.gd" id="r5"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Rock_3_M_Color1.gltf" id="r6"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Rock_3_K_Color1.gltf" id="r7"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Bush_2_A_Color1.gltf" id="r8"]
+[ext_resource type="Material" path="res://world/scenery/materials/forest_near.tres" id="r9"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Grass_2_A_Color1.gltf" id="r10"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Grass_1_A_Color1.gltf" id="r11"]
+[ext_resource type="Material" path="res://world/scenery/materials/silhouette.tres" id="r12"]
+[ext_resource type="PackedScene" path="res://assets/world/basalt.glb" id="r13"]
+[ext_resource type="PackedScene" path="res://assets/world/cloak_statue.glb" id="r14"]
+[ext_resource type="PackedScene" path="res://world/scenery/fire.tscn" id="r15"]
+[ext_resource type="PackedScene" path="res://assets/world/sea_lantern.glb" id="r16"]
+[ext_resource type="PackedScene" path="res://assets/world/graves.glb" id="r17"]
+[ext_resource type="PackedScene" path="res://assets/world/battlefield.glb" id="r18"]
+[ext_resource type="PackedScene" path="res://assets/world/castle_portal.glb" id="r19"]
+[ext_resource type="PackedScene" path="res://assets/world/rampart.glb" id="r20"]
+[ext_resource type="PackedScene" path="res://world/crypt/brazier.tscn" id="r21"]
+[ext_resource type="PackedScene" path="res://world/flame/mission_brazier.tscn" id="r22"]
+[ext_resource type="Script" path="res://world/room_entry.gd" id="r23"]
+[ext_resource type="PackedScene" path="res://world/stele.tscn" id="r24"]
+[ext_resource type="PackedScene" path="res://world/flame/wind_zone.tscn" id="r25"]
+[ext_resource type="PackedScene" path="res://enemies/minion.tscn" id="r26"]
+[ext_resource type="PackedScene" path="res://enemies/rogue.tscn" id="r27"]
+[ext_resource type="Script" path="res://world/room_exit.gd" id="r28"]
+
+[node name="Faro_scogliera" type="Node3D"]
+script = ExtResource("r0")
+bounds = Rect2(-2, -5, 90, 17)
+title = "La Scogliera"
+music = &"surface"
+interior = false
+
+[node name="Terrain" type="Node3D" parent="."]
+
+[node name="G1" parent="Terrain" instance=ExtResource("r1")]
+position = Vector3(-4, 0, 0)
+cells = Vector2i(17, 3)
+
+[node name="G2" parent="Terrain" instance=ExtResource("r1")]
+position = Vector3(34, 0, 0)
+cells = Vector2i(13, 3)
+
+[node name="G3" parent="Terrain" instance=ExtResource("r1")]
+position = Vector3(64, 0, 0)
+cells = Vector2i(14, 3)
+
+[node name="Parete" parent="Terrain" instance=ExtResource("r1")]
+position = Vector3(-4, 14, 0)
+cells = Vector2i(1, 7)
+
+[node name="R1" parent="Terrain" instance=ExtResource("r1")]
+position = Vector3(17, 2, 0)
+cells = Vector2i(1, 1)
+style = 1
+
+[node name="R2" parent="Terrain" instance=ExtResource("r1")]
+position = Vector3(27, 2, 0)
+cells = Vector2i(1, 1)
+style = 1
+
+[node name="R3" parent="Terrain" instance=ExtResource("r1")]
+position = Vector3(40, 2, 0)
+cells = Vector2i(1, 1)
+style = 1
+
+[node name="R4" parent="Terrain" instance=ExtResource("r1")]
+position = Vector3(56, 2, 0)
+cells = Vector2i(1, 1)
+style = 1
+
+[node name="R5" parent="Terrain" instance=ExtResource("r1")]
+position = Vector3(70, 2, 0)
+cells = Vector2i(1, 1)
+style = 1
+
+[node name="Scenery" type="Node3D" parent="."]
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Actors" type="Node3D" parent="."]
+
+[node name="Ways" type="Node3D" parent="."]
+
+[node name="Backdrop" parent="." instance=ExtResource("r2")]
+position = Vector3(12, -2.4, 0)
+
+[node name="Fireflies" parent="." instance=ExtResource("r3")]
+position = Vector3(40, 2.2, -1.5)
+
+[node name="Shore" type="MeshInstance3D" parent="Scenery"]
+position = Vector3(-14, -0.35, -3)
+script = ExtResource("r4")
+width = 118.0
+depth = 13.0
+
+[node name="Sottobosco" type="Node3D" parent="Scenery"]
+position = Vector3(0, -0.45, 0)
+script = ExtResource("r5")
+models = Array[PackedScene]([ExtResource("r6"), ExtResource("r7"), ExtResource("r8")])
+area = Rect2(-8, -6.5, 104, 2.6)
+count = 46
+clearings = Array[Vector2]([])
+scale_range = Vector2(0.7, 1.4)
+material = ExtResource("r9")
+random_seed = 171
+cast_shadow = true
+
+[node name="PrimoPiano" type="Node3D" parent="Scenery"]
+position = Vector3(0, -1.9, 0)
+script = ExtResource("r5")
+models = Array[PackedScene]([ExtResource("r10"), ExtResource("r11")])
+area = Rect2(-8, 4.5, 104, 2)
+count = 130
+clearings = Array[Vector2]([])
+scale_range = Vector2(1.2, 2)
+material = ExtResource("r12")
+random_seed = 172
+cast_shadow = false
+below_view = true
+
+[node name="Basalt0" parent="Scenery" instance=ExtResource("r13")]
+position = Vector3(-1, -3.2, -8)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="Basalt1" parent="Scenery" instance=ExtResource("r13")]
+position = Vector3(13, -4.4, -8)
+rotation_degrees = Vector3(0, 40, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Basalt2" parent="Scenery" instance=ExtResource("r13")]
+position = Vector3(31.5, -3, -8)
+rotation_degrees = Vector3(0, 170, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Basalt3" parent="Scenery" instance=ExtResource("r13")]
+position = Vector3(46, -4.6, -8)
+rotation_degrees = Vector3(0, 25, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="Basalt4" parent="Scenery" instance=ExtResource("r13")]
+position = Vector3(62, -3.2, -8)
+rotation_degrees = Vector3(0, -20, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Basalt5" parent="Scenery" instance=ExtResource("r13")]
+position = Vector3(76, -3.6, -8)
+rotation_degrees = Vector3(0, 100, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="CloakStatue0" parent="Scenery" instance=ExtResource("r14")]
+position = Vector3(15.4, 0, -1.7)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Lume0" parent="Lights" instance=ExtResource("r15")]
+position = Vector3(14.8, 1.3, -1)
+energy = 1.5
+reach = 5.0
+flame = false
+
+[node name="CloakStatue1" parent="Scenery" instance=ExtResource("r14")]
+position = Vector3(25.4, 0, -1.7)
+rotation_degrees = Vector3(0, 14, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Lume1" parent="Lights" instance=ExtResource("r15")]
+position = Vector3(24.8, 1.3, -1)
+energy = 1.5
+reach = 5.0
+flame = false
+
+[node name="CloakStatue2" parent="Scenery" instance=ExtResource("r14")]
+position = Vector3(38.4, 0, -1.7)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Lume2" parent="Lights" instance=ExtResource("r15")]
+position = Vector3(37.8, 1.3, -1)
+energy = 1.5
+reach = 5.0
+flame = false
+
+[node name="CloakStatue3" parent="Scenery" instance=ExtResource("r14")]
+position = Vector3(54.2, 0, -1.7)
+rotation_degrees = Vector3(0, 10, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Lume3" parent="Lights" instance=ExtResource("r15")]
+position = Vector3(53.6, 1.3, -1)
+energy = 1.5
+reach = 5.0
+flame = false
+
+[node name="CloakStatue4" parent="Scenery" instance=ExtResource("r14")]
+position = Vector3(68.2, 0, -1.7)
+rotation_degrees = Vector3(0, -10, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Lume4" parent="Lights" instance=ExtResource("r15")]
+position = Vector3(67.6, 1.3, -1)
+energy = 1.5
+reach = 5.0
+flame = false
+
+[node name="SeaLantern0" parent="Scenery" instance=ExtResource("r16")]
+position = Vector3(20.6, 0, -2)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Lume5" parent="Lights" instance=ExtResource("r15")]
+position = Vector3(21.8, 3.2, -1.4)
+energy = 1.5
+reach = 5.0
+flame = false
+
+[node name="SeaLantern1" parent="Scenery" instance=ExtResource("r16")]
+position = Vector3(48.6, 0, -2)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Lume6" parent="Lights" instance=ExtResource("r15")]
+position = Vector3(49.8, 3.2, -1.4)
+energy = 1.5
+reach = 5.0
+flame = false
+
+[node name="SeaLantern2" parent="Scenery" instance=ExtResource("r16")]
+position = Vector3(75.4, 0, -2)
+rotation_degrees = Vector3(0, 180, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Lume7" parent="Lights" instance=ExtResource("r15")]
+position = Vector3(74.2, 3.2, -1.4)
+energy = 1.5
+reach = 5.0
+flame = false
+
+[node name="Graves0" parent="Scenery" instance=ExtResource("r17")]
+position = Vector3(11.2, 0, -2.2)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(0.7, 0.7, 0.7)
+
+[node name="Battlefield0" parent="Scenery" instance=ExtResource("r18")]
+position = Vector3(46.8, 0, -2.1)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(0.75, 0.75, 0.75)
+
+[node name="Graves1" parent="Scenery" instance=ExtResource("r17")]
+position = Vector3(59, 0, -2)
+rotation_degrees = Vector3(0, 180, 0)
+scale = Vector3(0.7, 0.7, 0.7)
+
+[node name="CastlePortal0" parent="Scenery" instance=ExtResource("r19")]
+position = Vector3(87.6, 0, -3.4)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(0.86, 0.86, 0.86)
+
+[node name="Rampart0" parent="Scenery" instance=ExtResource("r20")]
+position = Vector3(95, 0, -3.8)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Brazier0" parent="Lights" instance=ExtResource("r21")]
+position = Vector3(83.4, 0, -2.4)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Brazier1" parent="Lights" instance=ExtResource("r21")]
+position = Vector3(91.6, 0, -2.4)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="BraciereA" parent="Actors" instance=ExtResource("r22")]
+position = Vector3(6, 0, 0)
+entry_id = "scogliera_a"
+flag = ""
+starts_lit = true
+
+[node name="scogliera_a" type="Marker3D" parent="Ways"]
+position = Vector3(6, 0, 0)
+script = ExtResource("r23")
+facing = 1
+
+[node name="BraciereB" parent="Actors" instance=ExtResource("r22")]
+position = Vector3(44, 0, 0)
+entry_id = "scogliera_b"
+flag = "faro/scogliera_b"
+starts_lit = false
+
+[node name="scogliera_b" type="Marker3D" parent="Ways"]
+position = Vector3(44, 0, 0)
+script = ExtResource("r23")
+facing = 1
+
+[node name="BraciereC" parent="Actors" instance=ExtResource("r22")]
+position = Vector3(80, 0, 0)
+entry_id = "scogliera_c"
+flag = "faro/scogliera_c"
+starts_lit = false
+
+[node name="scogliera_c" type="Marker3D" parent="Ways"]
+position = Vector3(80, 0, 0)
+script = ExtResource("r23")
+facing = 1
+
+[node name="Stele0" parent="Actors" instance=ExtResource("r24")]
+position = Vector3(3.6, 0, 0)
+text = "Cent'anni ho tenuto acceso un lume sotto il sole.\nNessuno se n'è mai accorto."
+
+[node name="Vento" parent="Actors" instance=ExtResource("r25")]
+position = Vector3(47, 0, 0)
+size = Vector2(78, 11)
+gust_on_first_entry = true
+
+[node name="Minion0" parent="Actors" instance=ExtResource("r26")]
+position = Vector3(50, 0.05, 0)
+zone_half_width = 3.0
+
+[node name="Rogue0" parent="Actors" instance=ExtResource("r27")]
+position = Vector3(74.5, 0.05, 0)
+zone_half_width = 3.0
+
+[node name="start" type="Marker3D" parent="Ways"]
+position = Vector3(2, 0, 0)
+script = ExtResource("r23")
+facing = 1
+
+[node name="from_scala" type="Marker3D" parent="Ways"]
+position = Vector3(83, 0, 0)
+script = ExtResource("r23")
+facing = -1
+
+[node name="VersoScala" type="Area3D" parent="Ways"]
+position = Vector3(87, 0, 0)
+script = ExtResource("r28")
+target_room = "res://rooms/faro_scala.tscn"
+target_entry = "from_scogliera"
+height = 12.0
