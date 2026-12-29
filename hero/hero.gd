@@ -31,6 +31,7 @@ const SAFE_HALF_WIDTH := 1.0
 const STEP_SECONDS := 0.27
 ## Oltre questa velocità l'atterraggio alza la polvere.
 const HARD_LANDING := 20.0
+const NIGHT_LIGHT := 1.5
 
 
 ## Tempi e forza di un attacco. `strike_from` e `strike_to`: quando la zona d'attacco è attiva.
@@ -121,6 +122,8 @@ var _fall_speed := 0.0
 @onready var visual: CharacterVisual = $Visual
 @onready var health: Health = $Health
 @onready var flame: CarriedFlame = $CarriedFlame
+@onready var _key_light: OmniLight3D = $KeyLight
+@onready var _day_light := _key_light.light_energy
 ## Nello stesso ordine dei colpi del personaggio.
 @onready var _hitboxes: Array[Hitbox] = [$SwordBox, $HammerBox]
 
@@ -164,6 +167,11 @@ func set_character(id: String) -> void:
 		character = changed
 		visual.change_model(character.model)
 	_dress()
+
+
+## Di notte la luce che lo accompagna si abbassa: lo disegnano la luna e i fuochi.
+func dim(on: bool) -> void:
+	_key_light.light_energy = NIGHT_LIGHT if on else _day_light
 
 
 func hitbox(attack: Attack) -> Hitbox:

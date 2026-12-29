@@ -259,6 +259,7 @@ func equip_hero() -> void:
 	hero.has_hammer = GameState.has_flag("hammer")
 	hero.set_character(GameState.character)
 	hero.health.set_max(GameState.max_points())
+	hero.dim(Backdrop.is_night())
 
 
 func _on_hero_died() -> void:

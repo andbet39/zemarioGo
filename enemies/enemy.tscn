@@ -19,7 +19,7 @@ shape = SubResource("body")
 
 [node name="Visual" type="Node3D" parent="."]
 script = ExtResource("2")
-layers = 3
+layers = 7
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("3")

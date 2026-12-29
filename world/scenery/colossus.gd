@@ -5,10 +5,16 @@ extends Node3D
 const EYES := preload("res://world/scenery/materials/colossus_eyes.tres")
 const BONE := preload("res://world/scenery/materials/colossus_bone.tres")
 
-## Si addormenta soltanto nel finale.
+## Si addormenta nel finale, e da allora dorme.
 var sleep := 0.0:
 	set(value):
 		sleep = value
+		_light()
+
+## Quanto apre gli occhi nel sonno.
+var peek := 0.0:
+	set(value):
+		peek = value
 		_light()
 
 @onready var _visual: CharacterVisual = $Visual
@@ -31,14 +37,22 @@ func eye_light() -> float:
 	return (_eyes if _eyes != null else EYES as StandardMaterial3D).emission_energy_multiplier
 
 
+func wink(seconds: float) -> void:
+	var tween := create_tween()
+	tween.tween_property(self, "peek", 1.0, 0.25)
+	tween.tween_interval(seconds)
+	tween.tween_property(self, "peek", 0.0, 0.5)
+
+
 func _light() -> void:
 	if _eyes == null:
 		# Una copia: gli altri occhi del gioco restano accesi.
 		_eyes = EYES.duplicate()
 		for mesh: MeshInstance3D in _visual.find_children("*Eyes*", "MeshInstance3D", true, false):
 			mesh.material_override = _eyes
-	_eyes.emission_energy_multiplier = lerpf((EYES as StandardMaterial3D).emission_energy_multiplier, 0.0, sleep)
-	_eyes.albedo_color = (EYES as StandardMaterial3D).albedo_color.lerp(Color(0.02, 0.02, 0.05), sleep)
+	var closed := minf(sleep, 1.0 - peek)
+	_eyes.emission_energy_multiplier = lerpf((EYES as StandardMaterial3D).emission_energy_multiplier, 0.0, closed)
+	_eyes.albedo_color = (EYES as StandardMaterial3D).albedo_color.lerp(Color(0.02, 0.02, 0.05), closed)
 	_tracker.bow = lerpf(HeadTracker.BOW, HeadTracker.SLEEPING_BOW, sleep)
 
 

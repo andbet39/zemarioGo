@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/world/faro_tower.glb" id="1"]
+[ext_resource type="Script" path="res://world/flame/light_beam.gd" id="2"]
+
+[node name="FarBeam" type="Node3D"]
+
+[node name="Tower" parent="." instance=ExtResource("1")]
+scale = Vector3(0.62, 0.62, 0.62)
+
+[node name="Beam" type="Node3D" parent="."]
+position = Vector3(0, 22.8, 0)
+script = ExtResource("2")
+length = 120.0
+width = 9.0
+flare = 30.0

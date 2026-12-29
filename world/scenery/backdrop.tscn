@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" path="res://world/scenery/far.tscn" id="far"]
 [ext_resource type="Material" path="res://world/scenery/materials/lake.tres" id="lake"]
 
+[ext_resource type="PackedScene" path="res://world/scenery/far_beam.tscn" id="beam"]
+
 [sub_resource type="PlaneMesh" id="water"]
 size = Vector2(460, 150)
 
@@ -36,6 +38,9 @@ light_specular = 0.2
 [node name="Reflection" parent="." instance=ExtResource("far")]
 position = Vector3(0, -2.8, 0)
 scale = Vector3(1, -1, 1)
+
+[node name="FarBeam" parent="." instance=ExtResource("beam")]
+position = Vector3(25, -1.4, -112)
 
 [node name="Lake" type="MeshInstance3D" parent="."]
 position = Vector3(40, -1.4, -85)

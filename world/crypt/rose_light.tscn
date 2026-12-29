@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Shader" path="res://world/scenery/shaders/light_shaft.gdshader" id="1"]
+[ext_resource type="Script" path="res://world/scenery/window_tint.gd" id="2"]
 
 [sub_resource type="ShaderMaterial" id="shaft"]
 shader = ExtResource("1")
@@ -12,6 +13,7 @@ size = Vector2(2.1, 11)
 center_offset = Vector3(0, -4.5, 0)
 
 [node name="RoseLight" type="Node3D"]
+script = ExtResource("2")
 
 [node name="Shaft0" type="MeshInstance3D" parent="."]
 position = Vector3(-2.4, 1.2, 0)
