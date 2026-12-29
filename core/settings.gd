@@ -1,6 +1,8 @@
 class_name Settings
 ## Preferenze di chi gioca: volumi e schermo intero. Stanno fuori dal salvataggio della partita.
 
+const SERIF := "res://fonts/eb_garamond/EBGaramond.ttf"
+
 static var path := "user://settings.cfg"
 static var volumes: Dictionary[String, float] = {}
 
@@ -10,7 +12,20 @@ static func render_scale(height: float, handheld: bool) -> float:
 	return clampf((800.0 if handheld else 1200.0) / maxf(height, 1.0), 0.4, 1.0)
 
 
+## Il tema usa i caratteri del computer. Dove non ce n'è nessuno (il browser) entra quello che viaggia con il gioco:
+## le riserve di SystemFont non bastano, perché Godot mette prima il suo carattere semplice.
+static func choose_font(theme: Theme) -> void:
+	var font := theme.default_font as SystemFont
+	if font == null:
+		return
+	for id in font.font_names:
+		if OS.get_system_font_path(id) != "":
+			return
+	theme.default_font = load(SERIF)
+
+
 static func load_all() -> void:
+	choose_font(ThemeDB.get_project_theme())
 	var file := ConfigFile.new()
 	file.load(path)
 	for bus in ["Music", "Effects"]:

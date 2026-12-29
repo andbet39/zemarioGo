@@ -77,3 +77,4 @@ Il percorso di Godot e Blender sta in `tools/env.sh`.
 
 Personaggi, armi, alberi e animazioni di base: [KayKit](https://kaylousberg.com) di Kay Lousberg, licenza CC0.
 Cripta, castello, oggetti, suoni e musiche: creati per questo progetto con Blender e Python.
+Carattere delle scritte nel browser: [EB Garamond](https://github.com/octaviopardo/EBGaramond12), licenza SIL OFL 1.1 (`fonts/eb_garamond/OFL.txt`).

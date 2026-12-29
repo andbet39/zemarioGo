@@ -76,7 +76,7 @@ class LevelButton extends Button:
 	var level := 10:
 		set(value):
 			level = clampi(value, 0, 10)
-			text = "%s   %s%s" % [caption, "●".repeat(level), "·".repeat(10 - level)]
+			text = "%s   %s%s" % [caption, "•".repeat(level), "·".repeat(10 - level)]
 
 	func _ready() -> void:
 		level = level
