@@ -1,6 +1,6 @@
 extends Node
 ## Scrive in export_presets.cfg l'elenco dei file che servono al gioco: parte da scene e script nostri e segue
-## ciò che ognuno usa. Il resto dei pacchetti KayKit rimane fuori, così la versione web pesa poco.
+## ciò che ognuno usa. Le stanze "_prova" non si pubblicano. Il resto dei pacchetti KayKit rimane fuori, così la versione web pesa poco.
 
 const FOLDERS := ["rooms", "ui", "core", "hero", "enemies", "world", "visual", "assets/audio"]
 const KINDS := ["tscn", "tres", "gd", "gdshader", "gdshaderinc", "ogg"]
@@ -39,7 +39,7 @@ func _ready() -> void:
 
 func _collect(folder: String, into: Array[String]) -> void:
 	for file in DirAccess.get_files_at(folder):
-		if file.get_extension() in KINDS and not file.begins_with("test_room"):
+		if file.get_extension() in KINDS and not file.begins_with("test_room") and not "_prova" in file:
 			into.append(folder.path_join(file))
 	for inner in DirAccess.get_directories_at(folder):
 		_collect(folder.path_join(inner), into)

@@ -12,7 +12,7 @@ mkdir -p build/web && touch build/.gdignore
 export CHECK_HOME=$(mktemp -d)
 trap 'rm -rf "$CHECK_HOME"' EXIT
 # Apre ogni stanza e schermata dal pacchetto appena fatto: se manca un pezzo si vede qui, non nel browser.
-missing=$(ls rooms/*.tscn ui/title.tscn ui/prologue.tscn ui/ending.tscn | grep -v test_room | xargs -P 4 -I{} sh -c \
+missing=$(ls rooms/*.tscn ui/title.tscn ui/prologue.tscn ui/ending.tscn | grep -vE "test_room|_prova" | xargs -P 4 -I{} sh -c \
 	'cd build && HOME="$CHECK_HOME" "$GODOT" --headless --main-pack web/index.pck --quit-after 90 "res://{}" 2>&1 | grep -E "ERROR|invalid UID" | grep -vE "leaked|still in use|never freed" | sed "s|^|{}: |"' | sort | uniq -c | head -20)
 if [ -n "$missing" ]; then
 	echo "MANCA QUALCOSA:"; echo "$missing"; exit 1
