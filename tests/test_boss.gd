@@ -55,6 +55,28 @@ func test_one_stun_is_worth_one_third_at_most() -> void:
 	eq(boss.phase, 2, "seconda fase")
 
 
+func test_shield_needs_one_more_blow_each_phase() -> void:
+	await _spawn()
+	for blows in [1, 2, 3]:
+		eq(boss.phase, blows, "fase")
+		for i in blows:
+			check(boss.shield_up, "fase %d: scudo su prima del colpo %d" % [blows, i + 1])
+			boss.take_hit(Hit.new(2, Hit.Type.HAMMER, 0.0))
+		check(boss.is_stunned(), "fase %d: stordito dopo %d colpi" % [blows, blows])
+		for i in 8:
+			boss.take_hit(Hit.new(1, Hit.Type.SWORD, 0.0))
+	check(not boss.is_alive(), "sconfitto")
+
+
+func test_each_phase_leaves_two_half_hearts() -> void:
+	await _spawn()
+	boss.take_hit(Hit.new(2, Hit.Type.HAMMER, 0.0))
+	for i in 8:
+		boss.take_hit(Hit.new(1, Hit.Type.SWORD, 0.0))
+	await frames(2)
+	eq(find_children("*", "HeartDrop", true, false).size(), 2, "cuori")
+
+
 func test_alternates_slash_and_slam() -> void:
 	await _spawn()
 	_hero(START - 3.0)
@@ -106,7 +128,8 @@ func test_killed_in_three_cycles() -> void:
 	boss.defeated.connect(func() -> void: dead[0] = true)
 	for cycle in 3:
 		check(not dead[0], "vivo al ciclo %d" % (cycle + 1))
-		boss.take_hit(Hit.new(2, Hit.Type.HAMMER, 0.0))
+		for i in cycle + 1:
+			boss.take_hit(Hit.new(2, Hit.Type.HAMMER, 0.0))
 		for i in 9:
 			boss.take_hit(Hit.new(1, Hit.Type.SWORD, 0.0))
 	check(dead[0], "sconfitto")
@@ -147,3 +170,63 @@ func _wave(x: float) -> void:
 	wave.position = Vector3(x, 0, 0)
 	wave.direction = 1
 	add_child(wave)
+
+
+func test_arena_closes_then_opens_shortcut() -> void:
+	var room := await _arena()
+	var entrance: Gate = room.get_node("Actors/Ingresso")
+	var shortcut: Gate = room.get_node("Actors/Scorciatoia")
+	check(entrance.is_open and not shortcut.is_open, "si entra, non si esce dall'altra parte")
+	RoomManager.hero.appear(Vector3(9.5, 0, 0), 1)
+	await frames(20)
+	check(not entrance.is_open, "l'ingresso si chiude")
+	await _game_seconds(4.0)
+	check(RoomManager.hud.is_boss_shown(), "si vede la vita del Re")
+	var king: Boss = room.get_node("Actors/Re")
+	RoomManager.hero.set_invulnerable(60.0)
+	for i in 3:
+		for j in i + 1:
+			king.take_hit(Hit.new(2, Hit.Type.HAMMER, 0.0))
+		for j in 8:
+			king.take_hit(Hit.new(1, Hit.Type.SWORD, 0.0))
+		await _game_seconds(1.2)
+	await _game_seconds(BossArena.CALM_SECONDS + 2.0)
+	check(GameState.has_flag("boss"), "Re sconfitto")
+	check(entrance.is_open and shortcut.is_open, "cancelli aperti")
+	check(not RoomManager.hud.is_boss_shown(), "la barra sparisce")
+
+
+func test_death_resets_fight() -> void:
+	GameState.set_checkpoint("res://rooms/d2.tscn", "checkpoint")
+	var room := await _arena()
+	RoomManager.hero.appear(Vector3(9.5, 0, 0), 1)
+	await _game_seconds(4.0)
+	RoomManager.hero.take_hit(Hit.new(99, Hit.Type.SWORD, 0.0))
+	for i in 300:
+		await get_tree().physics_frame
+		if RoomManager.current_room != room and not RoomManager.transitioning:
+			break
+	eq(RoomManager.current_room.scene_file_path, "res://rooms/d2.tscn", "si riparte dal checkpoint")
+	check(not RoomManager.hud.is_boss_shown(), "niente barra")
+	eq(Sound.playing_music(), &"dungeon", "la musica torna calma")
+	room = await _arena()
+	var king: Boss = room.get_node("Actors/Re")
+	check(not king.active and king.health.points == king.health.max_points, "il Re dorme di nuovo")
+
+
+func test_defeated_boss_does_not_return() -> void:
+	GameState.set_flag("boss")
+	var room := await _arena()
+	check(room.get_node_or_null("Actors/Re") == null, "trono vuoto")
+	check((room.get_node("Actors/Scorciatoia") as Gate).is_open, "scorciatoia aperta")
+	RoomManager.hero.appear(Vector3(9.5, 0, 0), 1)
+	await frames(30)
+	check((room.get_node("Actors/Ingresso") as Gate).is_open, "l'ingresso non si chiude")
+
+
+func _arena() -> Room:
+	GameState.set_flag("sword")
+	GameState.set_flag("hammer")
+	await RoomManager.go_to("res://rooms/d3.tscn", "from_d2", true)
+	await frames(10)
+	return RoomManager.current_room

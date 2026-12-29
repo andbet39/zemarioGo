@@ -578,9 +578,12 @@ def throne():
                 p.box((0, 1.1, 0), (0.34, 2.5 - 0.15 * k, 0.2), p.pick(IRON), 0.04, taper=0.1)
     p.box((0, 5.3, -0.95), (2.9, 5.0, 0.4), p.pick(DARK), 0.06)
     p.arch_stones(0, 7.4, 2.4, 1.9, 0.5, -0.8, 0.8, PALE, 5)
-    with p.at(0, 6.6, -0.6):
-        p.skull(1.5, p.pick(PALE))
-        crown(p, 0.7, 0.45, GOLD, 9)
+    # Il sole del Re sulla spalliera, sopra la sua testa.
+    with p.at(0, 8.5, -0.3, rz=45):
+        p.box((0, 0, 0), (1.1, 1.1, 0.4), p.pick(GOLD), 0.1)
+    for k in range(8):
+        with p.at(0, 8.5, -0.35, rz=45 * k):
+            p.box((0, 1.15, 0), (0.24, 0.95, 0.16), p.pick(GOLD), 0.04, taper=0.2)
     for k in range(5):
         p.box((-0.96 + 0.48 * k, 4.4, -0.68), (0.34, 2.1, 0.12), p.pick(CLOTH), 0.04)
     p.build()

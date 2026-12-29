@@ -1,0 +1,97 @@
+class_name PauseMenu
+extends CanvasLayer
+## Il gioco fermo e scurito: mappa, comandi, opzioni.
+
+const CONTROLS := "A D  muoviti     Spazio  salta     J  spada     K  martello"
+const PAD_CONTROLS := "gamepad:  levetta  ·  A  ·  X  ·  Y"
+
+var resume_button: Button
+var title_button: Button
+
+var _menu: Menu
+var _options: Options
+
+
+func _ready() -> void:
+	layer = 40
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	var shade := ColorRect.new()
+	shade.color = Color(0.04, 0.015, 0.08, 0.0)
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(shade)
+	create_tween().tween_property(shade, "color:a", 0.78, 0.15)
+
+	var heading := Label.new()
+	heading.text = "Pausa"
+	heading.add_theme_font_size_override("font_size", 54)
+	heading.position = Vector2(84, 64)
+	add_child(heading)
+
+	_menu = Menu.new()
+	_menu.position = Vector2(80, 190)
+	add_child(_menu)
+	resume_button = _menu.add("Riprendi", _close)
+	_menu.add("Opzioni", _open_options)
+	title_button = _menu.add("Torna al titolo", _leave)
+
+	_options = Options.new()
+	_options.position = _menu.position
+	_options.visible = false
+	_options.closed.connect(_close_options)
+	add_child(_options)
+
+	var map := WorldMap.new()
+	map.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	map.offset_left = -WorldMap.SIZE.x * WorldMap.CELL - 60
+	map.offset_top = -WorldMap.SIZE.y * WorldMap.CELL / 2.0 - 30
+	add_child(map)
+
+	var found := Label.new()
+	found.text = "Faville  %d / %d        Tempo  %s" % [GameState.count_flags("ember/"), GameState.EMBERS, Ending.clock(GameState.play_time)]
+	found.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	found.offset_left = map.offset_left
+	found.offset_top = map.offset_top + WorldMap.SIZE.y * WorldMap.CELL + 26
+	add_child(found)
+
+	var controls := Label.new()
+	controls.text = CONTROLS + "\n" + PAD_CONTROLS
+	controls.add_theme_font_size_override("font_size", 21)
+	controls.modulate.a = 0.75
+	controls.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	controls.offset_left = 84
+	controls.offset_top = -96
+	add_child(controls)
+
+	_menu.focus_first()
+	Sound.play(&"ui_accept", -8.0, 0.0)
+
+
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		if _options.visible:
+			_close_options()
+		else:
+			_close()
+
+
+func _close() -> void:
+	RoomManager.resume()
+
+
+func _leave() -> void:
+	GameState.save_game()
+	RoomManager.resume()
+	RoomManager.show_title()
+
+
+func _open_options() -> void:
+	_menu.visible = false
+	_options.visible = true
+	_options.focus_first()
+
+
+func _close_options() -> void:
+	_options.visible = false
+	_menu.visible = true
+	_menu.focus_first()

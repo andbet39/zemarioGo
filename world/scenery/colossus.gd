@@ -5,7 +5,16 @@ extends Node3D
 const EYES := preload("res://world/scenery/materials/colossus_eyes.tres")
 const BONE := preload("res://world/scenery/materials/colossus_bone.tres")
 
+## Si addormenta soltanto nel finale.
+var sleep := 0.0:
+	set(value):
+		sleep = value
+		_light()
+
 @onready var _visual: CharacterVisual = $Visual
+
+var _eyes: StandardMaterial3D
+var _tracker: HeadTracker
 
 
 func _ready() -> void:
@@ -14,13 +23,32 @@ func _ready() -> void:
 		mesh.material_override = EYES if "Eyes" in mesh.name else BONE
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var skeleton: Skeleton3D = _visual.find_children("*", "Skeleton3D", true, false)[0]
-	skeleton.add_child(HeadTracker.new())
+	_tracker = HeadTracker.new()
+	skeleton.add_child(_tracker)
+
+
+func eye_light() -> float:
+	return (_eyes if _eyes != null else EYES as StandardMaterial3D).emission_energy_multiplier
+
+
+func _light() -> void:
+	if _eyes == null:
+		# Una copia: gli altri occhi del gioco restano accesi.
+		_eyes = EYES.duplicate()
+		for mesh: MeshInstance3D in _visual.find_children("*Eyes*", "MeshInstance3D", true, false):
+			mesh.material_override = _eyes
+	_eyes.emission_energy_multiplier = lerpf((EYES as StandardMaterial3D).emission_energy_multiplier, 0.0, sleep)
+	_eyes.albedo_color = (EYES as StandardMaterial3D).albedo_color.lerp(Color(0.02, 0.02, 0.05), sleep)
+	_tracker.bow = lerpf(HeadTracker.BOW, HeadTracker.SLEEPING_BOW, sleep)
 
 
 ## Aggiunge all'animazione la rotazione della testa verso l'eroe.
 class HeadTracker extends SkeletonModifier3D:
 	const BOW := 0.30
+	const SLEEPING_BOW := 0.62
 	const MAX_YAW := 0.7
+
+	var bow := BOW
 
 	var _yaw := 0.0
 
@@ -34,4 +62,4 @@ class HeadTracker extends SkeletonModifier3D:
 			goal = clampf(atan2(to_hero.x, to_hero.z), -MAX_YAW, MAX_YAW)
 		_yaw = lerpf(_yaw, goal, 1.0 - exp(-0.8 * delta))
 		var pose := skeleton.get_bone_pose_rotation(bone)
-		skeleton.set_bone_pose_rotation(bone, pose * Quaternion(Vector3.UP, _yaw) * Quaternion(Vector3.RIGHT, BOW))
+		skeleton.set_bone_pose_rotation(bone, pose * Quaternion(Vector3.UP, _yaw) * Quaternion(Vector3.RIGHT, bow))

@@ -1,0 +1,189 @@
+class_name Ending
+extends Node3D
+## Oltre il cancello. Se il Re è caduto il sole tramonta davvero; altrimenti resta dov'è.
+
+const WALK_SECONDS := 4.4
+const EDGE_X := 5.2
+const SUNSET_SECONDS := 15.0
+const EMBER := preload("res://assets/world/ember.glb")
+
+var night_falls := false
+var restart_button: Button
+var back_button: Button
+
+var _panel: Control
+var _menu: Menu
+var _words: Label
+var _story: Tween
+var _over := false
+var _time := 0.0
+
+@onready var _camera: Camera3D = $Camera
+@onready var _knight: CharacterVisual = $Knight
+@onready var _backdrop: Backdrop = $Backdrop
+
+
+## "2:05"
+static func clock(seconds: float) -> String:
+	return "%d:%02d" % [int(seconds) / 60, int(seconds) % 60]
+
+
+func stats() -> Dictionary:
+	return {
+		"Tempo": clock(GameState.play_time),
+		"Cadute in battaglia": str(GameState.deaths),
+		"Cuore antico": "Sì" if GameState.has_flag("heart") else "No",
+		"Faville": "%d / %d" % [GameState.count_flags("ember/"), GameState.EMBERS],
+	}
+
+
+func _ready() -> void:
+	night_falls = GameState.has_flag("boss")
+	GameState.save_game()
+	_camera.make_current()
+	Sound.set_echo(0.0)
+	Sound.music(&"ending" if night_falls else &"title", 2.5)
+	_build()
+	_play()
+
+
+func _process(delta: float) -> void:
+	_time += delta
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	# Chi arriva correndo ha ancora le dita sui tasti: all'inizio non si salta nulla.
+	if _time > 2.0 and (event.is_action_pressed("ui_accept") or event.is_action_pressed("pause")):
+		skip()
+
+
+## Salta alla fine della scena, con i conti e i pulsanti.
+func skip() -> void:
+	if _over:
+		return
+	_story.kill()
+	_knight.position.x = EDGE_X
+	_knight.set_base(&"Idle_A")
+	_knight.turn_to(PI)
+	_camera.position = _far_view()
+	_words.modulate.a = 0.0
+	if night_falls:
+		_backdrop.night = 1.0
+		_backdrop.put_colossus_to_sleep(0.5)
+	_show_panel()
+
+
+func _play() -> void:
+	_knight.position.x = EDGE_X - 11.0
+	_knight.set_facing(1)
+	_knight.set_base(&"Walking_A")
+	var near := Vector3(EDGE_X - 1.5, 3.4, 15.0)
+	_camera.position = near - Vector3(5.0, 0.0, 0.0)
+	_story = create_tween()
+	_story.tween_property(_knight, "position:x", EDGE_X, WALK_SECONDS)
+	_story.parallel().tween_property(_camera, "position", near, WALK_SECONDS + 0.6).set_trans(Tween.TRANS_SINE)
+	_story.tween_callback(func() -> void:
+		_knight.set_base(&"Idle_A")
+		_knight.turn_to(PI))
+	_story.tween_interval(1.4)
+	if night_falls:
+		_say("Il Re è caduto. Il suo ordine è caduto con lui.")
+		_story.tween_property(_backdrop, "night", 1.0, SUNSET_SECONDS).set_trans(Tween.TRANS_SINE)
+		_story.parallel().tween_property(_camera, "position", _far_view(), SUNSET_SECONDS).set_trans(Tween.TRANS_SINE)
+		_story.parallel().tween_callback(_release_embers).set_delay(SUNSET_SECONDS * 0.45)
+		_story.parallel().tween_callback(func() -> void: _backdrop.put_colossus_to_sleep(5.0)).set_delay(SUNSET_SECONDS * 0.7)
+		_story.tween_interval(1.2)
+		_say("E finalmente venne la notte.")
+		_say("Dodici faville tornano in cielo: domani sorgerà un sole nuovo." if GameState.count_flags("ember/") >= GameState.EMBERS else "Il colosso chiude gli occhi. Ora potete dormire tutti.")
+	else:
+		_story.tween_property(_camera, "position", _far_view(), 6.0).set_trans(Tween.TRANS_SINE)
+		_say("Il cancello è alle tue spalle. Ma il sole è ancora lì.")
+		_say("Il Re siede ancora sul suo trono, sotto la terra.")
+	_story.tween_callback(_show_panel)
+
+
+func _far_view() -> Vector3:
+	return Vector3(EDGE_X + 1.0, 5.4, 24.0)
+
+
+func _say(text: String) -> void:
+	_story.tween_callback(func() -> void: _words.text = text)
+	_story.tween_property(_words, "modulate:a", 1.0, 0.9)
+	_story.tween_interval(2.8)
+	_story.tween_property(_words, "modulate:a", 0.0, 0.8)
+
+
+## Le faville raccolte lasciano il cavaliere e salgono a fare le stelle.
+func _release_embers() -> void:
+	for i in GameState.count_flags("ember/"):
+		var ember: Node3D = EMBER.instantiate()
+		ember.position = _knight.position + Vector3(0.0, 1.6, 0.4)
+		ember.scale = Vector3.ONE * 0.1
+		add_child(ember)
+		var side := lerpf(-9.0, 9.0, fposmod(i * 0.618, 1.0))
+		var tween := create_tween().set_parallel()
+		var wait := i * 0.35
+		tween.tween_property(ember, "scale", Vector3.ONE * 0.75, 0.8).set_delay(wait)
+		tween.tween_property(ember, "position:y", 15.0 + fposmod(i * 3.7, 5.0), 9.0).set_delay(wait).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		tween.tween_property(ember, "position:x", ember.position.x + side, 9.0).set_delay(wait).set_trans(Tween.TRANS_SINE)
+		tween.tween_property(ember, "position:z", -16.0, 9.0).set_delay(wait).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		tween.tween_property(ember, "rotation:y", 14.0, 9.0).set_delay(wait)
+		tween.tween_callback(func() -> void: Sound.play(&"ember", -14.0, 0.2)).set_delay(wait)
+
+
+func _show_panel() -> void:
+	if _over:
+		return
+	_over = true
+	_panel.visible = true
+	create_tween().tween_property(_panel, "modulate:a", 1.0, 1.0)
+	_menu.focus_first()
+
+
+func _build() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	layer.add_child(Menu.shade(Control.PRESET_BOTTOM_WIDE, 190.0, 0.85))
+	_words = Label.new()
+	_words.add_theme_font_size_override("font_size", 36)
+	_words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_words.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_words.offset_top = -84
+	_words.modulate.a = 0.0
+	layer.add_child(_words)
+
+	_panel = Control.new()
+	_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_panel.visible = false
+	_panel.modulate.a = 0.0
+	layer.add_child(_panel)
+	_panel.add_child(Menu.shade(Control.PRESET_LEFT_WIDE, 820.0, 0.88))
+	var heading := Label.new()
+	heading.text = "Venne la notte" if night_falls else "Il sole è ancora lì"
+	heading.add_theme_font_size_override("font_size", 64)
+	heading.position = Vector2(78, 64)
+	_panel.add_child(heading)
+	var table := GridContainer.new()
+	table.columns = 2
+	table.position = Vector2(84, 180)
+	table.add_theme_constant_override("h_separation", 46)
+	table.add_theme_constant_override("v_separation", 8)
+	var numbers := stats()
+	for key: String in numbers:
+		for text: String in [key, numbers[key]]:
+			var label := Label.new()
+			label.text = text
+			label.add_theme_font_size_override("font_size", 30)
+			if text == key:
+				label.modulate.a = 0.75
+			table.add_child(label)
+	_panel.add_child(table)
+	_menu = Menu.new()
+	_menu.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_menu.offset_left = 78
+	_menu.offset_top = -210
+	_panel.add_child(_menu)
+	if not night_falls:
+		back_button = _menu.add("Torna a cercare il Re", RoomManager.start_from_save)
+	restart_button = _menu.add("Ricomincia da capo", RoomManager.start_new_game)
+	_menu.add("Torna al titolo", RoomManager.show_title)

@@ -1,8 +1,18 @@
 // Il tramonto eterno: cielo, sole e bordo luminoso condivisi da tutti gli shader.
 
-const vec3 SUN_DIR = vec3(0.0992, 0.0843, -0.9915);
-const vec3 SUN_COLOR = vec3(1.0, 0.52, 0.22);
+// 0 = il tramonto di sempre, 1 = notte. Lo cambia solo il finale.
+global uniform float dusk_night;
+
 const float SUN_RADIUS = 0.088;
+const vec3 MOON_DIR = vec3(-0.139, 0.196, -0.971);
+const float MOON_RADIUS = 0.034;
+
+vec3 sun_dir() {
+	return normalize(vec3(0.0992, mix(0.0843, -0.16, dusk_night), -0.9915));
+}
+
+#define SUN_DIR sun_dir()
+#define SUN_COLOR (vec3(1.0, 0.52, 0.22) * (1.0 - smoothstep(0.35, 0.9, dusk_night)))
 
 float hash21(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -34,7 +44,9 @@ vec3 dusk_gradient(float h) {
 	vec3 c = mix(vec3(1.0, 0.50, 0.17), vec3(0.86, 0.23, 0.19), smoothstep(0.0, 0.07, h));
 	c = mix(c, vec3(0.26, 0.065, 0.24), smoothstep(0.05, 0.14, h));
 	c = mix(c, vec3(0.035, 0.03, 0.14), smoothstep(0.12, 0.27, h));
-	return mix(c, vec3(0.018, 0.022, 0.09), smoothstep(0.3, 0.75, h));
+	c = mix(c, vec3(0.018, 0.022, 0.09), smoothstep(0.3, 0.75, h));
+	vec3 night = mix(vec3(0.10, 0.10, 0.30), vec3(0.012, 0.016, 0.075), smoothstep(0.0, 0.3, h));
+	return mix(c, night, smoothstep(0.25, 1.0, dusk_night));
 }
 
 // Sotto l'orizzonte il cielo è specchiato: è ciò che riflette il lago.
@@ -49,19 +61,29 @@ vec3 dusk_sky(vec3 dir) {
 	vec2 star_cell = vec2(azimuth, h) * 90.0;
 	float star_seed = hash21(floor(star_cell));
 	vec2 star_offset = fract(star_cell) - vec2(0.3 + 0.4 * star_seed, 0.3 + 0.4 * fract(star_seed * 57.0));
-	float stars = step(0.93, star_seed) * smoothstep(0.075, 0.0, length(star_offset)) * (0.4 + fract(star_seed * 113.0));
-	c += stars * smoothstep(0.12, 0.26, h) * 1.3;
+	float stars = step(mix(0.93, 0.80, dusk_night), star_seed) * smoothstep(0.075, 0.0, length(star_offset)) * (0.4 + fract(star_seed * 113.0));
+	c += stars * mix(smoothstep(0.12, 0.26, h) * 1.3, smoothstep(0.01, 0.07, h) * 2.4, dusk_night);
 
 	float disc = smoothstep(SUN_RADIUS, SUN_RADIUS - 0.0025, angle);
 	float up = clamp((d.y - SUN_DIR.y) / SUN_RADIUS * 0.5 + 0.5, 0.0, 1.0);
 	c = mix(c, mix(vec3(1.7, 0.42, 0.14), vec3(2.3, 1.35, 0.6), up), disc);
+
+	if (dusk_night > 0.4) {
+		float moon_angle = acos(clamp(dot(d, MOON_DIR), -1.0, 1.0));
+		float moon = smoothstep(MOON_RADIUS, MOON_RADIUS - 0.002, moon_angle);
+		// Un'altra sfera, spostata, la riduce a una falce.
+		float bite = smoothstep(MOON_RADIUS, MOON_RADIUS - 0.004, acos(clamp(dot(d, normalize(MOON_DIR + vec3(0.02, 0.012, 0.0))), -1.0, 1.0)));
+		float shown = smoothstep(0.55, 1.0, dusk_night);
+		c += (vec3(0.8, 0.9, 1.25) * 1.6 * moon * (1.0 - bite) + vec3(0.2, 0.26, 0.5) * exp(-moon_angle * 9.0) * 0.6) * shown;
+	}
 
 	float n = fbm(vec2(azimuth * 5.0 + 3.0, h * 38.0));
 	float band = smoothstep(0.015, 0.06, h) * (1.0 - smoothstep(0.24, 0.42, h));
 	float cloud = smoothstep(0.5, 0.68, n) * band;
 	float edge = cloud * (1.0 - smoothstep(0.58, 0.8, n));
 	vec3 cloud_color = mix(vec3(0.20, 0.07, 0.24), vec3(0.95, 0.30, 0.18), exp(-angle * 3.2));
-	c = mix(c, cloud_color, cloud * 0.8);
+	cloud_color = mix(cloud_color, vec3(0.05, 0.05, 0.16), smoothstep(0.3, 0.95, dusk_night));
+	c = mix(c, cloud_color, cloud * mix(0.8, 0.5, dusk_night));
 	c += SUN_COLOR * edge * exp(-angle * 4.0) * 0.8;
 	return c;
 }

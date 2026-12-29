@@ -350,7 +350,7 @@ script = ExtResource("r46")
 facing = 1
 
 [node name="from_d3" type="Marker3D" parent="Ways"]
-position = Vector3(11, 0, 0)
+position = Vector3(5, 0, 0)
 script = ExtResource("r46")
 facing = 1
 

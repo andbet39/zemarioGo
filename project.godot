@@ -10,8 +10,8 @@ config_version=5
 
 [application]
 
-config/name="POC Metroidvania"
-run/main_scene="res://rooms/test_room.tscn"
+config/name="Il tramonto eterno"
+run/main_scene="res://ui/title.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
@@ -95,6 +95,10 @@ rendering_device/driver.windows="d3d12"
 
 [shader_globals]
 
+dusk_night={
+"type": "float",
+"value": 0.0
+}
 hero_position={
 "type": "vec3",
 "value": Vector3(0, -1000, 0)

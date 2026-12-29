@@ -23,6 +23,7 @@ func _ready() -> void:
 	_echo.room_size = 0.75
 	_echo.wet = 0.0
 	AudioServer.add_bus_effect(AudioServer.get_bus_index("Effects"), _echo)
+	Settings.load_all()
 	for i in VOICES:
 		_voices.append(_player("Effects"))
 	for i in 2:

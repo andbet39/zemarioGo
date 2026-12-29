@@ -29,4 +29,6 @@ void fragment() {
 	float path = exp(-pow(azimuth / 0.07, 2.0));
 	float sparkle = smoothstep(0.62, 0.92, value_noise(p * vec2(1.1, 3.4) + vec2(TIME * 0.5, -TIME * 0.9)));
 	ALBEDO = reflected * tint + SUN_COLOR * sparkle * (path * 2.2 + 0.05);
+	float moon_azimuth = atan(ray.x, -ray.z) - atan(MOON_DIR.x, -MOON_DIR.z);
+	ALBEDO += vec3(0.5, 0.62, 1.0) * sparkle * exp(-pow(moon_azimuth / 0.05, 2.0)) * smoothstep(0.55, 1.0, dusk_night);
 }

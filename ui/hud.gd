@@ -150,7 +150,7 @@ func _build() -> void:
 	_lore.add_theme_stylebox_override("panel", _panel(Color(0.04, 0.02, 0.07, 0.72), 46, 20))
 	_lore.modulate.a = 0.0
 	_lore_label = Label.new()
-	_lore_label.custom_minimum_size.x = 620
+	_lore_label.custom_minimum_size.x = 760
 	_lore_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_lore_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_lore_label.add_theme_color_override("font_color", Color(0.98, 0.86, 0.72))

@@ -7,9 +7,12 @@ signal room_changed(room: Room)
 const HERO := preload("res://hero/hero.tscn")
 const START_ENTRY := "start"
 const FADE_SECONDS := 0.15
+const SCREEN_FADE_SECONDS := 0.7
 ## Dopo la morte si guarda l'eroe cadere, poi cala il velo.
 const DEATH_SECONDS := 0.9
 const ARRIVAL_SAFE_SECONDS := 0.5
+
+const FIRST_HINT := "Muoviti con A e D, salta con Spazio (levetta e A sul gamepad)"
 
 var start_room := "res://rooms/radura.tscn"
 
@@ -18,6 +21,9 @@ var hero: Hero
 var camera: SideCamera
 var hud: Hud
 var transitioning := false
+## Schermata al posto della partita: titolo, prologo o finale.
+var screen: Node
+var pause_menu: PauseMenu
 
 var _veil: ColorRect
 var _scenes: Dictionary[String, PackedScene] = {}
@@ -39,6 +45,29 @@ func _ready() -> void:
 	layer.add_child(_veil)
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause"):
+		pause()
+
+
+func pause() -> void:
+	if current_room == null or transitioning or not hero.is_alive() or is_instance_valid(pause_menu):
+		return
+	pause_menu = PauseMenu.new()
+	hud.visible = false
+	get_tree().paused = true
+	add_child(pause_menu)
+
+
+func resume() -> void:
+	if is_instance_valid(pause_menu):
+		pause_menu.queue_free()
+	pause_menu = null
+	if is_instance_valid(hud):
+		hud.visible = true
+	get_tree().paused = false
+
+
 func _process(delta: float) -> void:
 	if current_room != null and not transitioning:
 		GameState.play_time += delta
@@ -49,6 +78,20 @@ func reset() -> void:
 	_run += 1
 	transitioning = false
 	_veil.modulate.a = 0.0
+	resume()
+	_last_title = ""
+	_drop_screen()
+	_drop_game()
+
+
+func _drop_screen() -> void:
+	if is_instance_valid(screen):
+		screen.get_parent().remove_child(screen)
+		screen.queue_free()
+	screen = null
+
+
+func _drop_game() -> void:
 	if is_instance_valid(current_room):
 		current_room.free()
 	current_room = null
@@ -64,7 +107,10 @@ func reset() -> void:
 func start_new_game() -> void:
 	GameState.new_game()
 	GameState.save_game()
+	_last_title = ""
 	await go_to(start_room, START_ENTRY, true)
+	if hud != null:
+		hud.show_hint(FIRST_HINT)
 
 
 ## Riprende dall'ultimo checkpoint, con la vita piena.
@@ -89,9 +135,10 @@ func go_to(room: String, entry: String, refill := false) -> void:
 		hero.control_enabled = false
 		hero.auto_direction = hero.facing if hero.is_alive() and not refill else 0
 		hero.set_invulnerable(10.0)
-	await _fade(1.0)
+	await _fade(1.0, FADE_SECONDS if screen == null else SCREEN_FADE_SECONDS)
 	if run != _run:
 		return
+	_drop_screen()
 	var scene := _scene(room)
 	if scene == null:
 		push_warning("Stanza mancante: %s" % room)
@@ -103,6 +150,7 @@ func go_to(room: String, entry: String, refill := false) -> void:
 	# Prima l'eroe, poi la stanza: altrimenti per un istante lei lo vedrebbe dov'era in quella vecchia.
 	_place(entry, refill)
 	add_child(current_room)
+	GameState.set_flag("visited/" + room.get_file().get_basename())
 	_welcome()
 	for i in 2:
 		await get_tree().physics_frame
@@ -223,4 +271,29 @@ func _prepare_neighbours() -> void:
 
 ## La fine della storia.
 func finish() -> void:
-	pass
+	await show_screen("res://ui/ending.tscn")
+
+
+func show_title() -> void:
+	await show_screen("res://ui/title.tscn")
+
+
+## Chiude la partita in corso e apre una schermata.
+func show_screen(path: String) -> void:
+	if transitioning:
+		return
+	transitioning = true
+	var run := _run
+	if hero != null:
+		hero.control_enabled = false
+		hero.set_invulnerable(10.0)
+	await _fade(1.0, SCREEN_FADE_SECONDS)
+	if run != _run:
+		return
+	_drop_screen()
+	_drop_game()
+	_last_title = ""
+	screen = load(path).instantiate()
+	add_child(screen)
+	transitioning = false
+	await _fade(0.0, SCREEN_FADE_SECONDS)

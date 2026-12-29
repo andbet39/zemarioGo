@@ -35,6 +35,8 @@ var _slamming := false
 var _next_slam := false
 var _stars: Node3D
 var _phase_floor := 0
+## Martellate che mancano per spezzare lo scudo: una in più a ogni fase.
+var _blows_left := 1
 
 
 func _ready() -> void:
@@ -88,6 +90,10 @@ func is_stunned() -> bool:
 func take_hit(hit: Hit) -> Hit.Result:
 	if not active:
 		return Hit.Result.IGNORED
+	if shield_up and hit.type == Hit.Type.HAMMER and _blows_left > 1:
+		_blows_left -= 1
+		_dent(hit)
+		return Hit.Result.BLOCKED
 	var result := super(hit)
 	if result == Hit.Result.HURT and is_alive() and health.points <= _phase_floor:
 		_next_phase()
@@ -103,8 +109,32 @@ func _next_phase() -> void:
 	pause_seconds *= 0.75
 	speed *= 1.25
 	_recover()
+	# Due mezzi cuori: chi se li va a prendere rischia qualcosa.
+	for side: float in [-1.0, 1.0]:
+		var heart: Node3D = HEART.instantiate()
+		var at := position.x + side * 3.0
+		if zone_half_width > 0.0:
+			at = clampf(at, home_x - zone_half_width + 5.0, home_x + zone_half_width - 7.0)
+		heart.position = Vector3(at, position.y + 1.5, 0.0)
+		get_parent().add_child(heart)
 	Sound.play(&"roar", -2.0, 0.0)
 	SideCamera.shake_from(self, 0.3, 0.6)
+
+
+func raise_shield() -> void:
+	super()
+	_blows_left = phase
+
+
+## Lo scudo ha retto, ma si sente che cede: scintille, schianto e il Re arretra.
+func _dent(hit: Hit) -> void:
+	_leave_sparks(hit)
+	visual.flash()
+	Sound.play(&"clang", 1.0)
+	Sound.play(&"crumble", -2.0)
+	SideCamera.shake_from(self, 0.2, 0.2)
+	if not is_attacking():
+		visual.play_action(&"Block", BLOCK_SECONDS, true)
 
 
 func _floor_of(p: int) -> int:

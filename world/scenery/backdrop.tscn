@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://world/scenery/backdrop.gd" id="script"]
 [ext_resource type="Environment" path="res://world/scenery/twilight.tres" id="env"]
 [ext_resource type="PackedScene" path="res://world/scenery/far.tscn" id="far"]
 [ext_resource type="Material" path="res://world/scenery/materials/lake.tres" id="lake"]
@@ -8,6 +9,7 @@
 size = Vector2(460, 150)
 
 [node name="Backdrop" type="Node3D"]
+script = ExtResource("script")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = ExtResource("env")

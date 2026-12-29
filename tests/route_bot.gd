@@ -55,7 +55,16 @@ func _ride(lift_name: String) -> bool:
 
 func _reach(target: Callable) -> bool:
 	var hero := RoomManager.hero
-	for i in MAX_FRAMES:
+	var room := RoomManager.current_room
+	var left := MAX_FRAMES
+	while left > 0:
+		left -= 1
+		if RoomManager.current_room != room or RoomManager.transitioning:
+			return true
+		if _fight():
+			left += 1
+			await get_tree().physics_frame
+			continue
 		var goal: Vector2 = target.call()
 		var side := signf(goal.x - hero.position.x)
 		Input.action_release("move_left" if side > 0.0 else "move_right")
@@ -78,6 +87,11 @@ func _reach(target: Callable) -> bool:
 			return true
 		if not hero.is_alive():
 			return false
+	return false
+
+
+## Chi gioca davvero qui affronta i mostri; vero se per questo fotogramma ha già deciso i tasti.
+func _fight() -> bool:
 	return false
 
 

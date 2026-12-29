@@ -36,6 +36,26 @@ class RoomScene(Scene):
             self.node(group, ".", kind="Node3D")
         self.count = {}
 
+    @classmethod
+    def stage(cls, name, script):
+        """Una scena senza gioco, per il titolo e il finale."""
+        s = cls.__new__(cls)
+        Scene.__init__(s)
+        s.id, s.interior, s.count = name, False, {}
+        s.node(name.capitalize(), None, kind="Node3D", script=s.ext(script, "Script"))
+        for group in ("Terrain", "Scenery", "Lights"):
+            s.node(group, ".", kind="Node3D")
+        return s
+
+    def block(self, name, x, y, w, h, stone=False, z=0):
+        more = {"style": 1} if stone else {}
+        self.node(name, "Terrain", self.ext("res://world/terrain_block.tscn"), position=vec(x, y, z), cells=f"Vector2i({w}, {h})", **more)
+
+    def knight(self, x, y, z):
+        self.node("Knight", ".", kind="Node3D", position=vec(x, y, z), script=self.ext("res://visual/character_visual.gd", "Script"),
+                  model=self.ext("res://KayKit_Adventurers_2.0_FREE/Characters/gltf/Knight.glb"))
+        self.node("Camera", ".", kind="Camera3D", position=vec(8, 5, 22), fov=30.0, physics_interpolation_mode=2)
+
     def label(self, base):
         self.count[base] = self.count.get(base, -1) + 1
         return base.title().replace("_", "") + str(self.count[base])
@@ -210,7 +230,7 @@ def bosco():
     s.ember("mensola", 38.9, 7.2)
     s.entry("from_radura", 2, 0)
     s.entry("checkpoint", 8, 0)
-    s.entry("from_d3", 11, 0)
+    s.entry("from_d3", 5, 0)
     s.entry("from_passo", 50.5, 0, -1)
     s.entry("from_d1", 33, -8, -1)
     s.exit("VersoRadura", -1.5, 0, "radura", "from_bosco")
@@ -283,7 +303,7 @@ def d1():
         s.torch(x, y, -4.0)
     for x, y, z, e, r in ((-1.6, 2.2, -4.4, 1.6, 6), (21.2, 2.2, -4.4, 1.5, 6), (32.6, 2.8, -4.4, 1.5, 6), (28.6, 3.4, -1.7, 1.4, 5), (50.6, 1.5, -1.7, 1.4, 5), (51.2, 7.3, -1.6, 1.5, 5), (55.0, 2.2, -4.4, 1.6, 6)):
         s.fire(x, y, z, e, r)
-    s.air(26, 4, 64, 26, ambient_color="Color(0.17, 0.2, 0.44, 1)", ambient_energy=0.5, fill_energy=0.3)
+    s.air(26, 4, 64, 26, ambient_color="Color(0.17, 0.2, 0.44, 1)", ambient_energy=0.62, fill_energy=0.32)
     s.stele(5.2, 0, "Cammina piano. Loro ti vedono prima che tu veda loro.")
     s.enemy("rogue", 18, 0, zone_half_width=4.0)
     s.enemy("mage", 31, 2)
@@ -450,6 +470,43 @@ def torre():
     s.done()
 
 
+@room
+def title():
+    s = RoomScene.stage("title", "res://ui/title.gd")
+    s.outside(-17, (12, 2.6, -1.5), (12, 5, -2))
+    s.shore(-20, 80)
+    s.block("Riva", -14, 0, 30, 3)
+    s.knight(12.4, 0, -0.6)
+    forest(s, -18, 46, [(-2, 24)], 90, 0.9)
+    s.put("camp", 15.4, 0, -1.7)
+    s.fire(15.4, 0.5, -1.5, 2.2, 7, True)
+    s.put("graves", 6.0, 0, -2.2, 0, 0.8)
+    s.put("war_banner", 18.8, 0, -2.6, 16, 0.9)
+    s.put("pier_broken", 21.6, -0.9, -6.6, 0, 0.9)
+    s.put("king_fallen", 24.5, -1.0, -7.5, -20, 0.6)
+    s.save("ui/title.tscn")
+
+
+@room
+def ending():
+    s = RoomScene.stage("ending", "res://ui/ending.gd")
+    s.outside(-26, (6, 3, -1.5))
+    s.block("Riva", -26, 0, 17, 3)
+    s.shore(-46, 40)
+    s.block("Sponda", 8, -2, 6, 2, z=-1.5)
+    s.knight(5.2, 0, 0)
+    s.put("castle_portal", -9.0, 0, -3.2, 0, 0.95)
+    s.put("rampart", -20.5, 0, -3.6, 0, 1.0)
+    s.put("war_banner", -1.8, 0, -2.6, 14, 1.0)
+    s.put("king_fallen", 15.5, -2.2, -7.5, -24, 0.55)
+    s.put("graves", 1.4, 0, -2.2, 0, 0.7)
+    for x in (-12.6, -5.2):
+        s.put("res://world/crypt/brazier.tscn", x, 0, -2.2, group="Lights")
+    s.layer("Sottobosco", "Scenery", ["Rock_3_M", "Rock_3_K", "Bush_2_A"], (-14, -6.5, 24, 2.4), 12, [], (0.7, 1.3), "forest_near", 95, -0.6)
+    s.layer("PrimoPiano", "Scenery", ["Grass_2_A", "Grass_1_A"], (-16, 4.5, 44, 2), 70, [], (1.2, 2.2), "silhouette", 96, -1.9, False)
+    s.save("ui/ending.tscn")
+
+
 for name in sys.argv[1:] or ROOMS:
     ROOMS[name]()
-    print("rooms/%s.tscn" % name)
+    print(name)

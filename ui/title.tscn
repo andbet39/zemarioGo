@@ -1,0 +1,165 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/title.gd" id="r0"]
+[ext_resource type="PackedScene" path="res://world/scenery/backdrop.tscn" id="r1"]
+[ext_resource type="PackedScene" path="res://world/scenery/fireflies.tscn" id="r2"]
+[ext_resource type="PackedScene" path="res://world/scenery/falling_leaves.tscn" id="r3"]
+[ext_resource type="Script" path="res://world/scenery/shore.gd" id="r4"]
+[ext_resource type="PackedScene" path="res://world/terrain_block.tscn" id="r5"]
+[ext_resource type="Script" path="res://visual/character_visual.gd" id="r6"]
+[ext_resource type="PackedScene" path="res://KayKit_Adventurers_2.0_FREE/Characters/gltf/Knight.glb" id="r7"]
+[ext_resource type="Script" path="res://world/scenery/forest_layer.gd" id="r8"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Tree_4_B_Color1.gltf" id="r9"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Tree_4_C_Color1.gltf" id="r10"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Tree_3_C_Color1.gltf" id="r11"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Tree_4_A_Color1.gltf" id="r12"]
+[ext_resource type="Material" path="res://world/scenery/materials/forest_near.tres" id="r13"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Tree_3_A_Color1.gltf" id="r14"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Tree_3_B_Color1.gltf" id="r15"]
+[ext_resource type="Material" path="res://world/scenery/materials/forest_ember.tres" id="r16"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Tree_Bare_1_A_Color1.gltf" id="r17"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Tree_Bare_2_A_Color1.gltf" id="r18"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Tree_Bare_2_C_Color1.gltf" id="r19"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Bush_3_A_Color1.gltf" id="r20"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Bush_4_A_Color1.gltf" id="r21"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Rock_3_M_Color1.gltf" id="r22"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Bush_2_A_Color1.gltf" id="r23"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Rock_3_K_Color1.gltf" id="r24"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Grass_2_A_Color1.gltf" id="r25"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Grass_1_A_Color1.gltf" id="r26"]
+[ext_resource type="Material" path="res://world/scenery/materials/silhouette.tres" id="r27"]
+[ext_resource type="PackedScene" path="res://assets/world/camp.glb" id="r28"]
+[ext_resource type="PackedScene" path="res://world/scenery/fire.tscn" id="r29"]
+[ext_resource type="PackedScene" path="res://assets/world/graves.glb" id="r30"]
+[ext_resource type="PackedScene" path="res://assets/world/war_banner.glb" id="r31"]
+[ext_resource type="PackedScene" path="res://assets/crypt/pier_broken.glb" id="r32"]
+[ext_resource type="PackedScene" path="res://assets/crypt/king_fallen.glb" id="r33"]
+
+[node name="Title" type="Node3D"]
+script = ExtResource("r0")
+
+[node name="Terrain" type="Node3D" parent="."]
+
+[node name="Scenery" type="Node3D" parent="."]
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Backdrop" parent="." instance=ExtResource("r1")]
+position = Vector3(-17, 0, 0)
+
+[node name="Fireflies" parent="." instance=ExtResource("r2")]
+position = Vector3(12, 2.6, -1.5)
+
+[node name="FallingLeaves" parent="." instance=ExtResource("r3")]
+position = Vector3(12, 5, -2)
+
+[node name="Shore" type="MeshInstance3D" parent="Scenery"]
+position = Vector3(-20, -0.35, -3)
+script = ExtResource("r4")
+width = 80.0
+depth = 13.0
+
+[node name="Riva" parent="Terrain" instance=ExtResource("r5")]
+position = Vector3(-14, 0, 0)
+cells = Vector2i(30, 3)
+
+[node name="Knight" type="Node3D" parent="."]
+position = Vector3(12.4, 0, -0.6)
+script = ExtResource("r6")
+model = ExtResource("r7")
+
+[node name="Camera" type="Camera3D" parent="."]
+position = Vector3(8, 5, 22)
+fov = 30.0
+physics_interpolation_mode = 2
+
+[node name="Alberi" type="Node3D" parent="Scenery"]
+position = Vector3(0, -0.9, 0)
+script = ExtResource("r8")
+models = Array[PackedScene]([ExtResource("r9"), ExtResource("r10"), ExtResource("r11"), ExtResource("r12")])
+area = Rect2(-18, -13, 64, 6)
+count = 20
+clearings = Array[Vector2]([Vector2(-2, 24)])
+scale_range = Vector2(0.95, 1.35)
+material = ExtResource("r13")
+random_seed = 90
+cast_shadow = true
+
+[node name="AlberiDiBrace" type="Node3D" parent="Scenery"]
+position = Vector3(0, -0.7, 0)
+script = ExtResource("r8")
+models = Array[PackedScene]([ExtResource("r14"), ExtResource("r15"), ExtResource("r11")])
+area = Rect2(-18, -10, 64, 4)
+count = 8
+clearings = Array[Vector2]([Vector2(-2, 24)])
+scale_range = Vector2(0.9, 1.25)
+material = ExtResource("r16")
+random_seed = 91
+cast_shadow = true
+
+[node name="AlberiSpogli" type="Node3D" parent="Scenery"]
+position = Vector3(0, -0.7, 0)
+script = ExtResource("r8")
+models = Array[PackedScene]([ExtResource("r17"), ExtResource("r18"), ExtResource("r19")])
+area = Rect2(-18, -9, 64, 5)
+count = 10
+clearings = Array[Vector2]([Vector2(-2, 24)])
+scale_range = Vector2(1.1, 1.7)
+material = ExtResource("r13")
+random_seed = 92
+cast_shadow = true
+
+[node name="Sottobosco" type="Node3D" parent="Scenery"]
+position = Vector3(0, -0.45, 0)
+script = ExtResource("r8")
+models = Array[PackedScene]([ExtResource("r20"), ExtResource("r21"), ExtResource("r22"), ExtResource("r23"), ExtResource("r24")])
+area = Rect2(-18, -6.5, 64, 2.6)
+count = 48
+clearings = Array[Vector2]([])
+scale_range = Vector2(0.7, 1.5)
+material = ExtResource("r13")
+random_seed = 93
+cast_shadow = true
+
+[node name="PrimoPiano" type="Node3D" parent="Scenery"]
+position = Vector3(0, -1.7, 0)
+script = ExtResource("r8")
+models = Array[PackedScene]([ExtResource("r25"), ExtResource("r26")])
+area = Rect2(-18, 4.5, 64, 2)
+count = 140
+clearings = Array[Vector2]([])
+scale_range = Vector2(1.4, 2.6)
+material = ExtResource("r27")
+random_seed = 94
+cast_shadow = false
+
+[node name="Camp0" parent="Scenery" instance=ExtResource("r28")]
+position = Vector3(15.4, 0, -1.7)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Lume0" parent="Lights" instance=ExtResource("r29")]
+position = Vector3(15.4, 0.5, -1.5)
+energy = 2.2
+reach = 7.0
+flame = true
+
+[node name="Graves0" parent="Scenery" instance=ExtResource("r30")]
+position = Vector3(6, 0, -2.2)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(0.8, 0.8, 0.8)
+
+[node name="WarBanner0" parent="Scenery" instance=ExtResource("r31")]
+position = Vector3(18.8, 0, -2.6)
+rotation_degrees = Vector3(0, 16, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="PierBroken0" parent="Scenery" instance=ExtResource("r32")]
+position = Vector3(21.6, -0.9, -6.6)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="KingFallen0" parent="Scenery" instance=ExtResource("r33")]
+position = Vector3(24.5, -1, -7.5)
+rotation_degrees = Vector3(0, -20, 0)
+scale = Vector3(0.6, 0.6, 0.6)

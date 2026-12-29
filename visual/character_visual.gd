@@ -148,6 +148,11 @@ func clear(slot: StringName) -> void:
 		_slots.erase(slot)
 
 
+## Si gira verso un angolo qualsiasi: PI guarda il lago.
+func turn_to(yaw: float) -> void:
+	_target_yaw = yaw
+
+
 func set_facing(direction: int) -> void:
 	_target_yaw = 0.0 if frontal else direction * PI / 2.0
 

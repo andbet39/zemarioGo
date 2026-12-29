@@ -335,8 +335,8 @@ fill = NodePath("../Backdrop/Fill")
 sun = NodePath("../Backdrop/Sun")
 seconds = 0.05
 ambient_color = Color(0.17, 0.2, 0.44, 1)
-ambient_energy = 0.5
-fill_energy = 0.3
+ambient_energy = 0.62
+fill_energy = 0.32
 
 [node name="Zona" type="CollisionShape3D" parent="Aria"]
 shape = SubResource("air")
