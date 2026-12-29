@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Uso: tools/blender/build.sh            rigenera tutti i pezzi di make_crypt.py, make_world.py e make_faro.py e li importa
+# Uso: tools/blender/build.sh            rigenera tutti i pezzi di make_crypt.py, make_world.py, make_faro.py e make_realm.py e li importa
 #      tools/blender/build.sh tower gate solo quelli
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -10,7 +10,7 @@ run() {
 }
 export -f run; export BLENDER
 pieces() { grep -oE '(Piece|new)\("[a-z_]+"' "tools/blender/$1" | cut -d'"' -f2; }
-for script in make_crypt.py make_world.py make_faro.py; do
+for script in make_crypt.py make_world.py make_faro.py make_realm.py; do
 	for piece in $(pieces "$script"); do
 		if [ $# -eq 0 ] || [[ " $* " == *" $piece "* ]]; then echo "$script $piece"; fi
 	done

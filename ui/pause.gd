@@ -7,6 +7,10 @@ const PAD_CONTROLS := "gamepad:  levetta  ·  A  ·  X  ·  Y"
 
 var resume_button: Button
 var title_button: Button
+## Verso la mappa del regno, accanto a un fuoco.
+var travel_button: Button
+## Verso la mappa del regno, da dentro una missione.
+var leave_button: Button
 
 var _menu: Menu
 var _options: Options
@@ -31,6 +35,11 @@ func _ready() -> void:
 	_menu.position = Vector2(80, 190)
 	add_child(_menu)
 	resume_button = _menu.add("Riprendi", _close)
+	var mission := Places.of_room(RoomManager.current_room.scene_file_path)
+	travel_button = _menu.add("Viaggia", _go_to_realm)
+	travel_button.visible = mission == "" and Places.can_travel("regno") and RoomManager.near_fire()
+	leave_button = _menu.add("Lascia la missione", _go_to_realm)
+	leave_button.visible = mission != ""
 	_menu.add("Opzioni", _open_options)
 	title_button = _menu.add("Torna al titolo", _leave)
 
@@ -40,6 +49,17 @@ func _ready() -> void:
 	_options.closed.connect(_close_options)
 	add_child(_options)
 
+	# La mappa delle stanze e le faville riguardano il vecchio mondo.
+	if mission == "":
+		_add_map()
+	_add_controls()
+	add_child(ScreenButton.new())
+
+	_menu.focus_first()
+	Sound.play(&"ui_accept", -8.0, 0.0)
+
+
+func _add_map() -> void:
 	var map := WorldMap.new()
 	map.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
 	map.offset_left = -WorldMap.SIZE.x * WorldMap.CELL - 60
@@ -53,6 +73,8 @@ func _ready() -> void:
 	found.offset_top = map.offset_top + WorldMap.SIZE.y * WorldMap.CELL + 26
 	add_child(found)
 
+
+func _add_controls() -> void:
 	var controls := Label.new()
 	controls.visible = not RoomManager.touch.in_use
 	controls.text = CONTROLS + "\n" + PAD_CONTROLS
@@ -62,10 +84,6 @@ func _ready() -> void:
 	controls.offset_left = 84
 	controls.offset_top = -96
 	add_child(controls)
-	add_child(ScreenButton.new())
-
-	_menu.focus_first()
-	Sound.play(&"ui_accept", -8.0, 0.0)
 
 
 func _input(event: InputEvent) -> void:
@@ -79,6 +97,11 @@ func _input(event: InputEvent) -> void:
 
 func _close() -> void:
 	RoomManager.resume()
+
+
+func _go_to_realm() -> void:
+	RoomManager.resume()
+	RoomManager.open_realm()
 
 
 func _leave() -> void:

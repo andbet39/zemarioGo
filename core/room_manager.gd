@@ -13,6 +13,8 @@ const SCREEN_FADE_SECONDS := 0.7
 ## Dopo la morte si guarda l'eroe cadere, poi cala il velo.
 const DEATH_SECONDS := 0.9
 const ARRIVAL_SAFE_SECONDS := 0.5
+## Da quanto lontano un fuoco acceso permette di viaggiare.
+const FIRE_REACH := 2.0
 
 const FIRST_HINT := "Muoviti con A e D, salta con Spazio (levetta e A sul gamepad)"
 const FIRST_TOUCH_HINT := "Muoviti con le frecce, salta con la freccia in su"
@@ -24,7 +26,7 @@ var hero: Hero
 var camera: SideCamera
 var hud: Hud
 var transitioning := false
-## Schermata al posto della partita: titolo, prologo o finale.
+## Schermata al posto della partita: titolo, prologo, mappa del regno o finale.
 var screen: Node
 var pause_menu: PauseMenu
 ## Tasti a schermo, per chi gioca con le dita.
@@ -321,6 +323,32 @@ func finish() -> void:
 		return
 	GameState.save_game()
 	await show_screen("res://ui/ending.tscn")
+
+
+## La mappa del regno. La partita resta com'è: si riprende dall'ultimo fuoco o si va altrove.
+func open_realm() -> void:
+	if transitioning:
+		return
+	GameState.save_game()
+	await show_screen("res://ui/realm_map.tscn")
+
+
+## Va in un luogo della mappa. Da lì si riparte anche chiudendo il gioco.
+func travel(id: String) -> void:
+	if transitioning or not Places.can_travel(id):
+		return
+	var place: Dictionary = Places.LIST[id]
+	GameState.set_flag("seen/" + id)
+	GameState.set_checkpoint(place.room, place.entry)
+	await go_to(place.room, place.entry, true)
+
+
+## Vero se l'eroe è accanto a un fuoco acceso.
+func near_fire() -> bool:
+	if current_room == null or hero == null:
+		return false
+	return current_room.find_children("*", "Checkpoint", true, false).any(func(fire: Checkpoint) -> bool:
+		return fire.is_lit and fire.global_position.distance_to(hero.global_position) < FIRE_REACH)
 
 
 func show_title() -> void:

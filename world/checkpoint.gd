@@ -4,6 +4,7 @@ extends Area3D
 
 const GATHER := preload("res://visual/fx/gather.tscn")
 const LIT_ENERGY := 3.6
+const HINT_TRAVEL := "In pausa, accanto al fuoco, puoi viaggiare"
 
 @export var entry_id := "checkpoint"
 
@@ -33,6 +34,9 @@ func _touched(hero: Hero) -> void:
 	if not is_lit:
 		_kindle()
 		RoomManager.hud.show_hint("Il fuoco ti ricorda: ripartirai da qui")
+	# Finché c'è un'avventura mai vista, il fuoco dice come arrivarci.
+	if Places.first_new() != "":
+		RoomManager.hud.show_hint(HINT_TRAVEL)
 
 
 ## Cura e fa ripartire da qui.

@@ -1,5 +1,5 @@
 extends Node
-## Immagini delle schermate. Argomenti: prefisso, poi title, options, pause, touch (tasti a schermo), ending, night (con il Re sconfitto).
+## Immagini delle schermate. Argomenti: prefisso, poi title, options, pause, touch (tasti a schermo), ending, night (con il Re sconfitto), realm e realm_lit (la mappa, prima e dopo il faro).
 
 
 func _ready() -> void:
@@ -20,6 +20,11 @@ func _ready() -> void:
 				await get_tree().create_timer(0.5).timeout
 				RoomManager.pause()
 				await _save(args[0], shot, 0.5)
+			"realm", "realm_lit":
+				for id in ["sword", "hammer", "boss", "notte"] + (["seen/faro", "faro/acceso"] if shot == "realm_lit" else []):
+					GameState.set_flag(id)
+				await RoomManager.open_realm()
+				await _save(args[0], shot, 1.0)
 			"touch":
 				for id in ["sword", "hammer"]:
 					GameState.set_flag(id)
