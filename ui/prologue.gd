@@ -14,6 +14,16 @@ const FADE_SECONDS := 1.1
 var _over := false
 
 
+## Le righe da mostrare.
+func lines() -> Array[String]:
+	return Array(LINES, TYPE_STRING, "", null)
+
+
+## Dove si va quando sono finite.
+func proceed() -> void:
+	RoomManager.start_new_game()
+
+
 func _ready() -> void:
 	Sound.music(&"", 1.5)
 	var back := ColorRect.new()
@@ -27,7 +37,7 @@ func _ready() -> void:
 	add_child(column)
 	var tween := create_tween()
 	tween.tween_interval(0.5)
-	for text: String in LINES:
+	for text: String in lines():
 		var label := Label.new()
 		label.text = text
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -53,4 +63,4 @@ func skip() -> void:
 	# Se la schermata sta ancora comparendo si aspetta che abbia finito.
 	while RoomManager.transitioning:
 		await get_tree().process_frame
-	RoomManager.start_new_game()
+	proceed()

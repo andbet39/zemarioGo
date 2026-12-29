@@ -325,6 +325,13 @@ func finish() -> void:
 	await show_screen("res://ui/ending.tscn")
 
 
+## Il mattino non è venuto: da qui in poi il mondo è di notte.
+func start_night() -> void:
+	GameState.set_flag("notte")
+	GameState.set_checkpoint("res://rooms/bosco.tscn", "checkpoint")
+	await respawn()
+
+
 ## La mappa del regno. La partita resta com'è: si riprende dall'ultimo fuoco o si va altrove.
 func open_realm() -> void:
 	if transitioning:

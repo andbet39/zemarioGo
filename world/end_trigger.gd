@@ -1,6 +1,6 @@
 class_name EndTrigger
 extends Area3D
-## Oltre l'ultimo cancello la storia finisce.
+## Oltre l'ultimo cancello la storia finisce. Di notte è già finita: da qui si guarda il regno.
 
 
 func _ready() -> void:
@@ -9,4 +9,7 @@ func _ready() -> void:
 	monitorable = false
 	body_entered.connect(func(body: Node3D) -> void:
 		if body is Hero and (body as Hero).is_alive():
-			RoomManager.finish())
+			if Backdrop.is_night():
+				RoomManager.open_realm()
+			else:
+				RoomManager.finish())
