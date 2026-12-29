@@ -9,20 +9,30 @@ const THICKNESS := 0.75
 const STEPS := 14
 const COLOR := Color(1.0, 0.95, 0.86)
 
+## Resta sempre in vita: se sparisse con l'ultima scia, il browser ricompilerebbe il programma a ogni fendente.
+static var look := _look()
+
 
 func _ready() -> void:
 	mesh = _arc()
+	var material: StandardMaterial3D = look.duplicate()
+	material_override = material
+	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var tween := create_tween()
+	tween.tween_property(material, "albedo_color:a", 0.0, SECONDS).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tween.tween_callback(queue_free)
+
+
+static func _look() -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material.disable_fog = true
 	material.vertex_color_use_as_albedo = true
-	material_override = material
-	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var tween := create_tween()
-	tween.tween_property(material, "albedo_color:a", 0.0, SECONDS).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-	tween.tween_callback(queue_free)
+	# Senza chiederlo, un materiale mai disegnato non tiene in vita nessun programma.
+	material.get_rid()
+	return material
 
 
 ## Falce sottile in coda e larga in testa.

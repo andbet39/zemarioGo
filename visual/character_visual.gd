@@ -32,6 +32,9 @@ var base := &"Idle_A"
 var frontal := false
 
 static var _library: AnimationLibrary
+## Sempre gli stessi: quando sparisce l'ultimo materiale di un tipo, il browser ne ricompila il programma al colpo dopo.
+static var _flash := _white(0.75)
+static var _unseen := _white(0.0)
 
 var _root: Node3D
 var _tree: AnimationTree
@@ -95,7 +98,7 @@ func _build() -> void:
 	_tree.active = true
 	set_base(base)
 	# Un lampo invisibile all'avvio: prepara la scheda grafica, così il primo colpo non fa scatti.
-	_set_overlay(_white(0.0))
+	_set_overlay(_unseen)
 	_flash_left = FLASH_SECONDS
 
 
@@ -182,7 +185,7 @@ func set_paused(paused: bool) -> void:
 
 ## Lampo bianco, per i colpi subiti.
 func flash() -> void:
-	_set_overlay(_white(0.75))
+	_set_overlay(_flash)
 	_flash_left = FLASH_SECONDS
 
 

@@ -155,6 +155,29 @@ func _setup() -> void:
 	add_child(visual)
 
 
+## Il lampo e la scia della spada usano sempre lo stesso materiale: quando l'ultimo sparisce, il browser
+## ributta via il programma grafico e al colpo dopo lo rifà, con uno scatto.
+func test_flash_keeps_its_material() -> void:
+	_setup()
+	await frames(20)
+	var mesh: MeshInstance3D = visual.find_children("*", "MeshInstance3D", true, false)[0]
+	visual.flash()
+	var first: int = mesh.material_overlay.get_instance_id()
+	await frames(20)
+	check(mesh.material_overlay == null, "il lampo è finito")
+	check(is_instance_id_valid(first), "il materiale resta pronto")
+	visual.flash()
+	eq(mesh.material_overlay.get_instance_id(), first, "ed è lo stesso")
+
+
+func test_slash_keeps_its_look_ready() -> void:
+	var slash: MeshInstance3D = load("res://visual/fx/slash.tscn").instantiate()
+	add_child(slash)
+	var look: Variant = slash.get_script().get(&"look")
+	check(look is StandardMaterial3D, "un modello di materiale che non sparisce mai")
+	check(slash.material_override != look, "ognuna sbiadisce per conto suo")
+
+
 func _overlays() -> int:
 	var count := 0
 	for mesh: MeshInstance3D in visual.find_children("*", "MeshInstance3D", true, false):
