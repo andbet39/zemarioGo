@@ -22,6 +22,7 @@ IRON = (7, 1)
 GOLD = (4, 1)
 WOOD = (5, 1)
 LEATHER = (6, 1)
+ROSE = (0, 1)
 
 
 class Builder:
@@ -124,6 +125,21 @@ def hammer():
     return b.build("hammer")
 
 
+def heart():
+    """Cuore largo 0,6 con l'origine al centro. Rosa e non rosso acceso, che è riservato al mantello."""
+    outline = []
+    for i in range(20):
+        t = math.tau * (i + 0.5) / 20
+        x = 16 * math.sin(t) ** 3
+        z = 13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)
+        outline.append((x / 54, (z + 2.5) / 54))
+    b = Builder()
+    b.loft([[(x * k, y, z * k) for x, z in outline] for y, k in
+            ((-0.15, 0.55), (-0.11, 0.85), (-0.04, 1.0), (0.04, 1.0), (0.11, 0.85), (0.15, 0.55))],
+           ROSE, light=0.02, dark=0.3)
+    return b.build("heart")
+
+
 def export(obj):
     OUT.mkdir(parents=True, exist_ok=True)
     bpy.ops.object.select_all(action="DESELECT")
@@ -137,4 +153,5 @@ def export(obj):
 if __name__ == "__main__":
     for old in list(bpy.data.objects):
         bpy.data.objects.remove(old)
-    export(hammer())
+    for prop in (hammer, heart):
+        export(prop())

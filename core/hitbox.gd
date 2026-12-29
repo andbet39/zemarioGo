@@ -12,7 +12,6 @@ var _struck: Array[Hurtbox] = []
 
 
 func _init() -> void:
-	collision_layer = 0
 	monitorable = false
 
 

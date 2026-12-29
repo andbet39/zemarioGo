@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://enemies/enemy.tscn" id="1"]
+[ext_resource type="Script" path="res://enemies/minion.gd" id="2"]
+[ext_resource type="PackedScene" path="res://KayKit_Skeletons_1.1_FREE/characters/gltf/Skeleton_Minion.glb" id="3"]
+
+[node name="Minion" instance=ExtResource("1")]
+script = ExtResource("2")
+
+[node name="Visual" parent="."]
+model = ExtResource("3")

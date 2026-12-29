@@ -2,8 +2,8 @@
 
 [ext_resource type="PackedScene" path="res://world/scenery/backdrop.tscn" id="r0"]
 [ext_resource type="PackedScene" path="res://world/terrain_block.tscn" id="r1"]
-[ext_resource type="Script" path="res://world/scenery/forest_layer.gd" id="r2"]
-[ext_resource type="Script" path="res://world/scenery/shore.gd" id="r3"]
+[ext_resource type="Script" path="res://world/scenery/shore.gd" id="r2"]
+[ext_resource type="Script" path="res://world/scenery/forest_layer.gd" id="r3"]
 [ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Tree_4_B_Color1.gltf" id="r4"]
 [ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Tree_4_C_Color1.gltf" id="r5"]
 [ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Tree_3_C_Color1.gltf" id="r6"]
@@ -43,8 +43,9 @@
 [ext_resource type="PackedScene" path="res://world/scenery/window_light.tscn" id="r40"]
 [ext_resource type="PackedScene" path="res://world/scenery/falling_leaves.tscn" id="r41"]
 [ext_resource type="PackedScene" path="res://world/scenery/fireflies.tscn" id="r42"]
-[ext_resource type="PackedScene" path="res://hero/hero.tscn" id="r43"]
-[ext_resource type="Script" path="res://hero/side_camera.gd" id="r44"]
+[ext_resource type="PackedScene" path="res://enemies/minion.tscn" id="r43"]
+[ext_resource type="PackedScene" path="res://hero/hero.tscn" id="r44"]
+[ext_resource type="Script" path="res://hero/side_camera.gd" id="r45"]
 
 [sub_resource type="BoxShape3D" id="crypt_box"]
 size = Vector3(34, 24, 6)
@@ -118,13 +119,13 @@ style = 1
 
 [node name="Shore" type="MeshInstance3D" parent="Forest"]
 position = Vector3(-14, -0.35, -3)
-script = ExtResource("r3")
+script = ExtResource("r2")
 width = 110.0
 depth = 13.0
 
 [node name="Alberi" type="Node3D" parent="Forest"]
 position = Vector3(0, -0.9, 0)
-script = ExtResource("r2")
+script = ExtResource("r3")
 models = Array[PackedScene]([ExtResource("r4"), ExtResource("r5"), ExtResource("r6"), ExtResource("r7")])
 area = Rect2(-12, -13, 66, 7)
 count = 24
@@ -136,7 +137,7 @@ cast_shadow = true
 
 [node name="AlberiDiBrace" type="Node3D" parent="Forest"]
 position = Vector3(0, -0.7, 0)
-script = ExtResource("r2")
+script = ExtResource("r3")
 models = Array[PackedScene]([ExtResource("r9"), ExtResource("r10"), ExtResource("r6")])
 area = Rect2(-10, -10, 64, 4)
 count = 9
@@ -148,7 +149,7 @@ cast_shadow = true
 
 [node name="AlberiSpogli" type="Node3D" parent="Forest"]
 position = Vector3(0, -0.7, 0)
-script = ExtResource("r2")
+script = ExtResource("r3")
 models = Array[PackedScene]([ExtResource("r12"), ExtResource("r13"), ExtResource("r14")])
 area = Rect2(-6, -9, 58, 5)
 count = 9
@@ -160,7 +161,7 @@ cast_shadow = true
 
 [node name="Sottobosco" type="Node3D" parent="Forest"]
 position = Vector3(0, -0.45, 0)
-script = ExtResource("r2")
+script = ExtResource("r3")
 models = Array[PackedScene]([ExtResource("r15"), ExtResource("r16"), ExtResource("r17"), ExtResource("r18"), ExtResource("r19")])
 area = Rect2(-10, -6.5, 62, 3)
 count = 46
@@ -172,7 +173,7 @@ cast_shadow = true
 
 [node name="PrimoPiano" type="Node3D" parent="Forest"]
 position = Vector3(0, -1.7, 0)
-script = ExtResource("r2")
+script = ExtResource("r3")
 models = Array[PackedScene]([ExtResource("r20"), ExtResource("r21")])
 area = Rect2(-6, 4.5, 58, 2)
 count = 130
@@ -419,13 +420,21 @@ position = Vector3(23, 4.5, -2)
 [node name="Fireflies" parent="." instance=ExtResource("r42")]
 position = Vector3(23, 2.2, -1.5)
 
-[node name="Hero" parent="." instance=ExtResource("r43")]
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="MinionBosco" parent="Enemies" instance=ExtResource("r43")]
+position = Vector3(27, 0.05, 0)
+
+[node name="MinionCripta" parent="Enemies" instance=ExtResource("r43")]
+position = Vector3(60, 0.05, 0)
+
+[node name="Hero" parent="." instance=ExtResource("r44")]
+position = Vector3(3, 0.05, 0)
 has_sword = true
 has_hammer = true
-position = Vector3(3, 0.05, 0)
 
 [node name="Camera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
-script = ExtResource("r44")
+script = ExtResource("r45")
 target = NodePath("../Hero")
 bounds = Rect2(-2, -5, 88, 22)
 
