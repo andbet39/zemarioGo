@@ -31,12 +31,12 @@ func _draw() -> void:
 	if GameState.has_flag("sword"):
 		_line([Vector2(x - 8, 24), Vector2(x + 11, 5)], 5.0, STEEL)
 		_line([Vector2(x - 9, 15), Vector2(x + 1, 25)], 4.0, BRONZE)
-		_text(Vector2(x + 14, 26), "J")
+		_text(Vector2(x + 14, 26), TouchPad.words("J", ""))
 		x += 52.0
 	if GameState.has_flag("hammer"):
 		_line([Vector2(x - 9, 27), Vector2(x + 7, 8)], 4.0, BRONZE)
 		_line([Vector2(x - 2, 2), Vector2(x + 13, 15)], 11.0, STEEL)
-		_text(Vector2(x + 18, 26), "K")
+		_text(Vector2(x + 18, 26), TouchPad.words("K", ""))
 		x += 58.0
 	if embers > 0:
 		var s := 1.0 + _pop * 0.6

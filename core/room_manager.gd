@@ -13,6 +13,7 @@ const DEATH_SECONDS := 0.9
 const ARRIVAL_SAFE_SECONDS := 0.5
 
 const FIRST_HINT := "Muoviti con A e D, salta con Spazio (levetta e A sul gamepad)"
+const FIRST_TOUCH_HINT := "Muoviti con le frecce, salta con la freccia in su"
 
 var start_room := "res://rooms/radura.tscn"
 
@@ -24,6 +25,8 @@ var transitioning := false
 ## Schermata al posto della partita: titolo, prologo o finale.
 var screen: Node
 var pause_menu: PauseMenu
+## Tasti a schermo, per chi gioca con le dita.
+var touch: TouchPad
 
 var _veil: ColorRect
 var _scenes: Dictionary[String, PackedScene] = {}
@@ -43,6 +46,17 @@ func _ready() -> void:
 	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_veil.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(_veil)
+	touch = TouchPad.new()
+	add_child(touch)
+	if OS.has_feature("web"):
+		get_tree().root.size_changed.connect(_fit_resolution)
+		touch.changed.connect(_fit_resolution)
+		_fit_resolution()
+
+
+## Nel browser il mondo si disegna con meno punti sugli schermi molto fitti; scritte e tasti restano nitidi.
+func _fit_resolution() -> void:
+	get_tree().root.scaling_3d_scale = Settings.render_scale(DisplayServer.window_get_size().y, DisplayServer.is_touchscreen_available())
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -80,6 +94,7 @@ func reset() -> void:
 	_veil.modulate.a = 0.0
 	resume()
 	_last_title = ""
+	touch.in_use = false
 	_drop_screen()
 	_drop_game()
 
@@ -110,7 +125,7 @@ func start_new_game() -> void:
 	_last_title = ""
 	await go_to(start_room, START_ENTRY, true)
 	if hud != null:
-		hud.show_hint(FIRST_HINT)
+		hud.show_hint(TouchPad.words(FIRST_HINT, FIRST_TOUCH_HINT))
 
 
 ## Riprende dall'ultimo checkpoint, con la vita piena.

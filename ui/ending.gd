@@ -53,7 +53,7 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Chi arriva correndo ha ancora le dita sui tasti: all'inizio non si salta nulla.
-	if _time > 2.0 and (event.is_action_pressed("ui_accept") or event.is_action_pressed("pause")):
+	if _time > 2.0 and (event.is_action_pressed("ui_accept") or event.is_action_pressed("pause") or event is InputEventScreenTouch and event.pressed):
 		skip()
 
 

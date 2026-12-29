@@ -6,6 +6,9 @@ const NIGHT_SUN := 0.55
 const MOONLIGHT := Color(0.46, 0.58, 1.0)
 const NIGHT_FILL := Color(0.4, 0.5, 1.0)
 const NIGHT_FOG := Color(0.07, 0.09, 0.26)
+## Nel browser non c'è la nebbia che si accende al sole: la imita quella semplice, più densa e calda.
+const WEB_FOG := Color(0.62, 0.25, 0.34)
+const WEB_FOG_DENSITY := 0.0095
 const NIGHT_AMBIENT := Color(0.24, 0.3, 0.7)
 
 ## Da 0 (tramonto) a 1 (notte).
@@ -19,6 +22,19 @@ var _day := {}
 @onready var _sun: DirectionalLight3D = $Sun
 @onready var _fill: DirectionalLight3D = $Fill
 @onready var _world: WorldEnvironment = $WorldEnvironment
+
+
+func _ready() -> void:
+	if is_simple_renderer():
+		_world.environment = _world.environment.duplicate()
+		_world.environment.volumetric_fog_enabled = false
+		_world.environment.fog_light_color = WEB_FOG
+		_world.environment.fog_density = WEB_FOG_DENSITY
+
+
+## Vero nel browser, dove Godot usa un motore grafico più semplice.
+static func is_simple_renderer() -> bool:
+	return RenderingServer.get_current_rendering_method() == "gl_compatibility"
 
 
 func _exit_tree() -> void:

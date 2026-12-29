@@ -5,13 +5,19 @@ static var path := "user://settings.cfg"
 static var volumes: Dictionary[String, float] = {}
 
 
+## Quanto ridurre il disegno del mondo su uno schermo alto `height` punti: la scheda di un telefono regge meno.
+static func render_scale(height: float, handheld: bool) -> float:
+	return clampf((800.0 if handheld else 1200.0) / maxf(height, 1.0), 0.4, 1.0)
+
+
 static func load_all() -> void:
 	var file := ConfigFile.new()
 	file.load(path)
 	for bus in ["Music", "Effects"]:
 		volumes[bus] = clampf(file.get_value("audio", bus, 1.0), 0.0, 1.0)
 		_apply(bus)
-	if file.get_value("video", "fullscreen", false):
+	# Un browser concede lo schermo intero solo dopo un clic.
+	if not OS.has_feature("web") and file.get_value("video", "fullscreen", false):
 		set_fullscreen(true)
 
 
@@ -23,6 +29,11 @@ static func set_volume(bus: String, value: float) -> void:
 	volumes[bus] = clampf(value, 0.0, 1.0)
 	_apply(bus)
 	_save()
+
+
+## Safari su iPhone non lo permette alle pagine web.
+static func can_go_fullscreen() -> bool:
+	return not OS.has_feature("web") or bool(JavaScriptBridge.eval("!!document.fullscreenEnabled"))
 
 
 static func is_fullscreen() -> bool:

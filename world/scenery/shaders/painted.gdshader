@@ -3,13 +3,14 @@ render_mode diffuse_burley;
 // Terreno e muri: colore dai vertici, con un filo di luce sui bordi.
 
 #include "dusk.gdshaderinc"
+#include "paint.gdshaderinc"
 
 uniform float rim_strength = 0.35;
 
 varying vec3 paint;
 
 void vertex() {
-	paint = pow(COLOR.rgb, vec3(2.2));
+	paint = vertex_paint(COLOR.rgb);
 }
 
 void fragment() {

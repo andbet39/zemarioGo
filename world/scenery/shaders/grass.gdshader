@@ -3,6 +3,7 @@ render_mode cull_disabled, shadows_disabled;
 // Fili d'erba: ondeggiano al vento e si piegano al passaggio dell'eroe.
 
 #include "dusk.gdshaderinc"
+#include "paint.gdshaderinc"
 
 global uniform vec3 hero_position;
 uniform vec3 root_color : source_color = vec3(0.04, 0.10, 0.10);
@@ -23,7 +24,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 color = mix(root_color, tip_color, UV.y) * COLOR.rgb;
+	vec3 color = mix(root_color, tip_color, UV.y) * vertex_factor(COLOR.rgb);
 	ALBEDO = color;
 	BACKLIGHT = color * 0.9;
 	EMISSION = SUN_COLOR * color * smoothstep(0.55, 1.0, UV.y) * 0.8;

@@ -14,6 +14,7 @@ func _ready() -> void:
 		Settings.remember_fullscreen(not Settings.is_fullscreen())
 		_name_screen())
 	_name_screen()
+	_screen.visible = Settings.can_go_fullscreen()
 	add("Indietro", func() -> void: closed.emit())
 
 

@@ -54,6 +54,7 @@ func _ready() -> void:
 	add_child(found)
 
 	var controls := Label.new()
+	controls.visible = not RoomManager.touch.in_use
 	controls.text = CONTROLS + "\n" + PAD_CONTROLS
 	controls.add_theme_font_size_override("font_size", 21)
 	controls.modulate.a = 0.75

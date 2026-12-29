@@ -13,6 +13,11 @@ const HINTS: Dictionary[String, String] = {
 	"hammer": "Martello: premi K (Y sul gamepad)",
 	"heart": "Un cuore in più!",
 }
+const TOUCH_HINTS: Dictionary[String, String] = {
+	"sword": "Spada: tocca il tasto con la lama",
+	"hammer": "Martello: tocca il tasto sopra la spada",
+	"heart": "Un cuore in più!",
+}
 const GATHER := preload("res://visual/fx/gather.tscn")
 
 @export_enum("sword", "hammer", "heart") var item := "sword"
@@ -71,7 +76,7 @@ func _on_body_entered(body: Node3D) -> void:
 	RoomManager.equip_hero()
 	if item == "heart":
 		hero.health.reset()
-	RoomManager.hud.show_hint(HINTS[item])
+	RoomManager.hud.show_hint(TouchPad.words(HINTS[item], TOUCH_HINTS[item]))
 	RoomManager.slow_motion(0.3, 0.55)
 	Sound.play(&"pickup", 0.0, 0.0)
 	_celebrate()

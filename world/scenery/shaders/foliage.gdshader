@@ -4,6 +4,7 @@ render_mode diffuse_burley, cull_disabled;
 // (foglie, corteccia, pietra): qui ogni fascia diventa una nostra sfumatura.
 
 #include "dusk.gdshaderinc"
+#include "paint.gdshaderinc"
 
 uniform vec3 leaf_dark : source_color = vec3(0.03, 0.10, 0.13);
 uniform vec3 leaf_light : source_color = vec3(0.20, 0.40, 0.33);
@@ -27,8 +28,8 @@ void fragment() {
 	float t = 1.0 - fract(v);
 	vec3 rim = SUN_COLOR * sun_rim(NORMAL, VIEW, 3.0) * rim_strength;
 	if (v < 1.0) {
-		ALBEDO = mix(leaf_dark, leaf_light, t) * COLOR.rgb;
-		BACKLIGHT = (leaf_light + SUN_COLOR * 0.25) * translucency * COLOR.rgb;
+		ALBEDO = mix(leaf_dark, leaf_light, t) * vertex_factor(COLOR.rgb);
+		BACKLIGHT = (leaf_light + SUN_COLOR * 0.25) * translucency * vertex_factor(COLOR.rgb);
 	} else if (v < 2.0) {
 		ALBEDO = mix(bark_dark, bark_light, t);
 	} else {

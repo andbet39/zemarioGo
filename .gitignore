@@ -9,3 +9,6 @@ KayKit_*/**/fbx*/
 KayKit_*/**/obj/
 .superpowers/
 __pycache__/
+
+# Versione web esportata
+build/

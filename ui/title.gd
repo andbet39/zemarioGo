@@ -63,9 +63,11 @@ func _build() -> void:
 	continue_button.visible = GameState.has_save()
 	new_button = _menu.add("Nuova partita", _new)
 	_menu.add("Opzioni", _open.bind(true))
-	_menu.add("Esci", func() -> void:
-		Sound.silence()
-		get_tree().quit())
+	# In un browser si chiude la pagina.
+	if not OS.has_feature("web"):
+		_menu.add("Esci", func() -> void:
+			Sound.silence()
+			get_tree().quit())
 
 	_sure = _column(layer, -330)
 	_sure.visible = false

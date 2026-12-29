@@ -1,5 +1,5 @@
 extends Node
-## Immagini delle schermate. Argomenti: prefisso, poi title, options, pause, ending, night (con il Re sconfitto).
+## Immagini delle schermate. Argomenti: prefisso, poi title, options, pause, touch (tasti a schermo), ending, night (con il Re sconfitto).
 
 
 func _ready() -> void:
@@ -20,6 +20,17 @@ func _ready() -> void:
 				await get_tree().create_timer(0.5).timeout
 				RoomManager.pause()
 				await _save(args[0], shot, 0.5)
+			"touch":
+				for id in ["sword", "hammer"]:
+					GameState.set_flag(id)
+				await RoomManager.go_to("res://rooms/bosco.tscn", "", true)
+				RoomManager.touch.in_use = true
+				Input.action_press("move_right")
+				RoomManager.touch._hold(0, "right")
+				await _save(args[0], shot, 0.7)
+				RoomManager.touch._hold(0, "")
+				RoomManager.hud.show_lore("Mille soldati difesero queste mura dalla notte.\nLa notte non venne. Vennero la fame e la noia.")
+				await _save(args[0], "touch_lore", 0.8)
 			"ending", "night":
 				for i in 12:
 					GameState.set_flag("ember/x/%d" % i)

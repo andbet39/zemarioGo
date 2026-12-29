@@ -20,7 +20,19 @@ godot --path .
 | Pausa e mappa | Esc | Start |
 
 Si può anche saltare in testa ai nemici. Il martello rompe scudi e massi crepati.
+Con lo schermo tattile compaiono i tasti semitrasparenti in basso; toccando tastiera o gamepad spariscono.
 Il gioco salva da solo ai bracieri e a ogni oggetto trovato. Ci sono due finali.
+
+### Nel browser
+
+```bash
+tools/web.sh --prova
+```
+
+Esporta il gioco in `build/web/` e lo serve su http://localhost:8060 (Ctrl+C per fermarlo). Con `--wifi` al posto di
+`--prova` si apre anche dal telefono, sulla stessa rete. Servono i modelli di esportazione Web di Godot 4.7.2
+(nell'editor: Editor > Gestisci modelli di esportazione). La cartella funziona su qualsiasi sito, senza impostazioni
+particolari. Nel browser Godot disegna in modo più semplice: niente nebbia volumetrica, al suo posto quella normale.
 
 ## Com'è fatto
 
@@ -55,6 +67,7 @@ Il percorso di Godot e Blender sta in `tools/env.sh`.
 | `tools/test.sh [filtro]` | prove automatiche |
 | `tools/play.sh [--vedi]` | gioca da solo la partita intera; con `--vedi` apre la finestra e segnala gli scatti |
 | `tools/fps.sh res://rooms/x.tscn x,y …` | fotogrammi al secondo in più punti |
+| `tools/web.sh [--prova \| --wifi]` | versione per il browser, con controllo dei pezzi mancanti |
 | `tools/look.sh res://rooms/x.tscn prefisso x,y …` | immagini di una stanza |
 | `tools/routes.sh [stanza …]` | percorre le strade delle stanze |
 | `tools/blender/build.sh [pezzo …]` | rigenera i modelli da `make_crypt.py` e `make_world.py` |

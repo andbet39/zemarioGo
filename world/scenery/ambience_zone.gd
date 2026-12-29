@@ -3,6 +3,9 @@ extends Area3D
 ## Quando l'eroe entra, l'aria cambia: luce ambiente, nebbia e luce di riempimento.
 ## All'uscita tornano i valori di prima.
 
+## Nel browser: quanta della nebbia calda di fuori resta al chiuso.
+const INDOOR_FOG := 0.12
+
 @export var ambient_color := Color(0.2, 0.22, 0.46)
 @export var ambient_energy := 0.5
 @export var haze_density := 0.02
@@ -25,16 +28,21 @@ func _ready() -> void:
 	# Una copia, per non modificare la risorsa condivisa con le altre stanze.
 	world_environment.environment = world_environment.environment.duplicate()
 	var environment := world_environment.environment
-	for property in ["ambient_light_color", "ambient_light_energy", "volumetric_fog_density"]:
+	for property in ["ambient_light_color", "ambient_light_energy", _haze()]:
 		_outside[property] = environment.get(property)
 	_outside_fill = fill.light_energy
 	_outside_haze = sun.light_volumetric_fog_energy
 	body_entered.connect(func(_body: Node3D) -> void: _go({
 		"ambient_light_color": ambient_color,
 		"ambient_light_energy": ambient_energy,
-		"volumetric_fog_density": haze_density,
+		_haze(): INDOOR_FOG if Backdrop.is_simple_renderer() else haze_density,
 	}, fill_energy, 0.0))
 	body_exited.connect(func(_body: Node3D) -> void: _go(_outside, _outside_fill, _outside_haze))
+
+
+## La nebbia che questo motore grafico sa fare.
+func _haze() -> String:
+	return "fog_light_energy" if Backdrop.is_simple_renderer() else "volumetric_fog_density"
 
 
 func _go(air: Dictionary, fill_value: float, sun_haze: float) -> void:

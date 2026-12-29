@@ -33,11 +33,22 @@ func _ready() -> void:
 
 func follow(hero: Hero) -> void:
 	_hero = hero
+	RoomManager.touch.changed.connect(_make_room_for_fingers)
+	_make_room_for_fingers()
 	hero.health.changed.connect(_on_life)
 	hero.hurt.connect(_on_hurt)
 	_on_life(hero.health.points, hero.health.max_points)
 	GameState.flag_set.connect(func(_id: String) -> void: kit.refresh())
 	kit.refresh()
+
+
+## Con i tasti a schermo le iscrizioni si stringono per stare in mezzo.
+func _make_room_for_fingers() -> void:
+	_lore_label.custom_minimum_size.x = 540 if RoomManager.touch.in_use else 760
+	_lore.reset_size()
+	_lore.offset_left = 0.0
+	_lore.offset_right = 0.0
+	kit.queue_redraw()
 
 
 func show_hint(text: String) -> void:
