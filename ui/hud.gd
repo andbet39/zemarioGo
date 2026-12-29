@@ -56,6 +56,10 @@ func show_hint(text: String) -> void:
 	_hint_left = HINT_SECONDS
 
 
+func hide_hint() -> void:
+	_hint_left = 0.0
+
+
 func hint_text() -> String:
 	return _hint_label.text if _hint_left > 0.0 else ""
 

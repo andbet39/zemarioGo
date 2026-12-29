@@ -677,7 +677,7 @@ def lantern_bay():
                 continue
             w, h = 1.16, 2.45
             points = [(-w, 0), (w, 0), (w, h), (-w, h)] if fate > 0.78 else [(-w, 0), (w, 0), (w, h * rnd.uniform(0.3, 0.9)), (rnd.uniform(-0.5, 0.6), h * rnd.uniform(0.2, 0.5)), (-w, h * rnd.uniform(0.5, 1.0))]
-            p.add([Vector((x + a, y0 + b, 0)) for a, b in points], mix(hexes("7f8fd0")[0], hexes("e8d6b4")[0], rnd.uniform(0, 0.3)), "glass")
+            p.add([Vector((x + a, y0 + b, 0)) for a, b in points], mix(hexes("7f8fd0")[0], hexes("e8d6b4")[0], rnd.uniform(0, 0.3)), "pane")
     arch = arch_path(8.0, 3.4, 10)
     p.tube([(q.x, 9.4 + q.y, 0) for q, _ in arch], 0.3, p.pick(VERDIGRIS), 6)
     p.tube([(q.x * 0.86, 9.4 + q.y * 0.82, 0) for q, _ in arch], 0.1, p.pick(GOLD), 5)

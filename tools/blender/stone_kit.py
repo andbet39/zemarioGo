@@ -2,7 +2,7 @@
 
 Coordinate come in Godot: x a destra, y in alto, z verso la telecamera. Ogni faccia ha un colore; alla
 fine si calcola l'ombra negli angoli (occlusione) e la si scrive nei colori dei vertici.
-Un pezzo ha fino a tre strati, che in Godot ricevono materiali diversi: stone, glow (fiamme), glass.
+Un pezzo ha fino a quattro strati, che in Godot ricevono materiali diversi: stone, glow (fiamme), glass, pane (vetro chiaro).
 """
 import math
 import random
@@ -96,7 +96,7 @@ class Piece:
         self.folder = ROOT / "assets" / folder
         self.random = random.Random(seed)
         self.moss = 0.35
-        self.faces = {"stone": [], "glow": [], "glass": []}
+        self.faces = {"stone": [], "glow": [], "glass": [], "pane": []}
         self.stack = [Matrix.Identity(4)]
 
     # --- posizione

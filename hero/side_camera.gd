@@ -15,6 +15,9 @@ const MAX_LAG_FALLING := 1.5
 @export var bounds := Rect2(-1000, -1000, 2000, 2000)
 
 var _center := Vector2.ZERO
+## Quanto è lontana e quanto guarda più in alto del solito: cambia solo nei momenti da guardare.
+var _distance := DISTANCE
+var _lift := 0.0
 var _look_ahead := 0.0
 var _shake_strength := 0.0
 var _shake_seconds := 0.0
@@ -48,6 +51,13 @@ func shake(strength: float, seconds: float) -> void:
 	_shake_left = seconds
 
 
+## Si allontana e si alza piano, per far guardare qualcosa di grande.
+func pull_back(distance: float, lift: float, seconds: float) -> void:
+	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(self, "_distance", distance, seconds)
+	tween.tween_property(self, "_lift", lift, seconds)
+
+
 ## Scuote la telecamera che sta inquadrando `node`, se è una di queste.
 static func shake_from(node: Node, strength: float, seconds: float) -> void:
 	var camera := node.get_viewport().get_camera_3d() as SideCamera
@@ -71,14 +81,14 @@ func view_rect() -> Rect2:
 
 
 func _goal() -> Vector2:
-	return Vector2(target.global_position.x + _look_ahead, target.global_position.y + HEIGHT_OFFSET)
+	return Vector2(target.global_position.x + _look_ahead, target.global_position.y + HEIGHT_OFFSET + _lift)
 
 
 func _apply() -> void:
 	var half := _half_view()
 	_center.x = _clamp_axis(_center.x, bounds.position.x, bounds.end.x, half.x)
 	_center.y = _clamp_axis(_center.y, bounds.position.y, bounds.end.y, half.y)
-	position = Vector3(_center.x, _center.y, DISTANCE)
+	position = Vector3(_center.x, _center.y, _distance)
 	if _shake_left > 0.0:
 		var fade := _shake_strength * _shake_left / _shake_seconds
 		position += Vector3(randf_range(-fade, fade), randf_range(-fade, fade), 0.0)
@@ -92,5 +102,5 @@ func _clamp_axis(value: float, low: float, high: float, half: float) -> float:
 
 func _half_view() -> Vector2:
 	var size := get_viewport().get_visible_rect().size
-	var half_height := DISTANCE * tan(deg_to_rad(fov / 2.0))
+	var half_height := _distance * tan(deg_to_rad(fov / 2.0))
 	return Vector2(half_height * size.x / size.y, half_height)

@@ -1,7 +1,7 @@
 extends TestCase
 ## Le regole che ogni stanza vera deve rispettare.
 
-const ROOMS := ["radura", "bosco", "passo", "d1", "d2", "d3", "torre", "mura", "cripta", "faro_scogliera", "faro_scala"]
+const ROOMS := ["radura", "bosco", "passo", "d1", "d2", "d3", "torre", "mura", "cripta", "faro_scogliera", "faro_scala", "faro_lanterna"]
 const ONE_WAY := ["d3#from_d3"]
 
 
@@ -67,7 +67,7 @@ func test_no_upside_down_sky() -> void:
 	# Dove si vede sotto il livello del lago serve un fondale di terra o di pietra.
 	for room in _rooms():
 		var blocks := _all(room, "TerrainBlock").filter(func(b: TerrainBlock) -> bool: return b.position.z < -3.0)
-		check(not blocks.is_empty() or room.name in ["Radura", "Passo", "Mura", "Faro_scogliera"], room.name + " senza fondale")
+		check(not blocks.is_empty() or room.name in ["Radura", "Passo", "Mura", "Faro_scogliera", "Faro_lanterna"], room.name + " senza fondale")
 
 
 func test_foreground_stays_below_view() -> void:

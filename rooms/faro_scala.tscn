@@ -501,6 +501,13 @@ position = Vector3(17, 30, 0)
 script = ExtResource("r8")
 facing = 1
 
+[node name="VersoLanterna" type="Area3D" parent="Ways"]
+position = Vector3(12.6, 30, 0)
+script = ExtResource("r27")
+target_room = "res://rooms/faro_lanterna.tscn"
+target_entry = "from_scala"
+height = 5.0
+
 [node name="VersoScogliera" type="Area3D" parent="Ways"]
 position = Vector3(-1.5, 0, 0)
 script = ExtResource("r27")

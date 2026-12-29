@@ -1,11 +1,11 @@
 extends TestCase
 ## Le strade di layouts.json percorse dall'eroe nelle stanze vere, senza nemici e con i passaggi aperti.
 
-const ROOMS := "d1,d2,d3,torre,cripta,faro_scogliera,faro_scala"
+const ROOMS := "d1,d2,d3,torre,cripta,faro_scogliera,faro_scala,faro_lanterna"
 
 
 func test_every_route_is_walkable() -> void:
-	for id in ["sword", "hammer", "heart", "rock_bosco", "rock_d1", "rock_d2", "passo_armored", "boss", "faro/cancello"]:
+	for id in ["sword", "hammer", "heart", "rock_bosco", "rock_d1", "rock_d2", "passo_armored", "boss", "faro/cancello", "faro/guardiano"]:
 		GameState.set_flag(id)
 	var bot := RouteBot.new()
 	add_child(bot)

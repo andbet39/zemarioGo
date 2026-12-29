@@ -11,6 +11,8 @@ const TILT := 0.05
 @export var length := 80.0
 @export var width := 6.0
 @export var flare := 34.0
+## Quanto si vedono le lame: di meno quando il faro è a un passo da chi gioca.
+@export var blade := 1.0
 ## Secondi per un giro.
 @export var turn_seconds := 13.0
 @export var start_turn := 2.6
@@ -52,7 +54,7 @@ func _process(delta: float) -> void:
 	if camera != null:
 		var to_eye := (camera.global_position - global_position).normalized()
 		seen = pow(maxf(_pivot.global_basis.x.normalized().dot(to_eye), 0.0), 60.0)
-	_blades.set_shader_parameter(&"strength", power * lerpf(1.25, 0.4, seen))
+	_blades.set_shader_parameter(&"strength", power * blade * lerpf(1.25, 0.4, seen))
 	_shine.set_shader_parameter(&"strength", power * (0.65 + 2.2 * seen))
 
 

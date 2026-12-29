@@ -230,11 +230,22 @@ func _place(entry: String, refill: bool) -> void:
 	var at := current_room.entry(entry)
 	if at != null:
 		hero.appear(at.position, at.facing)
+		_settle_body()
 	hero.set_invulnerable(ARRIVAL_SAFE_SECONDS)
 	camera.bounds = current_room.bounds
 	camera.make_current()
 	camera.snap()
 	hud.clear_room()
+
+
+## Il motore fisico porta un corpo da un punto all'altro nel passo seguente, e chi entra allora nella scena
+## lo vede ancora dov'era: morendo in un'arena, quella nuova si chiudeva con l'eroe fuori.
+## Uscendo un attimo dallo spazio fisico ricompare subito al posto giusto.
+func _settle_body() -> void:
+	var space := hero.get_world_3d().space
+	PhysicsServer3D.body_set_space(hero.get_rid(), RID())
+	hero.force_update_transform()
+	PhysicsServer3D.body_set_space(hero.get_rid(), space)
 
 
 ## Musica, eco e nome del luogo.
@@ -263,6 +274,7 @@ func equip_hero() -> void:
 	hero.set_character(GameState.character)
 	hero.health.set_max(GameState.max_points())
 	hero.dim(Backdrop.night_in(current_room))
+	hud.kit.refresh()
 
 
 ## Passa a un altro personaggio, sul posto e con la stessa vita. La fiamma non cambia di mano: si riprende dal fuoco.

@@ -1,11 +1,12 @@
 @tool
 extends EditorScenePostImport
-## Assegna i materiali ai pezzi della cripta in base allo strato: *_stone, *_glow, *_glass.
+## Assegna i materiali ai pezzi della cripta in base allo strato: *_stone, *_glow, *_glass, *_pane (vetro chiaro).
 
 const MATERIALS := {
 	"stone": "res://world/scenery/materials/painted.tres",
 	"glow": "res://world/scenery/materials/flame.tres",
 	"glass": "res://world/scenery/materials/glass.tres",
+	"pane": "res://world/scenery/materials/pane.tres",
 }
 
 

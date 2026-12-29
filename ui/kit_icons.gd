@@ -8,6 +8,9 @@ const LIGHT := Color(1.0, 0.72, 0.32)
 const TEXT := Color(1, 0.93, 0.84, 0.85)
 
 var embers := 0
+## Di chi sono le icone disegnate.
+var shown := ""
+
 var _pop := 0.0
 
 
@@ -16,6 +19,7 @@ func refresh() -> void:
 	if count > embers:
 		_pop = 1.0
 	embers = count
+	shown = GameState.character
 	queue_redraw()
 
 

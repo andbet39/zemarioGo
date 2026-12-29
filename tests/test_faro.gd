@@ -3,6 +3,7 @@ extends TestCase
 
 const COAST := "res://rooms/faro_scogliera.tscn"
 const STAIR := "res://rooms/faro_scala.tscn"
+const LANTERN := "res://rooms/faro_lanterna.tscn"
 const STEP := 0.5
 ## (periodo - raffica) * corsa * margine = (4,0 - 1,2) * 8,5 * 0,7
 const LONGEST_EXPOSED := 16.7
@@ -48,6 +49,8 @@ func test_inscription_text() -> void:
 	eq(_all("Stele").map(func(s: Node) -> String: return s.text), ["Cent'anni ho tenuto acceso un lume sotto il sole.\nNessuno se n'è mai accorto."], "Scogliera")
 	await _enter(STAIR)
 	eq(_all("Stele").map(func(s: Node) -> String: return s.text), ["Un masso ferma il vento.\nToglilo, e dovrai fermarlo tu."], "Scala")
+	await _enter(LANTERN)
+	eq(_all("Stele").map(func(s: Node) -> String: return s.text), ["Se leggi questo, la notte è venuta.\nSpegni pure me, ma non il lume."], "Lanterna")
 
 
 func test_missions_are_always_at_night() -> void:
@@ -136,10 +139,11 @@ func _is_safe(feet: Vector3) -> bool:
 	return true
 
 
-func _enter(room: String) -> void:
+func _enter(room: String, with_enemies := false) -> void:
 	await RoomManager.go_to(room, "", true)
-	for enemy in get_tree().get_nodes_in_group("enemies"):
-		enemy.free()
+	if not with_enemies:
+		for enemy in get_tree().get_nodes_in_group("enemies"):
+			enemy.free()
 	await frames(3)
 
 
@@ -149,3 +153,169 @@ func _all(kind: String) -> Array[Node]:
 
 func _node(id: String) -> Node:
 	return RoomManager.current_room.find_child(id, true, false)
+
+
+## Un salto vero dal bordo: il vuoto è troppo largo per chiunque. Il lume invece ci arriva.
+func test_beacon_is_out_of_reach_for_a_jump() -> void:
+	for flag: String in ["mago", "faro/guardiano", "faro/lanterna"]:
+		GameState.set_flag(flag)
+	GameState.character = "mago"
+	await _enter(LANTERN)
+	var hero := RoomManager.hero
+	var fallen := [false]
+	hero.fell.connect(func() -> void: fallen[0] = true)
+	hero.appear(Vector3(22, 0, 0), 1)
+	Input.action_press("move_right")
+	var farthest := 0.0
+	for i in 200:
+		if hero.position.x > 29.6:
+			Input.action_press("jump")
+		farthest = maxf(farthest, hero.position.x)
+		await frames(1)
+		if fallen[0]:
+			break
+	for action: String in ["move_right", "jump"]:
+		Input.action_release(action)
+	check(fallen[0] and farthest < 39.6, "caduto, arrivato a %.1f" % farthest)
+	check(not _beacon().is_burning(), "spento")
+	check(_beacon().glass_glow() < 0.3, "la lente spenta è buia")
+	await _cast_lume()
+	check(_beacon().is_burning(), "acceso dal lume")
+	await frames(120)
+	check(_beacon().glass_glow() > 1.0, "la lente accesa brilla")
+
+
+func test_yielding_frees_the_mage_and_switches() -> void:
+	await _enter(LANTERN, true)
+	RoomManager.hero.appear(Vector3(9, 0, 0), 1)
+	await frames(20)
+	check(not (_node("Ingresso") as Gate).is_open, "arena chiusa")
+	await _beat_the_keeper()
+	check(GameState.has_flag("faro/guardiano") and GameState.has_flag("mago"), "progressi subito")
+	check("faro/guardiano" in saved().flags and "mago" in saved().flags, "e salvati")
+	for i in 400:
+		if RoomManager.hud.lore_text() != "":
+			break
+		await frames(1)
+	eq(RoomManager.hud.lore_text(), KeeperArena.LINE, "la sua riga")
+	await frames(320)
+	eq(RoomManager.hero.character.id, "mago", "tocca a lui")
+	eq(RoomManager.hud.kit.shown, "mago", "e si vedono i suoi incantesimi")
+	check(_node("Guardiano") == null, "è lui, non ce n'è un altro")
+	check((_node("Ingresso") as Gate).is_open, "si può uscire")
+	check(RoomManager.hero.control_enabled, "comandi liberi")
+	check("Lume" in RoomManager.hud.hint_text(), "impara il lume: %s" % RoomManager.hud.hint_text())
+
+
+func test_lighting_the_beacon_completes_the_place() -> void:
+	for flag: String in ["notte", "mago", "faro/guardiano", "faro/lanterna"]:
+		GameState.set_flag(flag)
+	GameState.character = "mago"
+	await _enter(LANTERN)
+	await _cast_lume()
+	eq(Places.state("faro"), Places.State.DONE, "faro completato")
+	check("faro/acceso" in saved().flags, "salvato subito")
+	check(RoomManager.screen == null, "prima si guarda")
+	for i in 700:
+		if RoomManager.screen is RealmMap:
+			break
+		await frames(1)
+	check(RoomManager.screen is RealmMap, "poi la mappa")
+
+
+func test_quit_after_the_fight_can_still_finish() -> void:
+	for flag: String in ["notte", "sword", "hammer", "mago", "faro/guardiano", "faro/lanterna"]:
+		GameState.set_flag(flag)
+	GameState.set_checkpoint(LANTERN, "lanterna")
+	await RoomManager.start_from_save()
+	await frames(10)
+	check(_node("Guardiano") == null, "il guardiano non c'è più")
+	check((_node("Ingresso") as Gate).is_open, "arena aperta")
+	eq(RoomManager.hero.character.id, "arthur", "si riprende con Arthur")
+	RoomManager.pause()
+	check(RoomManager.pause_menu.character_button.visible, "al braciere si cambia")
+	RoomManager.pause_menu.character_button.pressed.emit()
+	RoomManager.hero.appear(Vector3(12, 0, 0), 1)
+	await frames(30)
+	check((_node("Ingresso") as Gate).is_open, "e l'arena non si richiude")
+	await _cast_lume()
+	check(_beacon().is_burning(), "si finisce")
+
+
+func test_dying_in_the_fight_restarts_at_the_near_fire() -> void:
+	await _enter(LANTERN, true)
+	var hero := RoomManager.hero
+	hero.appear(Vector3(1, 0, 0), 1)
+	await frames(5)
+	hero.flame.light()
+	hero.appear(Vector3(4, 0, 0), 1)
+	await frames(10)
+	check(GameState.has_flag("faro/lanterna"), "braciere acceso")
+	hero.appear(Vector3(9, 0, 0), 1)
+	await frames(30)
+	hero.health.damage(99)
+	await frames(200)
+	eq(RoomManager.current_room.scene_file_path, LANTERN, "stessa stanza")
+	check(absf(RoomManager.hero.position.x - 4.0) < 0.5, "al braciere, non a %.1f" % RoomManager.hero.position.x)
+	check((_node("Ingresso") as Gate).is_open, "si può rientrare")
+	eq((_node("Guardiano") as Keeper).health.points, 9, "di nuovo intero")
+
+
+func test_arthur_gets_a_hint_at_the_edge() -> void:
+	for flag: String in ["mago", "faro/guardiano"]:
+		GameState.set_flag(flag)
+	await _enter(LANTERN)
+	RoomManager.hero.appear(Vector3(29, 0, 0), 1)
+	await frames(10)
+	eq(RoomManager.hud.hint_text(), "Solo il Mago può arrivarci", "suggerimento")
+
+
+func test_a_lit_beacon_stays_lit() -> void:
+	for flag: String in ["mago", "faro/guardiano", "faro/acceso"]:
+		GameState.set_flag(flag)
+	await _enter(LANTERN)
+	check(_beacon().is_burning(), "acceso")
+	await frames(500)
+	check(RoomManager.screen == null, "la festa si fa una volta sola")
+
+
+func test_stairs_and_lantern_are_connected() -> void:
+	GameState.set_flag("faro/cancello")
+	await _enter(STAIR)
+	var way: Array = _all("RoomExit").map(func(e: RoomExit) -> String: return e.target_room)
+	check(LANTERN in way, "dalla Scala: %s" % [way])
+	await RoomManager.go_to(LANTERN, "from_scala")
+	RoomManager.hero.appear(Vector3(1, 0, 0), -1)
+	Input.action_press("move_left")
+	for i in 300:
+		if RoomManager.current_room.scene_file_path == STAIR and not RoomManager.transitioning:
+			break
+		await frames(1)
+	Input.action_release("move_left")
+	eq(RoomManager.current_room.scene_file_path, STAIR, "e ritorno")
+
+
+func _beat_the_keeper() -> void:
+	var keeper := _node("Guardiano") as Keeper
+	RoomManager.hero.set_invulnerable(10000.0)
+	for i in 3000:
+		if not keeper.is_alive():
+			return
+		if keeper.is_open():
+			keeper.take_hit(Hit.new(3, Hit.Type.HAMMER, 0.0))
+		await frames(1)
+	check(false, "non si arrende")
+
+
+func _beacon() -> Beacon:
+	return _all("Beacon")[0] as Beacon
+
+
+## Da un punto comodo, un passo prima del bordo.
+func _cast_lume() -> void:
+	RoomManager.hero.appear(Vector3(29, 0, 0), 1)
+	await frames(5)
+	Input.action_press("hammer")
+	await frames(2)
+	Input.action_release("hammer")
+	await frames(90)

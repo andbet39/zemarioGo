@@ -1,6 +1,6 @@
 """Prima versione delle stanze del mondo. Attenzione: sovrascrive i ritocchi fatti a mano.
 
-Dalla cartella del progetto: python3 tools/rooms/make_rooms.py [radura bosco ... faro_scogliera faro_scala]
+Dalla cartella del progetto: python3 tools/rooms/make_rooms.py [radura bosco ... faro_scogliera faro_scala faro_lanterna]
 Le piante (blocchi e strade) stanno in layouts.json; qui ci sono contenuto e scenografia.
 """
 import json
@@ -11,7 +11,7 @@ from scene_writer import Scene, vec
 LAYOUTS = json.load(open("tools/rooms/layouts.json"))
 ROOMS = {}
 #: Blocchi di pietra nelle stanze all'aperto.
-STONE = {"Rudere", "Architrave", "Merlo", "M1", "M2", "M3", "M4", "Guglia", "R1", "R2", "R3", "R4", "R5"}
+STONE = {"Rudere", "Architrave", "Merlo", "M1", "M2", "M3", "M4", "Guglia", "R1", "R2", "R3", "R4", "R5", "Sala", "Pilastro"}
 
 
 def room(function):
@@ -20,13 +20,13 @@ def room(function):
 
 
 class RoomScene(Scene):
-    def __init__(self, name, bounds, title, music="surface", interior=False, script="res://world/room.gd"):
+    def __init__(self, name, bounds, title, music="surface", interior=False, script="res://world/room.gd", **more):
         super().__init__()
         self.id = name
         self.interior = interior
         self.node(name.capitalize(), None, kind="Node3D", script=self.ext(script, "Script"),
                   bounds="Rect2(%g, %g, %g, %g)" % bounds, title=json.dumps(title, ensure_ascii=False),
-                  music=f'&"{music}"', interior=str(interior).lower())
+                  music=f'&"{music}"', interior=str(interior).lower(), **more)
         block = self.ext("res://world/terrain_block.tscn")
         self.node("Terrain", ".", kind="Node3D")
         for label, x, y, w, h in LAYOUTS[name]["blocks"]:
@@ -675,7 +675,42 @@ def faro_scala():
            needs='Array[String](["faro/scala_1", "faro/scala_2", "faro/scala_3"])', opens='"faro/cancello"')
     s.entry("from_scogliera", 2, 0)
     s.entry("from_lanterna", 17, 30)
+    s.exit("VersoLanterna", 12.6, 30, "faro_lanterna", "from_scala", 5)
     s.exit("VersoScogliera", -1.5, 0, "faro_scogliera", "from_scala", 4)
+    s.done()
+
+
+@room
+def faro_lanterna():
+    s = RoomScene("faro_lanterna", (-2, -5, 48, 20), "La Lanterna", script="res://rooms/coast_room.gd",
+                  show_tower="false", colossus_x=34.0, mist_height=-6.0)
+    # Dalla cima il lago è lontano, e il colosso si guarda quasi negli occhi.
+    s.outside(12, (18, 3, -3), below=9)
+    for x in (-2, 6, 14, 22):
+        s.put("lantern_bay", x, 0, -3.6)
+    s.put("lantern_bay", 42, 0, -3.4, 0, (0.62, 0.8, 0.8))
+    # Cent'anni di candele: la strada di chi non ha mai lasciato spegnere la luce.
+    for k, (x, z) in enumerate(((0.6, -2.4), (9.6, -2.6), (14.4, -2.3), (21.4, -2.6), (26.6, -2.2))):
+        s.put("candles", x, 0, z, 70 * k, 0.75 + 0.1 * (k % 3))
+        s.fire(x, 1.2, z + 1.0, 1.7, 6)
+    for x, y in ((11.0, 13.4), (19.4, 13.0), (27.0, 12.4)):
+        s.put("chains", x, y, -3.0)
+    s.put("faro_gear", 24.4, 1.4, -2.9, 24, 0.55, rx=-18)
+    s.put("rubble", 28.4, 0, -2.4, 40, 0.7)
+    s.put("cloak_statue", 1.8, 0, -2.0, 0, 0.9)
+    s.put("skull_pile", 17.4, 0, -2.6, 30, 0.5)
+    s.brazier("Braciere", 4, 0, "lanterna", "faro/lanterna")
+    s.stele(1.8, 0, "Se leggi questo, la notte è venuta.\nSpegni pure me, ma non il lume.")
+    s.thing("gate", "Ingresso", 7, 0, starts_open="true")
+    s.wind("Vento", 8, 31, 0, 11, period=5.0)
+    s.node("Guardiano", "Actors", s.ext("res://enemies/keeper.tscn"), node_paths=["wind"], position=vec(18, 0.05, 0), defeat_flag='"faro/guardiano"',
+           posts="Array[float]([11.0, 18.0, 25.0])", wind='NodePath("../Vento")')
+    s.node("Arena", "Actors", kind="Area3D", node_paths=["keeper", "entrance"], position=vec(9.5, 3, 0),
+           script=s.ext("res://rooms/keeper_arena.gd", "Script"), keeper='NodePath("../Guardiano")', entrance='NodePath("../Ingresso")')
+    s.node("Zona", "Actors/Arena", kind="CollisionShape3D", shape=s.box_shape("arena", 2, 12, 4))
+    s.node("Faro", "Actors", s.ext("res://world/flame/beacon.tscn"), position=vec(40.3, 0, 0))
+    s.entry("from_scala", 2, 0)
+    s.exit("VersoScala", -1.5, 0, "faro_scala", "from_lanterna", 6)
     s.done()
 
 
