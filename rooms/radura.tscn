@@ -250,7 +250,7 @@ scale = Vector3(0.7, 0.7, 0.7)
 
 [node name="Stele0" parent="Actors" instance=ExtResource("r38")]
 position = Vector3(8.6, 0, 0)
-text = "Cent'anni fa il Re ordinò al sole di non tramontare.\nIl sole obbedì. Da allora i morti non dormono."
+text = "Qui giurarono i cavalieri del regno. Il tempo ha cancellato i loro nomi.\nNe resta uno solo: Arthur."
 
 [node name="Spada" parent="Actors" instance=ExtResource("r39")]
 position = Vector3(25, 0, 0)

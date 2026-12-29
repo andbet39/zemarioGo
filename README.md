@@ -1,7 +1,7 @@
 # Il tramonto eterno
 
 Un metroidvania 2.5D in Godot 4.7: si gioca di lato, in un mondo tutto in 3D.
-Cent'anni fa il Re Aldric ordinò al sole di non tramontare. Tu porti la notte.
+Cent'anni fa il Re Aldric ordinò al sole di non tramontare. Tu sei Arthur, l'ultimo cavaliere, e porti la notte.
 
 ## Giocare
 

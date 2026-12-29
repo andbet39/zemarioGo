@@ -94,7 +94,7 @@ func _play() -> void:
 		_story.parallel().tween_callback(func() -> void: _backdrop.put_colossus_to_sleep(5.0)).set_delay(SUNSET_SECONDS * 0.7)
 		_story.tween_interval(1.2)
 		_say("E finalmente venne la notte.")
-		_say("Tutte le faville sono tornate in cielo: domani sorgerà un sole nuovo." if GameState.count_flags("ember/") >= GameState.EMBERS else "Il colosso chiude gli occhi. Ora potete dormire tutti.")
+		_say("Tutte le faville sono tornate in cielo: domani sorgerà un sole nuovo." if GameState.count_flags("ember/") >= GameState.EMBERS else "Il colosso chiude gli occhi. Ora puoi dormire anche tu, Arthur.")
 	else:
 		_story.tween_property(_camera, "position", _far_view(), 6.0).set_trans(Tween.TRANS_SINE)
 		_say("Il cancello è alle tue spalle. Ma il sole è ancora lì.")

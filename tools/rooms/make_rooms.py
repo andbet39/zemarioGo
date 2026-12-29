@@ -188,7 +188,7 @@ def radura():
     s.put("rampart", 47, -0.9, -14.5, 0, 0.8)
     s.put("king_fallen", 10.2, -1.1, -7.5, 18, 0.7)
     s.put("skull_pile", 52.0, 0, -2.2, 15, 0.7)
-    s.stele(8.6, 0, "Cent'anni fa il Re ordinò al sole di non tramontare.\nIl sole obbedì. Da allora i morti non dormono.")
+    s.stele(8.6, 0, "Qui giurarono i cavalieri del regno. Il tempo ha cancellato i loro nomi.\nNe resta uno solo: Arthur.")
     s.thing("pickup", "Spada", 25, 0, item='"sword"', trigger_height=12.0)
     s.enemy("minion", 49.5, 0, zone_half_width=4.0)
     s.ember("sul_vuoto", 14, 3.3)

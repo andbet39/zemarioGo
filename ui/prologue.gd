@@ -6,7 +6,7 @@ const LINES := [
 	"Cent'anni fa il Re Aldric ebbe paura del buio.",
 	"Ordinò al sole di non tramontare, e il sole obbedì.",
 	"Da allora nessuno dorme. Nemmeno i morti.",
-	"Tu sei l'ultimo cavaliere. Porta la notte.",
+	"Tu sei Arthur, l'ultimo cavaliere. Porta la notte.",
 ]
 const LINE_SECONDS := 3.0
 const FADE_SECONDS := 1.1
