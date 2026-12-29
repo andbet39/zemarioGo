@@ -289,6 +289,10 @@ func _prepare_neighbours() -> void:
 
 ## La fine della storia.
 func finish() -> void:
+	# Salva chi conclude, non la schermata: aperta da sola cancellerebbe la partita vera.
+	if transitioning:
+		return
+	GameState.save_game()
 	await show_screen("res://ui/ending.tscn")
 
 

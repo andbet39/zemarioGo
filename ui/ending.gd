@@ -39,7 +39,6 @@ func stats() -> Dictionary:
 
 func _ready() -> void:
 	night_falls = GameState.has_flag("boss")
-	GameState.save_game()
 	_camera.make_current()
 	Sound.set_echo(0.0)
 	Sound.music(&"ending" if night_falls else &"title", 2.5)
