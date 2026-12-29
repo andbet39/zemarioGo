@@ -20,6 +20,8 @@ echo "$files" | xargs -P 4 -I{} sh -c \
 ok=0; fail=0; broken=0
 for file in $files; do
 	log="$logs/$file.log"
+	# Il disegnatore finto di Godot senza finestra lascia sempre qualche shader alla chiusura: non è nostro.
+	sed -i '' "/RID allocations of type '.*Dummy/d" "$log"
 	grep -v -e '^$' -e '^Godot Engine' -e '^[0-9]* ok, [0-9]* fail$' "$log"
 	total=$(grep -E '^[0-9]+ ok, [0-9]+ fail$' "$log" | tail -n 1)
 	if [ -z "$total" ] || grep -qE 'SCRIPT ERROR|Parse Error|^ERROR' "$log"; then

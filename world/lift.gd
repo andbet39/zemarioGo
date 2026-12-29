@@ -5,7 +5,7 @@ extends AnimatableBody3D
 
 @export var travel := Vector3(0, 6, 0)
 @export var speed := 3.0
-@export var wait_seconds := 0.9
+@export var wait_seconds := 1.6
 ## Parte del giro da cui comincia, da 0 a 1: per non averne due uguali vicine.
 @export_range(0.0, 1.0) var phase := 0.0
 

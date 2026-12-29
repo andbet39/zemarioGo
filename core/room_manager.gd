@@ -100,9 +100,12 @@ func go_to(room: String, entry: String, refill := false) -> void:
 	if is_instance_valid(current_room):
 		current_room.free()
 	current_room = scene.instantiate()
-	add_child(current_room)
+	# Prima l'eroe, poi la stanza: altrimenti per un istante lei lo vedrebbe dov'era in quella vecchia.
 	_place(entry, refill)
-	await get_tree().physics_frame
+	add_child(current_room)
+	_welcome()
+	for i in 2:
+		await get_tree().physics_frame
 	if run != _run:
 		return
 	transitioning = false
@@ -121,12 +124,16 @@ func adopt(room: Room) -> void:
 	GameState.set_flag("hammer")
 	current_room = room
 	_place("", true)
+	_welcome()
 	room_changed.emit(room)
 
 
 func _place(entry: String, refill: bool) -> void:
 	if hero == null:
 		hero = HERO.instantiate()
+		var first := current_room.entry(entry)
+		if first != null:
+			hero.position = first.position
 		add_child(hero)
 		hero.died.connect(_on_hero_died)
 		hero.fell.connect(_on_hero_fell)
@@ -141,12 +148,16 @@ func _place(entry: String, refill: bool) -> void:
 		hero.health.reset()
 	var at := current_room.entry(entry)
 	if at != null:
-		hero.appear(at.global_position, at.facing)
+		hero.appear(at.position, at.facing)
 	hero.set_invulnerable(ARRIVAL_SAFE_SECONDS)
 	camera.bounds = current_room.bounds
 	camera.make_current()
 	camera.snap()
 	hud.clear_room()
+
+
+## Musica, eco e nome del luogo.
+func _welcome() -> void:
 	Sound.music(current_room.music)
 	Sound.set_echo(0.22 if current_room.interior else 0.03)
 	if current_room.title != "" and current_room.title != _last_title:
@@ -208,3 +219,8 @@ func _prepare_neighbours() -> void:
 	for way: RoomExit in current_room.find_children("*", "RoomExit", true, false):
 		if way.target_room not in _scenes and ResourceLoader.exists(way.target_room, "PackedScene"):
 			ResourceLoader.load_threaded_request(way.target_room)
+
+
+## La fine della storia.
+func finish() -> void:
+	pass

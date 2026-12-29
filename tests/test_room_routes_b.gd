@@ -21,3 +21,19 @@ func test_every_route_is_walkable() -> void:
 				bot.early = early
 				var stuck: String = await bot.walk(route)
 				check(stuck == "", "%s, %s (anticipo %.1f): %s" % [room, route.name, early, stuck])
+
+
+func test_arrivals_stay_where_they_are() -> void:
+	for room in ROOMS.split(","):
+		var path := "res://rooms/%s.tscn" % room
+		var probe: Room = load(path).instantiate()
+		var names := probe.find_children("*", "RoomEntry", true, false).map(func(e: Node) -> String: return e.name)
+		probe.free()
+		for entry: String in names:
+			# Eroe nuovo ogni volta, come quando si riprende la partita.
+			RoomManager.reset()
+			await RoomManager.go_to(path, entry, true)
+			await frames(30)
+			eq(RoomManager.current_room.scene_file_path, path, "%s/%s: si resta nella stanza" % [room, entry])
+			var at := RoomManager.current_room.entry(entry).position
+			check(RoomManager.hero.position.distance_to(at) < 0.3, "%s/%s: fermo all'ingresso, non a %s" % [room, entry, RoomManager.hero.position])

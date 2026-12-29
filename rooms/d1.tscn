@@ -1,0 +1,390 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/room.gd" id="r0"]
+[ext_resource type="PackedScene" path="res://world/terrain_block.tscn" id="r1"]
+[ext_resource type="PackedScene" path="res://world/scenery/backdrop.tscn" id="r2"]
+[ext_resource type="PackedScene" path="res://world/scenery/fireflies.tscn" id="r3"]
+[ext_resource type="PackedScene" path="res://assets/world/catacomb_wall.glb" id="r4"]
+[ext_resource type="PackedScene" path="res://assets/crypt/nave_floor.glb" id="r5"]
+[ext_resource type="PackedScene" path="res://assets/crypt/ossuary.glb" id="r6"]
+[ext_resource type="PackedScene" path="res://assets/crypt/pier.glb" id="r7"]
+[ext_resource type="PackedScene" path="res://assets/crypt/roots.glb" id="r8"]
+[ext_resource type="PackedScene" path="res://assets/crypt/chains.glb" id="r9"]
+[ext_resource type="PackedScene" path="res://assets/crypt/coffin_upright.glb" id="r10"]
+[ext_resource type="PackedScene" path="res://assets/crypt/open_tomb.glb" id="r11"]
+[ext_resource type="PackedScene" path="res://assets/crypt/skull_pile.glb" id="r12"]
+[ext_resource type="PackedScene" path="res://assets/crypt/urns.glb" id="r13"]
+[ext_resource type="PackedScene" path="res://assets/crypt/candles.glb" id="r14"]
+[ext_resource type="PackedScene" path="res://assets/crypt/royal_tomb.glb" id="r15"]
+[ext_resource type="PackedScene" path="res://assets/crypt/gargoyle.glb" id="r16"]
+[ext_resource type="PackedScene" path="res://world/scenery/torch.tscn" id="r17"]
+[ext_resource type="PackedScene" path="res://world/scenery/fire.tscn" id="r18"]
+[ext_resource type="Script" path="res://world/scenery/ambience_zone.gd" id="r19"]
+[ext_resource type="PackedScene" path="res://world/stele.tscn" id="r20"]
+[ext_resource type="PackedScene" path="res://enemies/rogue.tscn" id="r21"]
+[ext_resource type="PackedScene" path="res://enemies/mage.tscn" id="r22"]
+[ext_resource type="PackedScene" path="res://enemies/minion.tscn" id="r23"]
+[ext_resource type="PackedScene" path="res://world/crumbling_slab.tscn" id="r24"]
+[ext_resource type="PackedScene" path="res://world/ember.tscn" id="r25"]
+[ext_resource type="Script" path="res://world/room_entry.gd" id="r26"]
+[ext_resource type="Script" path="res://world/room_exit.gd" id="r27"]
+
+[sub_resource type="BoxShape3D" id="air"]
+size = Vector3(64, 26, 6)
+
+[node name="D1" type="Node3D"]
+script = ExtResource("r0")
+bounds = Rect2(-2, -5, 56, 17)
+title = "Le Catacombe"
+music = &"dungeon"
+interior = true
+
+[node name="Terrain" type="Node3D" parent="."]
+
+[node name="G1" parent="Terrain" instance=ExtResource("r1")]
+position = Vector3(-4, 0, 0)
+cells = Vector2i(6, 3)
+style = 1
+
+[node name="G2" parent="Terrain" instance=ExtResource("r1")]
+position = Vector3(13, 0, 0)
+cells = Vector2i(5, 3)
+style = 1
+
+[node name="G3" parent="Terrain" instance=ExtResource("r1")]
+position = Vector3(27, 2, 0)
+cells = Vector2i(4, 4)
+style = 1
+
+[node name="G4" parent="Terrain" instance=ExtResource("r1")]
+position = Vector3(39, 0, 0)
+cells = Vector2i(9, 3)
+style = 1
+
+[node name="Volta" parent="Terrain" instance=ExtResource("r1")]
+position = Vector3(-4, 13, 0)
+cells = Vector2i(31, 1)
+style = 1
+
+[node name="Nicchia" parent="Terrain" instance=ExtResource("r1")]
+position = Vector3(48, 6, 0)
+cells = Vector2i(2, 1)
+style = 1
+
+[node name="Scenery" type="Node3D" parent="."]
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Actors" type="Node3D" parent="."]
+
+[node name="Ways" type="Node3D" parent="."]
+
+[node name="Backdrop" parent="." instance=ExtResource("r2")]
+position = Vector3(0, 0, 0)
+
+[node name="Fireflies" parent="." instance=ExtResource("r3")]
+position = Vector3(26, 3, -2)
+
+[node name="Fondale0" parent="Terrain" instance=ExtResource("r1")]
+position = Vector3(-6, -2.1, -4.2)
+cells = Vector2i(32, 4)
+style = 1
+
+[node name="Fondale1" parent="Terrain" instance=ExtResource("r1")]
+position = Vector3(-6, 24, -4.2)
+cells = Vector2i(32, 8)
+style = 1
+
+[node name="CatacombWall0" parent="Scenery" instance=ExtResource("r4")]
+position = Vector3(-1.6, -2, -5.9)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1.04, 1.1, 1)
+
+[node name="NaveFloor0" parent="Scenery" instance=ExtResource("r5")]
+position = Vector3(-1.6, -2.05, -9)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Ossuary0" parent="Scenery" instance=ExtResource("r6")]
+position = Vector3(9.8, -2, -5.9)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1.04, 1.48, 1)
+
+[node name="NaveFloor1" parent="Scenery" instance=ExtResource("r5")]
+position = Vector3(9.8, -2.05, -9)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="CatacombWall1" parent="Scenery" instance=ExtResource("r4")]
+position = Vector3(21.2, -2, -5.9)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1.04, 1.1, 1)
+
+[node name="NaveFloor2" parent="Scenery" instance=ExtResource("r5")]
+position = Vector3(21.2, -2.05, -9)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="CatacombWall2" parent="Scenery" instance=ExtResource("r4")]
+position = Vector3(32.6, -2, -5.9)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1.04, 1.1, 1)
+
+[node name="NaveFloor3" parent="Scenery" instance=ExtResource("r5")]
+position = Vector3(32.6, -2.05, -9)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Ossuary1" parent="Scenery" instance=ExtResource("r6")]
+position = Vector3(44, -2, -5.9)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1.04, 1.48, 1)
+
+[node name="NaveFloor4" parent="Scenery" instance=ExtResource("r5")]
+position = Vector3(44, -2.05, -9)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="CatacombWall3" parent="Scenery" instance=ExtResource("r4")]
+position = Vector3(55.4, -2, -5.9)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1.04, 1.1, 1)
+
+[node name="NaveFloor5" parent="Scenery" instance=ExtResource("r5")]
+position = Vector3(55.4, -2.05, -9)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Pier0" parent="Scenery" instance=ExtResource("r7")]
+position = Vector3(4.1, -2, -4.9)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(0.8, 1.62, 0.8)
+
+[node name="Pier1" parent="Scenery" instance=ExtResource("r7")]
+position = Vector3(15.5, -2, -4.9)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(0.8, 1.62, 0.8)
+
+[node name="Pier2" parent="Scenery" instance=ExtResource("r7")]
+position = Vector3(26.9, -2, -4.9)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(0.8, 1.62, 0.8)
+
+[node name="Pier3" parent="Scenery" instance=ExtResource("r7")]
+position = Vector3(38.3, -2, -4.9)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(0.8, 1.62, 0.8)
+
+[node name="Pier4" parent="Scenery" instance=ExtResource("r7")]
+position = Vector3(49.7, -2, -4.9)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(0.8, 1.62, 0.8)
+
+[node name="Roots0" parent="Scenery" instance=ExtResource("r8")]
+position = Vector3(9.8, 9.8, -4.2)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(0.62, 0.62, 0.62)
+
+[node name="Roots1" parent="Scenery" instance=ExtResource("r8")]
+position = Vector3(31, 9.8, -4.2)
+rotation_degrees = Vector3(0, 180, 0)
+scale = Vector3(0.62, 0.62, 0.62)
+
+[node name="Roots2" parent="Scenery" instance=ExtResource("r8")]
+position = Vector3(44.5, 9.8, -4.2)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(0.62, 0.62, 0.62)
+
+[node name="Chains0" parent="Scenery" instance=ExtResource("r9")]
+position = Vector3(21, 2.2, -3.2)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Chains1" parent="Scenery" instance=ExtResource("r9")]
+position = Vector3(36.8, 2.2, -3.2)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Chains2" parent="Scenery" instance=ExtResource("r9")]
+position = Vector3(53, 2.2, -3.2)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="CoffinUpright0" parent="Scenery" instance=ExtResource("r10")]
+position = Vector3(5.6, 0, -2.6)
+rotation_degrees = Vector3(0, -14, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="OpenTomb0" parent="Scenery" instance=ExtResource("r11")]
+position = Vector3(18, 0, -2.3)
+rotation_degrees = Vector3(0, 6, 0)
+scale = Vector3(0.72, 0.72, 0.72)
+
+[node name="SkullPile0" parent="Scenery" instance=ExtResource("r12")]
+position = Vector3(21.6, 0, -2.3)
+rotation_degrees = Vector3(0, 30, 0)
+scale = Vector3(0.8, 0.8, 0.8)
+
+[node name="Urns0" parent="Scenery" instance=ExtResource("r13")]
+position = Vector3(14.6, 0, -2.3)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(0.85, 0.85, 0.85)
+
+[node name="Candles0" parent="Scenery" instance=ExtResource("r14")]
+position = Vector3(28.6, 2, -2.3)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="SkullPile1" parent="Scenery" instance=ExtResource("r12")]
+position = Vector3(33.6, 2, -2.2)
+rotation_degrees = Vector3(0, -20, 0)
+scale = Vector3(0.7, 0.7, 0.7)
+
+[node name="CoffinUpright1" parent="Scenery" instance=ExtResource("r10")]
+position = Vector3(41, 0, -2.6)
+rotation_degrees = Vector3(0, 10, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="RoyalTomb0" parent="Scenery" instance=ExtResource("r15")]
+position = Vector3(47, 0, -3)
+rotation_degrees = Vector3(0, 8, 0)
+scale = Vector3(0.7, 0.7, 0.7)
+
+[node name="Candles1" parent="Scenery" instance=ExtResource("r14")]
+position = Vector3(50.6, 0, -2.3)
+rotation_degrees = Vector3(0, 20, 0)
+scale = Vector3(0.85, 0.85, 0.85)
+
+[node name="Gargoyle0" parent="Scenery" instance=ExtResource("r16")]
+position = Vector3(26.9, 6.6, -3.9)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Gargoyle1" parent="Scenery" instance=ExtResource("r16")]
+position = Vector3(49.7, 6.6, -3.9)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Candles2" parent="Scenery" instance=ExtResource("r14")]
+position = Vector3(51.2, 6, -2.2)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(0.7, 0.7, 0.7)
+
+[node name="Torch0" parent="Lights" instance=ExtResource("r17")]
+position = Vector3(4.1, 3.4, -4)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Torch1" parent="Lights" instance=ExtResource("r17")]
+position = Vector3(26.9, 5, -4)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Torch2" parent="Lights" instance=ExtResource("r17")]
+position = Vector3(49.7, 3.4, -4)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Lume0" parent="Lights" instance=ExtResource("r18")]
+position = Vector3(-1.6, 2.2, -4.4)
+energy = 1.6
+reach = 6.0
+flame = false
+
+[node name="Lume1" parent="Lights" instance=ExtResource("r18")]
+position = Vector3(21.2, 2.2, -4.4)
+energy = 1.5
+reach = 6.0
+flame = false
+
+[node name="Lume2" parent="Lights" instance=ExtResource("r18")]
+position = Vector3(32.6, 2.8, -4.4)
+energy = 1.5
+reach = 6.0
+flame = false
+
+[node name="Lume3" parent="Lights" instance=ExtResource("r18")]
+position = Vector3(28.6, 3.4, -1.7)
+energy = 1.4
+reach = 5.0
+flame = false
+
+[node name="Lume4" parent="Lights" instance=ExtResource("r18")]
+position = Vector3(50.6, 1.5, -1.7)
+energy = 1.4
+reach = 5.0
+flame = false
+
+[node name="Lume5" parent="Lights" instance=ExtResource("r18")]
+position = Vector3(51.2, 7.3, -1.6)
+energy = 1.5
+reach = 5.0
+flame = false
+
+[node name="Lume6" parent="Lights" instance=ExtResource("r18")]
+position = Vector3(55, 2.2, -4.4)
+energy = 1.6
+reach = 6.0
+flame = false
+
+[node name="Aria" type="Area3D" parent="." node_paths=PackedStringArray("world_environment", "fill", "sun")]
+position = Vector3(26, 4, 0)
+script = ExtResource("r19")
+world_environment = NodePath("../Backdrop/WorldEnvironment")
+fill = NodePath("../Backdrop/Fill")
+sun = NodePath("../Backdrop/Sun")
+seconds = 0.05
+ambient_color = Color(0.17, 0.2, 0.44, 1)
+ambient_energy = 0.5
+fill_energy = 0.3
+
+[node name="Zona" type="CollisionShape3D" parent="Aria"]
+shape = SubResource("air")
+
+[node name="Stele0" parent="Actors" instance=ExtResource("r20")]
+position = Vector3(5.2, 0, 0)
+text = "Cammina piano. Loro ti vedono prima che tu veda loro."
+
+[node name="Rogue0" parent="Actors" instance=ExtResource("r21")]
+position = Vector3(18, 0.05, 0)
+zone_half_width = 4.0
+
+[node name="Mage0" parent="Actors" instance=ExtResource("r22")]
+position = Vector3(31, 2.05, 0)
+
+[node name="Minion0" parent="Actors" instance=ExtResource("r23")]
+position = Vector3(43, 0.05, 0)
+zone_half_width = 3.0
+
+[node name="Lastra" parent="Actors" instance=ExtResource("r24")]
+position = Vector3(44, 3, 0)
+
+[node name="lastra" parent="Actors" instance=ExtResource("r25")]
+position = Vector3(44, 4.4, 0)
+
+[node name="nicchia" parent="Actors" instance=ExtResource("r25")]
+position = Vector3(50.6, 7.3, 0)
+
+[node name="from_bosco" type="Marker3D" parent="Ways"]
+position = Vector3(2, 0, 0)
+script = ExtResource("r26")
+facing = 1
+
+[node name="from_d2" type="Marker3D" parent="Ways"]
+position = Vector3(50.5, 0, 0)
+script = ExtResource("r26")
+facing = -1
+
+[node name="VersoBosco" type="Area3D" parent="Ways"]
+position = Vector3(-1.5, 0, 0)
+script = ExtResource("r27")
+target_room = "res://rooms/bosco.tscn"
+target_entry = "from_d1"
+height = 11.0
+
+[node name="VersoD2" type="Area3D" parent="Ways"]
+position = Vector3(53.5, 0, 0)
+script = ExtResource("r27")
+target_room = "res://rooms/d2.tscn"
+target_entry = "from_d1"
+height = 3.8

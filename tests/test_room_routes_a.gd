@@ -47,3 +47,19 @@ func test_closed_gate_and_rock_stop_the_hero() -> void:
 		for action in ["move_right", "jump", "sword"]:
 			Input.action_release(action)
 		check(farthest < data[2], "%s: arrivato a x = %.1f" % [data[0], farthest])
+
+
+func test_arrivals_stay_where_they_are() -> void:
+	for room in ROOMS.split(","):
+		var path := "res://rooms/%s.tscn" % room
+		var probe: Room = load(path).instantiate()
+		var names := probe.find_children("*", "RoomEntry", true, false).map(func(e: Node) -> String: return e.name)
+		probe.free()
+		for entry: String in names:
+			# Eroe nuovo ogni volta, come quando si riprende la partita.
+			RoomManager.reset()
+			await RoomManager.go_to(path, entry, true)
+			await frames(30)
+			eq(RoomManager.current_room.scene_file_path, path, "%s/%s: si resta nella stanza" % [room, entry])
+			var at := RoomManager.current_room.entry(entry).position
+			check(RoomManager.hero.position.distance_to(at) < 0.3, "%s/%s: fermo all'ingresso, non a %s" % [room, entry, RoomManager.hero.position])

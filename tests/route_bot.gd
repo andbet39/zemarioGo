@@ -41,7 +41,7 @@ func _ride(lift_name: String) -> bool:
 	var start := lift.start_position()
 	for i in MAX_FRAMES * 2:
 		await get_tree().physics_frame
-		if lift.position.distance_to(start) < 0.05 and lift.time_to_leave() > 0.6:
+		if lift.position.distance_to(start) < 0.05 and lift.time_to_leave() > 1.3:
 			break
 	if not await _reach(func() -> Vector2: return Vector2(lift.position.x, lift.position.y)):
 		return false
@@ -49,7 +49,7 @@ func _ride(lift_name: String) -> bool:
 	for i in MAX_FRAMES * 2:
 		await get_tree().physics_frame
 		if lift.position.distance_to(start + lift.travel) < 0.05:
-			return RoomManager.hero.is_on_floor()
+			return absf(RoomManager.hero.position.y - lift.position.y) < 0.3
 	return false
 
 
@@ -64,7 +64,7 @@ func _reach(target: Callable) -> bool:
 		var ahead := Vector3(side * (0.5 + early), 0.0, 0.0)
 		var wall := _hit(at + Vector3.UP * 0.3, ahead) or _hit(at + Vector3.UP * 1.6, ahead)
 		var hole := not _hit(at + Vector3(side * early, 0.3, 0.0), Vector3.DOWN * 1.3)
-		var climb := (wall or absf(goal.x - at.x) < 6.5 and goal.y > at.y + 1.0) and goal.y >= at.y - 0.5
+		var climb := (wall or absf(goal.x - at.x) < 5.2 and goal.y > at.y + 1.0) and goal.y >= at.y - 0.5
 		var leap := hole and goal.y >= at.y - 2.5
 		# Una pedana sopra la testa si prende di lato: prima ci si scosta.
 		if hero.is_on_floor() and goal.y > at.y + 1.0 and _hit(at + Vector3.UP * 2.0, Vector3.UP * 3.0):

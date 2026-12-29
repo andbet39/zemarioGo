@@ -1,0 +1,455 @@
+"""Prima versione delle sette stanze del mondo. Attenzione: sovrascrive i ritocchi fatti a mano.
+
+Dalla cartella del progetto: python3 tools/rooms/make_rooms.py [radura bosco passo d1 d2 d3 torre]
+Le piante (blocchi e strade) stanno in layouts.json; qui ci sono contenuto e scenografia.
+"""
+import json
+import sys
+
+from scene_writer import Scene, vec
+
+LAYOUTS = json.load(open("tools/rooms/layouts.json"))
+ROOMS = {}
+#: Blocchi di pietra nelle stanze all'aperto.
+STONE = {"Rudere", "Architrave"}
+
+
+def room(function):
+    ROOMS[function.__name__] = function
+    return function
+
+
+class RoomScene(Scene):
+    def __init__(self, name, bounds, title, music="surface", interior=False):
+        super().__init__()
+        self.id = name
+        self.interior = interior
+        self.node(name.capitalize(), None, kind="Node3D", script=self.ext("res://world/room.gd", "Script"),
+                  bounds="Rect2(%g, %g, %g, %g)" % bounds, title=json.dumps(title, ensure_ascii=False),
+                  music=f'&"{music}"', interior=str(interior).lower())
+        block = self.ext("res://world/terrain_block.tscn")
+        self.node("Terrain", ".", kind="Node3D")
+        for label, x, y, w, h in LAYOUTS[name]["blocks"]:
+            more = {"style": 1} if interior or label in STONE else {}
+            self.node(label, "Terrain", block, position=vec(x, y, 0), cells=f"Vector2i({w}, {h})", **more)
+        for group in ("Scenery", "Lights", "Actors", "Ways"):
+            self.node(group, ".", kind="Node3D")
+        self.count = {}
+
+    def label(self, base):
+        self.count[base] = self.count.get(base, -1) + 1
+        return base.title().replace("_", "") + str(self.count[base])
+
+    def put(self, piece, x, y, z, ry=0, size=1, rx=0, rz=0, group="Scenery", name=None, **more):
+        """Un pezzo di assets/crypt o assets/world (o una scena intera, con il percorso)."""
+        import os
+        if piece.startswith("res://"):
+            path = piece
+        else:
+            path = next(f"res://assets/{k}/{piece}.glb" for k in ("crypt", "world") if os.path.exists(f"assets/{k}/{piece}.glb"))
+        scale = size if isinstance(size, tuple) else (size,) * 3
+        self.node(name or self.label(path.split("/")[-1].split(".")[0]), group, self.ext(path), position=vec(x, y, z),
+                  rotation_degrees=vec(rx, ry, rz), scale=vec(*scale), **more)
+
+    def back(self, x, y, w, h):
+        """Fondale di pietra dietro il piano di gioco: copre il lago dove si guarda sotto il suo livello."""
+        self.node(self.label("fondale"), "Terrain", self.ext("res://world/terrain_block.tscn"), position=vec(x, y, -4.2),
+                  cells=f"Vector2i({w}, {h})", style=1)
+
+    def outside(self, offset=0, fireflies=None, leaves=None):
+        self.node("Backdrop", ".", self.ext("res://world/scenery/backdrop.tscn"), position=vec(offset, 0, 0))
+        if fireflies:
+            self.node("Fireflies", ".", self.ext("res://world/scenery/fireflies.tscn"), position=vec(*fireflies))
+        if leaves:
+            self.node("FallingLeaves", ".", self.ext("res://world/scenery/falling_leaves.tscn"), position=vec(*leaves))
+
+    def shore(self, x, width):
+        self.node("Shore", "Scenery", kind="MeshInstance3D", position=vec(x, -0.35, -3), script=self.ext("res://world/scenery/shore.gd", "Script"), width=float(width), depth=13.0)
+
+    def air(self, x, y, wide, tall, **values):
+        """Aria di un interno."""
+        values.setdefault("fill_energy", 0.35)
+        self.node("Aria", ".", kind="Area3D", node_paths=["world_environment", "fill", "sun"], position=vec(x, y, 0),
+                  script=self.ext("res://world/scenery/ambience_zone.gd", "Script"),
+                  world_environment='NodePath("../Backdrop/WorldEnvironment")', fill='NodePath("../Backdrop/Fill")',
+                  sun='NodePath("../Backdrop/Sun")', seconds=0.05, **values)
+        self.node("Zona", "Aria", kind="CollisionShape3D", shape=self.box_shape("air", wide, tall, 6))
+
+    def fire(self, x, y, z, energy=1.4, reach=5, flame=False):
+        self.node(self.label("lume"), "Lights", self.ext("res://world/scenery/fire.tscn"), position=vec(x, y, z), energy=energy, reach=float(reach), flame=str(flame).lower())
+
+    def torch(self, x, y, z=-3.9):
+        self.put("res://world/scenery/torch.tscn", x, y, z, group="Lights")
+
+    def window(self, x, y, z, size=1.3):
+        self.put("res://world/scenery/window_light.tscn", x, y, z, size=size, group="Lights")
+
+    def enemy(self, kind, x, y, name=None, **more):
+        self.node(name or self.label(kind), "Actors", self.ext(f"res://enemies/{kind}.tscn"), position=vec(x, y + 0.05, 0), **more)
+
+    def thing(self, kind, name, x, y, **more):
+        self.node(name, "Actors", self.ext(f"res://world/{kind}.tscn"), position=vec(x, y, 0), **more)
+
+    def stele(self, x, y, text):
+        self.thing("stele", self.label("stele"), x, y, text=json.dumps(text, ensure_ascii=False))
+
+    def ember(self, name, x, y):
+        self.thing("ember", name, x, y)
+
+    def entry(self, name, x, y, facing=1):
+        self.node(name, "Ways", kind="Marker3D", position=vec(x, y, 0), script=self.ext("res://world/room_entry.gd", "Script"), facing=facing)
+
+    def exit(self, name, x, y, target, entry, height=12):
+        self.node(name, "Ways", kind="Area3D", position=vec(x, y, 0), script=self.ext("res://world/room_exit.gd", "Script"),
+                  target_room=f'"res://rooms/{target}.tscn"', target_entry=f'"{entry}"', height=float(height))
+
+    def nave(self, x0, x1, wall_z=-15.2, pillars=True, walls=("wall_lancets", "wall_rose"), top=14.15):
+        """Navata dietro il piano di gioco, a campate larghe 11 da x0 a x1."""
+        x, k = x0, 0
+        while x < x1:
+            mid = x + 5.5
+            self.put("nave_floor", mid, -0.05, -9)
+            self.put("vault", mid, 0, -9)
+            if pillars:
+                self.put("triforium", mid, top, -4.6)
+                self.put("pier", x, 0, -4.6)
+                self.put("arcade_broken" if k % 3 == 2 else "arcade", mid, 0, -4.6)
+            x += 11
+            k += 1
+        if pillars:
+            self.put("pier", x, 0, -4.6)
+
+    def done(self):
+        self.save(f"rooms/{self.id}.tscn")
+
+
+TREES = ["Tree_4_B", "Tree_4_C", "Tree_3_C", "Tree_4_A"]
+EMBER_TREES = ["Tree_3_A", "Tree_3_B", "Tree_3_C"]
+BARE = ["Tree_Bare_1_A", "Tree_Bare_2_A", "Tree_Bare_2_C"]
+UNDERGROWTH = ["Bush_3_A", "Bush_4_A", "Rock_3_M", "Bush_2_A", "Rock_3_K"]
+
+
+def forest(s, x0, x1, clearings, seed, dense=1.0, low=None):
+    """Bosco alle spalle: alberi, chiome di brace, sottobosco ed erba in primo piano."""
+    wide = x1 - x0
+    s.layer("Alberi", "Scenery", TREES, (x0, -13, wide, 6), int(wide * 0.36 * dense), clearings, (0.95, 1.35), "forest_near", seed, -0.9)
+    s.layer("AlberiDiBrace", "Scenery", EMBER_TREES, (x0, -10, wide, 4), int(wide * 0.15 * dense), clearings, (0.9, 1.25), "forest_ember", seed + 1, -0.7)
+    s.layer("AlberiSpogli", "Scenery", BARE, (x0, -9, wide, 5), int(wide * 0.16), clearings, (1.1, 1.7), "forest_near", seed + 2, -0.7)
+    s.layer("Sottobosco", "Scenery", UNDERGROWTH, (x0, -6.5, wide, 2.6), int(wide * 0.75), [], (0.7, 1.5), "forest_near", seed + 3, -0.45)
+    s.layer("PrimoPiano", "Scenery", ["Grass_2_A", "Grass_1_A"], (x0, 4.5, wide, 2), int(wide * 2.2), low or [], (1.4, 2.6), "silhouette", seed + 4, -1.7, False)
+
+
+@room
+def radura():
+    s = RoomScene("radura", (-2, -5, 60, 17), "Radura delle Spade")
+    s.outside(40, (28, 2.2, -1.5), (28, 4.5, -2))
+    s.shore(-14, 90)
+    # Gli alberi si aprono dove si prende la spada: lì devono esserci solo il sole e il colosso.
+    forest(s, -10, 66, [(-1, 7), (14, 47)], 4)
+    s.put("camp", 2.6, 0, -1.9)
+    s.fire(2.6, 0.5, -1.7, 1.8, 6, True)
+    s.put("graves", 19.2, 0, -1.9)
+    s.put("graves", 31.6, 0, -2.0, 180)
+    s.put("battlefield", 40.4, 0, -2.0)
+    s.put("graves", 54.6, 0, -1.9, 0, 0.9)
+    s.put("war_banner", 21.8, 0, -2.6, 14, 0.9)
+    s.put("war_banner", 45.2, 0, -2.6, 25)
+    # Un arco spezzato incornicia la spada.
+    s.put("pier_broken", 20.2, -0.9, -6.6, 0, 0.9)
+    s.put("pier", 31.4, -0.9, -6.6, 0, 0.9)
+    s.put("arcade_broken", 36.4, -0.9, -6.6, 180, 0.9)
+    s.put("pier_broken", 41.3, -0.9, -6.6, 40, 0.9)
+    s.put("tower", 58.5, -0.9, -14, 20, 1.0)
+    s.put("rampart", 47, -0.9, -14.5, 0, 0.8)
+    s.put("king_fallen", 10.2, -1.1, -7.5, 18, 0.7)
+    s.put("skull_pile", 52.0, 0, -2.2, 15, 0.7)
+    s.stele(8.6, 0, "Cent'anni fa il Re ordinò al sole di non tramontare.\nIl sole obbedì. Da allora i morti non dormono.")
+    s.thing("pickup", "Spada", 25, 0, item='"sword"', trigger_height=12.0)
+    s.enemy("minion", 49.5, 0, zone_half_width=4.0)
+    s.ember("sul_vuoto", 14, 3.3)
+    s.ember("isola", 50, 6.3)
+    s.entry("start", 2, 0)
+    s.entry("from_bosco", 55, 0, -1)
+    s.exit("VersoBosco", 57.5, 0, "bosco", "from_radura")
+    s.done()
+
+
+@room
+def bosco():
+    s = RoomScene("bosco", (-2, -12, 56, 26), "Bosco d'Ambra")
+    s.outside(0, (26, 2.6, -1.5), (26, 5, -2))
+    s.node("Fondo", "Terrain", s.ext("res://world/terrain_block.tscn"), position=vec(-6, -0.9, -4.2), cells="Vector2i(32, 8)", grass_density=0)
+    forest(s, -10, 64, [(17, 37), (38, 50)], 40, 1.1)
+    s.put("giant_ribs", 27, -1.0, -8.5, 0, 0.95)
+    s.put("rampart", 45, -0.9, -15, 0, 0.75)
+    s.put("war_banner", 20.6, 0, -2.6, 8, 0.85)
+    s.put("graves", 12.0, 0, -2.0, 0, 0.7)
+    s.put("battlefield", 49.0, 0, -2.0, 0, 0.85)
+    # La grotta: funghi, stalattiti e il teschio del gigante, che è l'ingresso del dungeon.
+    s.put("skull_gate", 36.4, -8.0, -3.0, 0, 0.66)
+    for x, y, z, ry, k in ((20.4, -8, -2.2, 0, 1.0), (25.2, -8, -2.4, 60, 0.8), (31.6, -8, -2.4, 140, 1.1), (18.6, -8, 0.6, 30, 0.45)):
+        s.put("mushrooms", x, y, z, ry, k)
+        s.fire(x, y + 1.3, z + 1.2, 1.5 * k + 0.4, 6)
+    for x, ry in ((21.5, 0), (27.3, 180), (33, 0)):
+        s.put("stalactites", x, -1.9, -1.7, ry, 0.85)
+    s.put("roots", 23.5, -2.0, -2.9, 0, 0.55)
+    s.put("roots", 39, 12.2, -3.2, 0, 0.6)
+    s.torch(33.9, -4.6, -3.3)
+    s.torch(38.8, -4.6, -3.3)
+    s.put("skull_pile", 30.9, -8, -2.3, -20, 0.6)
+    s.put("king_statue", 47.2, 6, -3.0, -25, 0.5)
+    s.stele(4.6, 0, "Chi cerca il martello scenda dove il gigante sbadiglia.")
+    s.thing("checkpoint", "Fuoco", 8, 0)
+    s.thing("pickup", "Cuore", 45, 6, item='"heart"')
+    s.thing("breakable_rock", "Masso", 40, 10, flag='"rock_bosco"', cells="Vector2i(1, 2)")
+    s.enemy("minion", 25, 0, zone_half_width=5.0)
+    s.enemy("rogue", 44, 0, zone_half_width=4.5)
+    s.enemy("mage", 25, -8)
+    s.ember("grotta", 29, -3.6)
+    s.ember("gradino", 34, 4.2)
+    s.ember("mensola", 38.9, 7.2)
+    s.entry("from_radura", 2, 0)
+    s.entry("checkpoint", 8, 0)
+    s.entry("from_d3", 11, 0)
+    s.entry("from_passo", 50.5, 0, -1)
+    s.entry("from_d1", 33, -8, -1)
+    s.exit("VersoRadura", -1.5, 0, "radura", "from_bosco")
+    s.exit("VersoPasso", 53.5, 0, "passo", "from_bosco", 8)
+    s.exit("VersoD1", 36.5, -8, "d1", "from_bosco", 5.5)
+    s.done()
+
+
+@room
+def passo():
+    s = RoomScene("passo", (-2, -5, 44, 17), "Il Passo del Colosso")
+    s.outside(-17, (20, 2.4, -1.5), (20, 4.5, -2))
+    s.shore(-14, 80)
+    s.layer("AlberiSpogli", "Scenery", BARE, (-8, -10, 60, 5), 7, [(14, 33)], (1.2, 1.8), "forest_near", 70, -0.7)
+    s.layer("Sottobosco", "Scenery", ["Rock_3_M", "Rock_3_K", "Bush_2_A"], (-8, -6.5, 60, 2.6), 30, [], (0.7, 1.4), "forest_near", 71, -0.45)
+    s.layer("PrimoPiano", "Scenery", ["Grass_2_A", "Grass_1_A"], (-8, 4.5, 60, 2), 90, [], (1.2, 2.2), "silhouette", 72, -1.7, False)
+    s.put("rampart", 0.5, -0.9, -9.5, 0, 1.0)
+    s.put("castle_portal", 37.4, 0, -3.2, 0, 0.95)
+    s.put("rampart", 47.5, 0, -3.6, 0, 1.0)
+    s.put("king_statue", 27.6, 0, -2.6, 18, 0.72)
+    s.put("king_fallen", 13.0, -1.0, -6.8, -10, 0.7)
+    for x, ry, k in ((5.6, 12, 1.0), (13.4, 30, 0.9), (20.2, -8, 1.05), (24.6, 20, 0.85)):
+        s.put("war_banner", x, 0, -2.5, ry, k)
+    for x, ry in ((7.0, 0), (17.4, 180), (23.6, 0)):
+        s.put("battlefield", x, 0, -1.9, ry)
+    s.put("res://world/crypt/brazier.tscn", 33.6, 0, -2.2, group="Lights")
+    s.put("res://world/crypt/brazier.tscn", 41.2, 0, -2.2, group="Lights")
+    s.stele(4.4, 0, "Solo chi spezza gli scudi passerà il cancello.")
+    s.thing("gate", "Cancello", 31, 0, open_flag='"passo_armored"')
+    s.enemy("armored", 22, 0, "Guardiano", zone_half_width=6.0, defeat_flag='"passo_armored"')
+    s.enemy("mage", 17, 5)
+    s.ember("isola", 14.8, 6.3)
+    s.entry("from_bosco", 2, 0)
+    s.exit("VersoBosco", -1.5, 0, "bosco", "from_passo")
+    s.node("Fine", "Ways", kind="Area3D", position=vec(38, 3, 0), script=s.ext("res://world/end_trigger.gd", "Script"))
+    s.node("Zona", "Ways/Fine", kind="CollisionShape3D", shape=s.box_shape("end", 1, 6, 4))
+    s.done()
+
+
+@room
+def d1():
+    s = RoomScene("d1", (-2, -5, 56, 17), "Le Catacombe", "dungeon", True)
+    s.outside(0, (26, 3, -2))
+    s.back(-6, -2.1, 32, 4)
+    s.back(-6, 24, 32, 8)
+    # Lo sfondo sta 2 più in basso del piano di gioco: così i vuoti si leggono come vuoti.
+    # Pareti di loculi, vicine: qui sotto si deve sentire il peso della terra.
+    for k, x in enumerate((-1.6, 9.8, 21.2, 32.6, 44.0, 55.4)):
+        s.put("ossuary" if k in (1, 4) else "catacomb_wall", x, -2, -5.9, 0, (1.04, 1.48, 1) if k in (1, 4) else (1.04, 1.1, 1))
+        s.put("nave_floor", x, -2.05, -9)
+    for x in (4.1, 15.5, 26.9, 38.3, 49.7):
+        s.put("pier", x, -2, -4.9, 0, (0.8, 1.62, 0.8))
+    for x, ry in ((9.8, 0), (31, 180), (44.5, 0)):
+        s.put("roots", x, 9.8, -4.2, ry, 0.62)
+    for x in (21.0, 36.8, 53.0):
+        s.put("chains", x, 2.2, -3.2)
+    s.put("coffin_upright", 5.6, 0, -2.6, -14)
+    s.put("open_tomb", 18.0, 0, -2.3, 6, 0.72)
+    s.put("skull_pile", 21.6, 0, -2.3, 30, 0.8)
+    s.put("urns", 14.6, 0, -2.3, 0, 0.85)
+    s.put("candles", 28.6, 2, -2.3, 0, 0.9)
+    s.put("skull_pile", 33.6, 2, -2.2, -20, 0.7)
+    s.put("coffin_upright", 41.0, 0, -2.6, 10)
+    s.put("royal_tomb", 47.0, 0, -3.0, 8, 0.7)
+    s.put("candles", 50.6, 0, -2.3, 20, 0.85)
+    s.put("gargoyle", 26.9, 6.6, -3.9)
+    s.put("gargoyle", 49.7, 6.6, -3.9)
+    s.put("candles", 51.2, 6, -2.2, 0, 0.7)
+    for x, y in ((4.1, 3.4), (26.9, 5.0), (49.7, 3.4)):
+        s.torch(x, y, -4.0)
+    for x, y, z, e, r in ((-1.6, 2.2, -4.4, 1.6, 6), (21.2, 2.2, -4.4, 1.5, 6), (32.6, 2.8, -4.4, 1.5, 6), (28.6, 3.4, -1.7, 1.4, 5), (50.6, 1.5, -1.7, 1.4, 5), (51.2, 7.3, -1.6, 1.5, 5), (55.0, 2.2, -4.4, 1.6, 6)):
+        s.fire(x, y, z, e, r)
+    s.air(26, 4, 64, 26, ambient_color="Color(0.17, 0.2, 0.44, 1)", ambient_energy=0.5, fill_energy=0.3)
+    s.stele(5.2, 0, "Cammina piano. Loro ti vedono prima che tu veda loro.")
+    s.enemy("rogue", 18, 0, zone_half_width=4.0)
+    s.enemy("mage", 31, 2)
+    s.enemy("minion", 43, 0, zone_half_width=3.0)
+    s.thing("crumbling_slab", "Lastra", 44, 3)
+    s.ember("lastra", 44, 4.4)
+    s.ember("nicchia", 50.6, 7.3)
+    s.entry("from_bosco", 2, 0)
+    s.entry("from_d2", 50.5, 0, -1)
+    s.exit("VersoBosco", -1.5, 0, "bosco", "from_d1", 11)
+    s.exit("VersoD2", 53.5, 0, "d2", "from_d1", 3.8)
+    s.done()
+
+
+@room
+def d2():
+    s = RoomScene("d2", (-2, -5, 44, 22), "La Sala del Martello", "dungeon", True)
+    s.outside(-10, (22, 4, -3))
+    s.back(-6, -0.1, 26, 5)
+    s.nave(-6.5, 48.5)
+    s.put("wall_lancets", -1, 0, -15.2)
+    s.put("wall_rose", 10, 0, -15.2)
+    s.put("wall_lancets", 26.5, 0, -15.2)
+    s.put("wall_lancets", 38, 0, -15.2)
+    s.put("wall_lancets", 49, 0, -15.2)
+    s.put("king_fallen", 26.6, 0, -9.0, 8, 0.9)
+    s.put("king_statue", 3.6, 0, -9.4, 14)
+    s.put("king_statue", 16.4, 0, -9.4, -14)
+    s.put("royal_tomb", 38.5, 0, -9, -18)
+    s.put("ossuary", 43, 0, -5.4)
+    for x in (4.5, 15.5):
+        s.put("banner", x, 12.7, -3.4)
+        s.put("res://world/crypt/brazier.tscn", x + (1.4 if x < 10 else -1.4), 0, -2.6, 0, 0.85, group="Lights")
+    s.put("roots", 24.8, 14.6, -5.4)
+    s.put("rubble", 24.8, 0, -4.4, 0, 0.9)
+    s.put("chains", 28.2, 4.4, -3.0)
+    s.put("chains", 40.6, 5, -2.8)
+    s.put("candles", 7.4, 0, -2.4, 0, 0.9)
+    s.put("candles", 12.8, 0, -2.4, 40, 0.9)
+    s.put("skull_pile", 26.4, 0, -2.3, 20, 0.8)
+    s.put("urns", 38.0, 0, -2.3, 0, 0.85)
+    s.put("candles", 42.6, 5, -2.2, 0, 0.8)
+    s.fire(7.4, 1.4, -1.8, 1.3, 4)
+    s.fire(12.8, 1.4, -1.8, 1.3, 4)
+    s.fire(43, 3.2, -4.4, 1.6, 6)
+    s.fire(42.6, 6.4, -1.8, 1.4, 5)
+    s.torch(15.5, 3.1, -3.5)
+    s.torch(26.5, 3.1, -3.5)
+    s.torch(37.5, 3.1, -3.5)
+    s.put("res://world/crypt/rose_light.tscn", 10, 9.6, -14.4, group="Lights")
+    for x in (26.5, 38):
+        s.window(x, 10.6, -14.4)
+    s.put("res://world/crypt/chandelier.tscn", 32, 10.4, -8.6, 20, group="Lights")
+    s.air(20, 6, 54, 34, ambient_color="Color(0.18, 0.21, 0.46, 1)")
+    s.stele(4.8, 0, "Con questo martello furono forgiate le corone.\nCon questo martello saranno spezzate.")
+    s.thing("pickup", "Martello", 10, 0, item='"hammer"', trigger_height=12.0)
+    s.thing("breakable_rock", "Masso", 20, 4, flag='"rock_d2"', cells="Vector2i(1, 2)")
+    s.thing("checkpoint", "Fuoco", 29, 0)
+    s.ember("loggia", 37, 6.3)
+    s.entry("from_d1", 2, 0)
+    s.entry("checkpoint", 29, 0)
+    s.entry("from_d3", 38.5, 0, -1)
+    s.entry("from_torre", 38.6, 5, -1)
+    s.exit("VersoD1", -1.5, 0, "d1", "from_d2")
+    s.exit("VersoD3", 41.5, 0, "d3", "from_d2", 2.9)
+    s.exit("VersoTorre", 41.5, 5, "torre", "from_d2", 9)
+    s.done()
+
+
+@room
+def d3():
+    s = RoomScene("d3", (-2, -5, 34, 22), "La Sala del Trono", "dungeon", True)
+    s.outside(-32, (15, 4, -3))
+    s.back(-6, -0.1, 21, 5)
+    for x in (-1, 10, 21, 32):
+        s.put("nave_floor", x, -0.05, -9)
+    s.put("wall_collapsed", 13, 0, -8.6)
+    s.put("wall_lancets", 32.0, 0, -8.6)
+    s.put("wall_lancets", -6.0, 0, -8.6)
+    s.put("throne", 22, 0, -6.0)
+    for x in (-1.0, 6.6, 28.6):
+        s.put("pier", x, 0, -4.9)
+    s.put("pier_broken", 16.4, 0, -5.6, 30, 0.85)
+    s.put("banner", 6.6, 12.4, -3.9)
+    s.put("banner", 28.6, 12.4, -3.9)
+    s.put("roots", 9.0, 15.0, -5.0, 0, 0.8)
+    s.put("chains", 26.0, 6.8, -3.6)
+    s.put("chains", 18.0, 6.8, -3.6)
+    for x, ry in ((9.8, 0), (26.0, 60)):
+        s.put("skull_pile", x, 0, -2.6, ry, 0.8)
+    s.put("candles", 19.0, 0, -3.0, 0, 0.9)
+    s.put("candles", 25.0, 0, -3.4, 40, 0.9)
+    s.fire(19.0, 1.4, -2.2, 1.4, 5)
+    s.fire(25.0, 1.4, -2.6, 1.4, 5)
+    for x in (17.4, 26.9):
+        s.put("res://world/crypt/brazier.tscn", x, 0, -4.4, 0, 0.95, group="Lights")
+    s.torch(-1.0, 3.1, -3.8)
+    s.torch(6.6, 3.1, -3.8)
+    s.torch(28.6, 3.1, -3.8)
+    s.window(32.0, 10.6, -7.8)
+    s.air(15, 6, 44, 34, ambient_color="Color(0.24, 0.2, 0.46, 1)", ambient_energy=0.6, fill_energy=0.4)
+    s.thing("gate", "Ingresso", 4, 0, starts_open="true")
+    s.thing("gate", "Scorciatoia", 28, 0, open_flag='"boss"')
+    s.enemy("boss", 22, 0, "Re", throne="Vector3(0, 2.1, -5.4)", zone_half_width=11.5)
+    s.node("Arena", "Actors", kind="Area3D", node_paths=["boss", "entrance"], position=vec(9.5, 3, 0),
+           script=s.ext("res://rooms/boss_arena.gd", "Script"), boss='NodePath("../Re")', entrance='NodePath("../Ingresso")')
+    s.node("Zona", "Actors/Arena", kind="CollisionShape3D", shape=s.box_shape("arena", 2, 12, 4))
+    s.entry("from_d2", 1.5, 0)
+    s.exit("VersoD2", -1.5, 0, "d2", "from_d3")
+    s.exit("VersoBosco", 31.5, 0, "bosco", "from_d3")
+    s.done()
+
+
+@room
+def torre():
+    s = RoomScene("torre", (-3, -5, 28, 61), "Torre del Vespro", "surface", True)
+    s.outside(-38, (11, 46, -2))
+    s.back(-6, -0.1, 17, 5)
+    for x in (0, 11, 22):
+        s.put("nave_floor", x, -0.05, -9)
+        for k in range(2):
+            s.put("wall_lancets", x, 17.4 * k, -6.4)
+        s.put("catacomb_wall", x, 34.8, -6.4)
+    for k in range(3):
+        for x in (5.5, 16.5):
+            s.put("res://world/scenery/window_light.tscn", x - 5.5, 10.6 + 17.4 * k if k < 2 else 8.6, -5.6, 0, 1.3, group="Lights")
+    s.put("roots", 11, 41.6, -4.6)
+    for x, y in ((6.6, 12.5), (17.6, 21), (3, 33), (14.6, 24.8)):
+        s.put("chains", x, y, -4.0)
+    s.put("banner", 19, 13.6, -4.6)
+    s.put("banner", 3, 20.4, -4.6)
+    s.put("banner", 19, 40.0, -4.6)
+    for x, y in ((2.2, 3.2), (19, 6.4), (2.4, 11.6), (19.2, 19.2), (3.2, 25.2), (3.0, 34.8), (19.0, 34)):
+        s.torch(x, y, -5.4)
+    s.put("skull_pile", 5.6, 0, -2.4, 0, 0.8)
+    s.put("coffin_upright", 9.6, 0, -2.7, 12)
+    s.put("candles", 20.4, 3, -2.2, 0, 0.8)
+    s.fire(20.4, 4.3, -1.8, 1.4, 5)
+    s.put("urns", 1.6, 8.5, -2.3, 0, 0.8)
+    s.put("skull_pile", 20.6, 16, -2.2, 30, 0.6)
+    s.put("candles", 1.4, 22, -2.2, 0, 0.8)
+    s.fire(1.4, 23.3, -1.8, 1.4, 5)
+    s.put("urns", 1.4, 31.5, -2.2, 0, 0.7)
+    s.put("war_banner", 1.2, 42, -2.5, 10)
+    s.put("war_banner", 21.4, 42, -2.5, 10)
+    s.put("res://world/crypt/brazier.tscn", 17.4, 42, -2.4, 0, 0.8, group="Lights")
+    # L'aria cupa finisce sul tetto, dove torna il tramonto.
+    s.air(11, 18, 34, 46, ambient_color="Color(0.24, 0.24, 0.5, 1)", ambient_energy=0.6)
+    s.enemy("mage", 20, 16)
+    s.enemy("rogue", 3.4, 22, zone_half_width=3.0)
+    s.enemy("mage", 2.2, 31.5)
+    s.thing("crumbling_slab", "Lastra0", 12, 6)
+    s.thing("lift", "Ascensore1", 13.8, 10.5, travel=vec(0, 5.5, 0))
+    s.thing("crumbling_slab", "Lastra1", 11.5, 19)
+    s.thing("lift", "Ascensore2", 14, 22.5, travel=vec(3, 3.5, 0), phase=0.4)
+    s.thing("crumbling_slab", "Lastra2", 9.5, 29)
+    s.thing("lift", "Ascensore3", 12.6, 33, travel=vec(0, 8.5, 0), speed=3.6)
+    s.ember("balza", 1.4, 10.0)
+    s.ember("meta", 6.4, 25.4)
+    s.ember("cima", 20.4, 43.4)
+    s.stele(19.0, 42, "Da quassù l'ho visto piangere.\nIl colosso non fa la guardia al Re: aspetta la notte, come noi.")
+    s.entry("from_d2", 2.4, 0)
+    s.exit("VersoD2", 0.4, 0, "d2", "from_torre", 5)
+    s.done()
+
+
+for name in sys.argv[1:] or ROOMS:
+    ROOMS[name]()
+    print("rooms/%s.tscn" % name)
