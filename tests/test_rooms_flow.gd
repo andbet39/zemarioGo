@@ -145,3 +145,23 @@ func _until(done: Callable, limit := 120) -> void:
 
 func _count(_room: Room) -> void:
 	changes += 1
+
+
+## Due stanze in sottofondo che compilano script si possono aspettare a vicenda per sempre:
+## tutti gli script devono essere pronti prima del primo caricamento parallelo.
+func test_scripts_are_ready_before_background_loading() -> void:
+	var seen: Dictionary[String, bool] = {}
+	for file in DirAccess.get_files_at("res://rooms"):
+		if file.ends_with(".tscn"):
+			_collect("res://rooms/" + file, seen)
+	var cold := seen.keys().filter(func(path: String) -> bool: return path.ends_with(".gd") and not ResourceLoader.has_cached(path))
+	check(seen.size() > 20 and cold.is_empty(), "ancora da compilare: %s" % [cold])
+
+
+func _collect(path: String, seen: Dictionary[String, bool]) -> void:
+	if path in seen:
+		return
+	seen[path] = true
+	if path.ends_with(".tscn"):
+		for dependency in ResourceLoader.get_dependencies(path):
+			_collect(dependency.get_slice("::", 2) if "::" in dependency else dependency, seen)

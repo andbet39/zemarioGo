@@ -5,6 +5,8 @@ extends Node
 signal room_changed(room: Room)
 
 const HERO := preload("res://hero/hero.tscn")
+## Dove stanno gli script che le stanze usano.
+const SCRIPT_FOLDERS: Array[String] = ["res://core/", "res://enemies/", "res://hero/", "res://rooms/", "res://visual/", "res://world/"]
 const START_ENTRY := "start"
 const FADE_SECONDS := 0.15
 const SCREEN_FADE_SECONDS := 0.7
@@ -30,6 +32,8 @@ var touch: TouchPad
 
 var _veil: ColorRect
 var _scenes: Dictionary[String, PackedScene] = {}
+## Tenuti da parte perché restino in memoria.
+var _scripts: Array[Script] = []
 ## Cambia a ogni reset(): le attese rimaste a metà si accorgono di essere vecchie.
 var _run := 0
 var _slow_call := 0
@@ -52,6 +56,8 @@ func _ready() -> void:
 		get_tree().root.size_changed.connect(_fit_resolution)
 		touch.changed.connect(_fit_resolution)
 		_fit_resolution()
+	else:
+		_ready_scripts()
 
 
 ## Nel browser il mondo si disegna con meno punti sugli schermi molto fitti; scritte e tasti restano nitidi.
@@ -279,6 +285,19 @@ func _scene(path: String) -> PackedScene:
 		else:
 			_scenes[path] = load(path)
 	return _scenes[path]
+
+
+## Compila subito tutti gli script. Se lo facessero le stanze caricate in sottofondo, due di loro potrebbero
+## aspettarsi a vicenda per sempre. Nel browser non serve: lì si carica una cosa alla volta.
+func _ready_scripts() -> void:
+	var folders := SCRIPT_FOLDERS.duplicate()
+	while not folders.is_empty():
+		var folder: String = folders.pop_back()
+		for file in ResourceLoader.list_directory(folder):
+			if file.ends_with("/"):
+				folders.append(folder + file)
+			elif file.ends_with(".gd"):
+				_scripts.append(load(folder + file))
 
 
 ## Carica in sottofondo le stanze vicine, così il passaggio è immediato.

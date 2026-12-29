@@ -10,6 +10,9 @@ const FIRST := "arthur"
 const STEEL := Color(0.95, 0.93, 0.97)
 const BRONZE := Color(0.9, 0.66, 0.42)
 
+## Non hanno stato proprio, quindi ne basta uno per nome.
+static var _made: Dictionary[String, Character] = {}
+
 var id: String
 var title: String
 var model: PackedScene
@@ -20,9 +23,10 @@ var attacks: Array[Hero.Attack]
 ## Un nome sconosciuto, per esempio di una versione più nuova del gioco, diventa Arthur.
 static func make(p_id: String) -> Character:
 	var known := p_id if p_id in ALL else FIRST
-	var character: Character = load(ALL[known]).new()
-	character.id = known
-	return character
+	if known not in _made:
+		_made[known] = load(ALL[known]).new()
+		_made[known].id = known
+	return _made[known]
 
 
 ## Chi si può scegliere: Arthur sempre, gli altri una volta liberati.
