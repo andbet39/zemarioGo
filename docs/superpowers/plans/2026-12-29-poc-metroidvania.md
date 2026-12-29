@@ -387,6 +387,8 @@ func test_hud_shows_half_hearts():             # 5 punti su 6: 2 pieni, 1 mezzo,
 
 ### Task 10: Martello, terreno e masso in Blender
 
+> **Già fatto dopo la fase A:** il terreno non viene da Blender ma è generato da `world/terrain_mesh.gd` (roccia con bordo erboso e muratura), con test in `tests/test_scenery.gd`. Dei passi sotto restano solo martello, masso e frammenti.
+
 **Files:**
 - Create: `tools/blender/make_props.py`, `assets/props/{hammer,grass_top,grass_body,grass_edge,grass_thin,rock_block,rock_chunk}.glb`
 - Modify: `world/terrain_block.gd`, `breakable_rock.*`, `hero/hero.gd` (martello al posto dell'ascia)
@@ -428,6 +430,8 @@ func test_ending_restart_starts_new_game():         # flag vuoti, si parte dalla
 - [ ] **Step 4:** `tools/test.sh` → tutto passa. Screenshot delle tre schermate. Commit `feat: schermate`.
 
 ### Task 12: Radura, Bosco e Passo
+
+> **Scenografia pronta da riusare** (vedi `rooms/test_room.tscn`): `world/scenery/backdrop.tscn` (cielo, sole, lago, colosso, luci), `ForestLayer` per alberi e primo piano, `Shore`, `fireflies.tscn`, `falling_leaves.tscn`; per il dungeon `torch.tscn`, `window_light.tscn`, `AmbienceZone`. La direzione artistica è nella sezione 8 della spec.
 
 **Files:**
 - Create: `rooms/radura.tscn`, `bosco.tscn`, `passo.tscn`

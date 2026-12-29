@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/scenery/shaders/foliage.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/leaf_dark = Color(0.012, 0.012, 0.03, 1)
+shader_parameter/leaf_light = Color(0.03, 0.03, 0.06, 1)
+shader_parameter/bark_dark = Color(0.01, 0.01, 0.025, 1)
+shader_parameter/bark_light = Color(0.025, 0.02, 0.045, 1)
+shader_parameter/stone_dark = Color(0.01, 0.01, 0.025, 1)
+shader_parameter/stone_light = Color(0.03, 0.03, 0.06, 1)
+shader_parameter/translucency = 0.0
+shader_parameter/rim_strength = 0.2

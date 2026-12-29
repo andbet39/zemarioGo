@@ -1,0 +1,72 @@
+// Il tramonto eterno: cielo, sole e bordo luminoso condivisi da tutti gli shader.
+
+const vec3 SUN_DIR = vec3(0.0992, 0.0843, -0.9915);
+const vec3 SUN_COLOR = vec3(1.0, 0.52, 0.22);
+const float SUN_RADIUS = 0.088;
+
+float hash21(vec2 p) {
+	p = fract(p * vec2(123.34, 456.21));
+	p += dot(p, p + 45.32);
+	return fract(p.x * p.y);
+}
+
+float value_noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(
+		mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+		mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+float fbm(vec2 p) {
+	float sum = 0.0;
+	float amp = 0.5;
+	for (int i = 0; i < 5; i++) {
+		sum += amp * value_noise(p);
+		p = p * 2.03 + vec2(17.1, 9.2);
+		amp *= 0.5;
+	}
+	return sum;
+}
+
+vec3 dusk_gradient(float h) {
+	vec3 c = mix(vec3(1.0, 0.50, 0.17), vec3(0.86, 0.23, 0.19), smoothstep(0.0, 0.07, h));
+	c = mix(c, vec3(0.26, 0.065, 0.24), smoothstep(0.05, 0.14, h));
+	c = mix(c, vec3(0.035, 0.03, 0.14), smoothstep(0.12, 0.27, h));
+	return mix(c, vec3(0.018, 0.022, 0.09), smoothstep(0.3, 0.75, h));
+}
+
+// Sotto l'orizzonte il cielo è specchiato: è ciò che riflette il lago.
+vec3 dusk_sky(vec3 dir) {
+	vec3 d = normalize(vec3(dir.x, abs(dir.y), dir.z));
+	float h = d.y;
+	float angle = acos(clamp(dot(d, SUN_DIR), -1.0, 1.0));
+	vec3 c = dusk_gradient(h);
+	c += SUN_COLOR * exp(-angle * 7.0) * 0.9;
+
+	float azimuth = atan(d.x, -d.z);
+	vec2 star_cell = vec2(azimuth, h) * 90.0;
+	float star_seed = hash21(floor(star_cell));
+	vec2 star_offset = fract(star_cell) - vec2(0.3 + 0.4 * star_seed, 0.3 + 0.4 * fract(star_seed * 57.0));
+	float stars = step(0.93, star_seed) * smoothstep(0.075, 0.0, length(star_offset)) * (0.4 + fract(star_seed * 113.0));
+	c += stars * smoothstep(0.12, 0.26, h) * 1.3;
+
+	float disc = smoothstep(SUN_RADIUS, SUN_RADIUS - 0.0025, angle);
+	float up = clamp((d.y - SUN_DIR.y) / SUN_RADIUS * 0.5 + 0.5, 0.0, 1.0);
+	c = mix(c, mix(vec3(1.7, 0.42, 0.14), vec3(2.3, 1.35, 0.6), up), disc);
+
+	float n = fbm(vec2(azimuth * 5.0 + 3.0, h * 38.0));
+	float band = smoothstep(0.015, 0.06, h) * (1.0 - smoothstep(0.24, 0.42, h));
+	float cloud = smoothstep(0.5, 0.68, n) * band;
+	float edge = cloud * (1.0 - smoothstep(0.58, 0.8, n));
+	vec3 cloud_color = mix(vec3(0.20, 0.07, 0.24), vec3(0.95, 0.30, 0.18), exp(-angle * 3.2));
+	c = mix(c, cloud_color, cloud * 0.8);
+	c += SUN_COLOR * edge * exp(-angle * 4.0) * 0.8;
+	return c;
+}
+
+// Bordo acceso dal sole basso alle spalle degli oggetti.
+float sun_rim(vec3 normal, vec3 view, float power) {
+	return pow(1.0 - clamp(dot(normalize(normal), normalize(view)), 0.0, 1.0), power);
+}

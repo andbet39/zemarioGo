@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/scenery/ridge.gd" id="ridge"]
+[ext_resource type="Script" path="res://world/scenery/forest_layer.gd" id="forest"]
+[ext_resource type="PackedScene" path="res://world/scenery/colossus.tscn" id="colossus"]
+[ext_resource type="PackedScene" path="res://KayKit_Adventurers_2.0_FREE/Assets/gltf/sword_2handed.gltf" id="sword"]
+[ext_resource type="Material" path="res://world/scenery/materials/colossus_bone.tres" id="bone"]
+[ext_resource type="Material" path="res://world/scenery/materials/forest_far.tres" id="far_mat"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Tree_1_C_Color1.gltf" id="t1"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Tree_4_C_Color1.gltf" id="t2"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Tree_Bare_2_C_Color1.gltf" id="t3"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Rock_1_Q_Color1.gltf" id="r1"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Rock_2_H_Color1.gltf" id="r2"]
+
+[node name="Far" type="Node3D"]
+
+[node name="Hills" type="MeshInstance3D" parent="."]
+position = Vector3(40, -1, -150)
+script = ExtResource("ridge")
+width = 420.0
+height = 16.0
+step = 9.0
+color = Color(0.3, 0.17, 0.33, 1)
+random_seed = 7
+
+[node name="HillsNear" type="MeshInstance3D" parent="."]
+position = Vector3(40, -1.5, -118)
+script = ExtResource("ridge")
+width = 380.0
+height = 6.0
+step = 6.0
+color = Color(0.2, 0.11, 0.26, 1)
+random_seed = 21
+
+[node name="Colossus" parent="." instance=ExtResource("colossus")]
+position = Vector3(47, -8, -92)
+rotation_degrees = Vector3(0, -112, 0)
+scale = Vector3(14.5, 14.5, 14.5)
+
+[node name="GiantSword" parent="." instance=ExtResource("sword")]
+position = Vector3(4, 21, -100)
+rotation_degrees = Vector3(180, 35, 11)
+scale = Vector3(13, 13, 13)
+
+[node name="Islets" type="Node3D" parent="."]
+position = Vector3(0, -1.4, 0)
+script = ExtResource("forest")
+models = Array[PackedScene]([ExtResource("r1"), ExtResource("r2"), ExtResource("t3")])
+area = Rect2(-40, -60, 170, 26)
+count = 22
+scale_range = Vector2(0.8, 1.9)
+material = ExtResource("far_mat")
+random_seed = 12
+cast_shadow = false
+
+[node name="FarTrees" type="Node3D" parent="."]
+position = Vector3(0, -1.5, 0)
+script = ExtResource("forest")
+models = Array[PackedScene]([ExtResource("t1"), ExtResource("t2")])
+area = Rect2(-90, -114, 270, 8)
+count = 110
+scale_range = Vector2(0.8, 1.5)
+material = ExtResource("far_mat")
+random_seed = 5
+cast_shadow = false

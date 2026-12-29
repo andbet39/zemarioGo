@@ -34,6 +34,13 @@ var _was_grounded := true
 @onready var visual: CharacterVisual = $Visual
 
 
+func _ready() -> void:
+	add_to_group("hero")
+	# KeyLight illumina solo il livello 2: l'eroe si stacca sempre dallo sfondo.
+	for mesh: MeshInstance3D in visual.find_children("*", "MeshInstance3D", true, false):
+		mesh.layers = 3
+
+
 func _physics_process(delta: float) -> void:
 	_run(delta)
 	_jump(delta)
@@ -41,6 +48,8 @@ func _physics_process(delta: float) -> void:
 	velocity.y = maxf(velocity.y - gravity * delta, -max_fall)
 	move_and_slide()
 	_animate()
+	# L'erba si piega dove passa l'eroe.
+	RenderingServer.global_shader_parameter_set(&"hero_position", global_position)
 
 
 func _run(delta: float) -> void:

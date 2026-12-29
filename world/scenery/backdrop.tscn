@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Environment" path="res://world/scenery/twilight.tres" id="env"]
+[ext_resource type="PackedScene" path="res://world/scenery/far.tscn" id="far"]
+[ext_resource type="Material" path="res://world/scenery/materials/lake.tres" id="lake"]
+
+[sub_resource type="PlaneMesh" id="water"]
+size = Vector2(460, 150)
+
+[node name="Backdrop" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-27, 172, 0)
+light_color = Color(1, 0.55, 0.28, 1)
+light_energy = 2.6
+light_volumetric_fog_energy = 1.0
+light_angular_distance = 1.5
+shadow_enabled = true
+shadow_blur = 1.4
+directional_shadow_max_distance = 70.0
+
+[node name="Fill" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-35, 28, 0)
+light_color = Color(0.70, 0.72, 1, 1)
+light_energy = 0.6
+light_volumetric_fog_energy = 0.0
+light_specular = 0.2
+
+[node name="Far" parent="." instance=ExtResource("far")]
+
+[node name="Reflection" parent="." instance=ExtResource("far")]
+position = Vector3(0, -2.8, 0)
+scale = Vector3(1, -1, 1)
+
+[node name="Lake" type="MeshInstance3D" parent="."]
+position = Vector3(40, -1.4, -85)
+cast_shadow = 0
+mesh = SubResource("water")
+surface_material_override/0 = ExtResource("lake")

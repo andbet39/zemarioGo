@@ -6,8 +6,10 @@ const DISTANCE := 22.0
 const FOLLOW_SPEED := Vector2(8.0, 5.0)
 const LOOK_AHEAD := 2.5
 const LOOK_AHEAD_SPEED := 2.5
-const HEIGHT_OFFSET := 2.0
-const MAX_VERTICAL_LAG := 3.5
+const HEIGHT_OFFSET := 3.0
+## Ritardo massimo: verso l'alto quando si sale, verso il basso quando si cade.
+const MAX_LAG_RISING := 3.5
+const MAX_LAG_FALLING := 1.5
 
 @export var target: Node3D
 @export var bounds := Rect2(-1000, -1000, 2000, 2000)
@@ -31,7 +33,7 @@ func _physics_process(delta: float) -> void:
 	var goal := _goal()
 	_center.x = lerpf(_center.x, goal.x, 1.0 - exp(-FOLLOW_SPEED.x * delta))
 	_center.y = lerpf(_center.y, goal.y, 1.0 - exp(-FOLLOW_SPEED.y * delta))
-	_center.y = clampf(_center.y, goal.y - MAX_VERTICAL_LAG, goal.y + MAX_VERTICAL_LAG)
+	_center.y = clampf(_center.y, goal.y - MAX_LAG_RISING, goal.y + MAX_LAG_FALLING)
 	_apply()
 
 

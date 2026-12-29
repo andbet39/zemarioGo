@@ -116,7 +116,11 @@ Cavaliere (`Knight`), alto circa 2,5 unità. **[Mia]**
 
 - **Telecamera:** laterale, prospettica con campo visivo stretto, segue l'eroe con morbidezza e non esce dai limiti della stanza.
 - **Tre fasce di profondità:** sfondo decorativo, piano di gioco, primo piano. Nel primo piano solo elementi bassi. Il movimento avviene solo sul piano di gioco.
-- **Atmosfera:** superficie luminosa e calda; dungeon scuro, illuminato da torce.
+- **Direzione artistica: il tramonto che non finisce mai [Tu: ambientazione memorabile; Mia: quale].** Il sole è fermo sull'orizzonte da cent'anni.
+  - *Superficie:* controluce caldo su ombre viola. Bosco verde-azzurro con chiome color brace, erba che si piega al passaggio dell'eroe, lucciole, foglie che cadono, rovine di un regno caduto. In fondo, un lago riflette il sole.
+  - *Il colosso:* uno scheletro grande come una montagna, immerso nel lago, con gli occhi azzurri accesi. Si vede da tutta la superficie e segue l'eroe con lo sguardo. Il boss è della stessa stirpe e ha gli stessi occhi.
+  - *Dungeon:* cripta scura, torce tremolanti e lame di tramonto dalle finestre.
+  - *Regole:* il rosso acceso è riservato a mantello, chiome di brace e stendardi; l'azzurro acceso solo agli occhi del colosso e del boss. L'eroe ha una luce propria e si stacca sempre dallo sfondo.
 - **A schermo:** cuori in alto a sinistra e icone degli oggetti posseduti. Una breve indicazione del tasto quando si ottiene un'arma.
 
 ## 9. Asset
