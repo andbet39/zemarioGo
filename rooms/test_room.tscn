@@ -1,0 +1,243 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://hero/side_camera.gd" id="cam"]
+[ext_resource type="PackedScene" path="res://hero/hero.tscn" id="hero"]
+[ext_resource type="PackedScene" path="res://world/terrain_block.tscn" id="block"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Tree_1_A_Color1.gltf" id="deco0"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Tree_2_A_Color1.gltf" id="deco1"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Tree_4_A_Color1.gltf" id="deco2"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Rock_3_R_Color1.gltf" id="deco3"]
+[ext_resource type="PackedScene" path="res://KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Bush_1_A_Color1.gltf" id="deco4"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+sky_top_color = Color(0.35, 0.6, 0.85, 1)
+sky_horizon_color = Color(0.8, 0.88, 0.9, 1)
+ground_bottom_color = Color(0.45, 0.6, 0.5, 1)
+ground_horizon_color = Color(0.8, 0.88, 0.9, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+ambient_light_energy = 0.9
+tonemap_mode = 2
+
+[node name="TestRoom" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-50, -30, 0)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 1.2
+shadow_enabled = true
+directional_shadow_max_distance = 60.0
+
+[node name="Terrain" type="Node3D" parent="."]
+
+[node name="MuroSinistro" parent="Terrain" instance=ExtResource("block")]
+position = Vector3(-4, 14, 0)
+cells = Vector2i(2, 9)
+
+[node name="Fondo" parent="Terrain" instance=ExtResource("block")]
+position = Vector3(0, -4, 0)
+cells = Vector2i(42, 1)
+
+[node name="PianuraIniziale" parent="Terrain" instance=ExtResource("block")]
+position = Vector3(0, 0, 0)
+cells = Vector2i(15, 2)
+
+[node name="Gradino2" parent="Terrain" instance=ExtResource("block")]
+position = Vector3(12, 2, 0)
+cells = Vector2i(2, 1)
+
+[node name="Gradino4" parent="Terrain" instance=ExtResource("block")]
+position = Vector3(20, 4, 0)
+cells = Vector2i(2, 2)
+
+[node name="DopoVuoto4" parent="Terrain" instance=ExtResource("block")]
+position = Vector3(34, 0, 0)
+cells = Vector2i(5, 2)
+
+[node name="DopoVuoto6" parent="Terrain" instance=ExtResource("block")]
+position = Vector3(50, 0, 0)
+cells = Vector2i(17, 2)
+style = 1
+
+[node name="SoffittoBasso" parent="Terrain" instance=ExtResource("block")]
+position = Vector3(54, 7, 0)
+cells = Vector2i(4, 2)
+style = 1
+
+[node name="Piattaforma2" parent="Terrain" instance=ExtResource("block")]
+position = Vector3(66, 2, 0)
+cells = Vector2i(2, 1)
+style = 1
+
+[node name="Piattaforma6" parent="Terrain" instance=ExtResource("block")]
+position = Vector3(72, 6, 0)
+cells = Vector2i(2, 1)
+style = 1
+
+[node name="Piattaforma8" parent="Terrain" instance=ExtResource("block")]
+position = Vector3(79, 8, 0)
+cells = Vector2i(1, 1)
+style = 1
+
+[node name="MuroDestro" parent="Terrain" instance=ExtResource("block")]
+position = Vector3(84, 14, 0)
+cells = Vector2i(2, 9)
+style = 1
+
+[node name="Background" type="Node3D" parent="."]
+
+[node name="Prato" parent="Background" instance=ExtResource("block")]
+position = Vector3(-20, -0.5, -12)
+cells = Vector2i(65, 3)
+collision_layer = 0
+
+[node name="PratoLontano" parent="Background" instance=ExtResource("block")]
+position = Vector3(-20, -0.5, -8)
+cells = Vector2i(65, 3)
+collision_layer = 0
+
+[node name="Deco0" parent="Background" instance=ExtResource("deco1")]
+position = Vector3(-6.0, -0.5, -8.9)
+rotation_degrees = Vector3(0, 245, 0)
+scale = Vector3(1.28, 1.28, 1.28)
+
+[node name="Deco1" parent="Background" instance=ExtResource("deco0")]
+position = Vector3(-3.0, -0.5, -9.8)
+rotation_degrees = Vector3(0, 148, 0)
+scale = Vector3(1.11, 1.11, 1.11)
+
+[node name="Deco2" parent="Background" instance=ExtResource("deco0")]
+position = Vector3(1.9, -0.5, -9.8)
+rotation_degrees = Vector3(0, 141, 0)
+scale = Vector3(1.23, 1.23, 1.23)
+
+[node name="Deco3" parent="Background" instance=ExtResource("deco0")]
+position = Vector3(6.7, -0.5, -7.8)
+rotation_degrees = Vector3(0, 13, 0)
+scale = Vector3(1.26, 1.26, 1.26)
+
+[node name="Deco4" parent="Background" instance=ExtResource("deco2")]
+position = Vector3(11.7, -0.5, -11.5)
+rotation_degrees = Vector3(0, 158, 0)
+scale = Vector3(1.58, 1.58, 1.58)
+
+[node name="Deco5" parent="Background" instance=ExtResource("deco2")]
+position = Vector3(15.1, -0.5, -9.5)
+rotation_degrees = Vector3(0, 343, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="Deco6" parent="Background" instance=ExtResource("deco1")]
+position = Vector3(18.7, -0.5, -10.1)
+rotation_degrees = Vector3(0, 45, 0)
+scale = Vector3(1.21, 1.21, 1.21)
+
+[node name="Deco7" parent="Background" instance=ExtResource("deco2")]
+position = Vector3(24.1, -0.5, -11.0)
+rotation_degrees = Vector3(0, 159, 0)
+scale = Vector3(1.10, 1.10, 1.10)
+
+[node name="Deco8" parent="Background" instance=ExtResource("deco1")]
+position = Vector3(29.1, -0.5, -9.5)
+rotation_degrees = Vector3(0, 220, 0)
+scale = Vector3(1.35, 1.35, 1.35)
+
+[node name="Deco9" parent="Background" instance=ExtResource("deco1")]
+position = Vector3(33.0, -0.5, -8.4)
+rotation_degrees = Vector3(0, 22, 0)
+scale = Vector3(1.28, 1.28, 1.28)
+
+[node name="Deco10" parent="Background" instance=ExtResource("deco4")]
+position = Vector3(35.7, -0.5, -9.4)
+rotation_degrees = Vector3(0, 143, 0)
+scale = Vector3(1.00, 1.00, 1.00)
+
+[node name="Deco11" parent="Background" instance=ExtResource("deco4")]
+position = Vector3(39.8, -0.5, -9.0)
+rotation_degrees = Vector3(0, 74, 0)
+scale = Vector3(1.00, 1.00, 1.00)
+
+[node name="Deco12" parent="Background" instance=ExtResource("deco1")]
+position = Vector3(45.2, -0.5, -7.9)
+rotation_degrees = Vector3(0, 325, 0)
+scale = Vector3(1.14, 1.14, 1.14)
+
+[node name="Deco13" parent="Background" instance=ExtResource("deco2")]
+position = Vector3(49.6, -0.5, -10.3)
+rotation_degrees = Vector3(0, 301, 0)
+scale = Vector3(1.21, 1.21, 1.21)
+
+[node name="Deco14" parent="Background" instance=ExtResource("deco1")]
+position = Vector3(53.1, -0.5, -12.0)
+rotation_degrees = Vector3(0, 31, 0)
+scale = Vector3(1.64, 1.64, 1.64)
+
+[node name="Deco15" parent="Background" instance=ExtResource("deco2")]
+position = Vector3(57.7, -0.5, -9.4)
+rotation_degrees = Vector3(0, 121, 0)
+scale = Vector3(1.56, 1.56, 1.56)
+
+[node name="Deco16" parent="Background" instance=ExtResource("deco1")]
+position = Vector3(60.6, -0.5, -12.4)
+rotation_degrees = Vector3(0, 182, 0)
+scale = Vector3(1.27, 1.27, 1.27)
+
+[node name="Deco17" parent="Background" instance=ExtResource("deco2")]
+position = Vector3(65.2, -0.5, -7.7)
+rotation_degrees = Vector3(0, 9, 0)
+scale = Vector3(1.54, 1.54, 1.54)
+
+[node name="Deco18" parent="Background" instance=ExtResource("deco2")]
+position = Vector3(68.7, -0.5, -8.6)
+rotation_degrees = Vector3(0, 210, 0)
+scale = Vector3(1.68, 1.68, 1.68)
+
+[node name="Deco19" parent="Background" instance=ExtResource("deco0")]
+position = Vector3(73.7, -0.5, -11.5)
+rotation_degrees = Vector3(0, 227, 0)
+scale = Vector3(1.28, 1.28, 1.28)
+
+[node name="Deco20" parent="Background" instance=ExtResource("deco2")]
+position = Vector3(77.1, -0.5, -7.7)
+rotation_degrees = Vector3(0, 169, 0)
+scale = Vector3(1.33, 1.33, 1.33)
+
+[node name="Deco21" parent="Background" instance=ExtResource("deco2")]
+position = Vector3(81.3, -0.5, -11.7)
+rotation_degrees = Vector3(0, 185, 0)
+scale = Vector3(1.13, 1.13, 1.13)
+
+[node name="Deco22" parent="Background" instance=ExtResource("deco0")]
+position = Vector3(86.8, -0.5, -11.5)
+rotation_degrees = Vector3(0, 106, 0)
+scale = Vector3(1.36, 1.36, 1.36)
+
+[node name="Deco23" parent="Background" instance=ExtResource("deco0")]
+position = Vector3(89.7, -0.5, -11.7)
+rotation_degrees = Vector3(0, 346, 0)
+scale = Vector3(1.13, 1.13, 1.13)
+
+[node name="Hero" parent="." instance=ExtResource("hero")]
+position = Vector3(3, 0.05, 0)
+
+[node name="Camera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("cam")
+target = NodePath("../Hero")
+bounds = Rect2(-2, -6, 88, 22)
+
+[node name="Help" type="CanvasLayer" parent="."]
+
+[node name="Label" type="Label" parent="Help"]
+offset_left = 24.0
+offset_top = 18.0
+text = "A/D o frecce: corri    Spazio: salta (tieni premuto per saltare più in alto)"
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
+theme_override_font_sizes/font_size = 20

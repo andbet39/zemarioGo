@@ -1,0 +1,73 @@
+class_name SideCamera
+extends Camera3D
+## Telecamera laterale: segue il bersaglio con morbidezza e resta nei limiti della stanza.
+
+const DISTANCE := 22.0
+const FOLLOW_SPEED := Vector2(8.0, 5.0)
+const LOOK_AHEAD := 2.5
+const LOOK_AHEAD_SPEED := 2.5
+const HEIGHT_OFFSET := 2.0
+const MAX_VERTICAL_LAG := 3.5
+
+@export var target: Node3D
+@export var bounds := Rect2(-1000, -1000, 2000, 2000)
+
+var _center := Vector2.ZERO
+var _look_ahead := 0.0
+
+
+func _ready() -> void:
+	fov = 30.0
+	if target != null:
+		snap()
+
+
+func _physics_process(delta: float) -> void:
+	if target == null:
+		return
+	var hero := target as Hero
+	var direction := hero.facing if hero != null else 0
+	_look_ahead = lerpf(_look_ahead, direction * LOOK_AHEAD, 1.0 - exp(-LOOK_AHEAD_SPEED * delta))
+	var goal := _goal()
+	_center.x = lerpf(_center.x, goal.x, 1.0 - exp(-FOLLOW_SPEED.x * delta))
+	_center.y = lerpf(_center.y, goal.y, 1.0 - exp(-FOLLOW_SPEED.y * delta))
+	_center.y = clampf(_center.y, goal.y - MAX_VERTICAL_LAG, goal.y + MAX_VERTICAL_LAG)
+	_apply()
+
+
+## Si porta subito sul bersaglio, senza scivolare.
+func snap() -> void:
+	_look_ahead = 0.0
+	_center = _goal()
+	_apply()
+	if is_inside_tree():
+		reset_physics_interpolation()
+
+
+## Area del piano di gioco inquadrata.
+func view_rect() -> Rect2:
+	var half := _half_view()
+	return Rect2(Vector2(position.x, position.y) - half, half * 2.0)
+
+
+func _goal() -> Vector2:
+	return Vector2(target.global_position.x + _look_ahead, target.global_position.y + HEIGHT_OFFSET)
+
+
+func _apply() -> void:
+	var half := _half_view()
+	_center.x = _clamp_axis(_center.x, bounds.position.x, bounds.end.x, half.x)
+	_center.y = _clamp_axis(_center.y, bounds.position.y, bounds.end.y, half.y)
+	position = Vector3(_center.x, _center.y, DISTANCE)
+
+
+func _clamp_axis(value: float, low: float, high: float, half: float) -> float:
+	if high - low <= half * 2.0:
+		return (low + high) / 2.0
+	return clampf(value, low + half, high - half)
+
+
+func _half_view() -> Vector2:
+	var size := get_viewport().get_visible_rect().size
+	var half_height := DISTANCE * tan(deg_to_rad(fov / 2.0))
+	return Vector2(half_height * size.x / size.y, half_height)
