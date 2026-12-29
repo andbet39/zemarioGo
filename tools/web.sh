@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Uso: tools/web.sh [--prova | --wifi]   esporta il gioco in build/web; --prova lo apre a questo computer, --wifi anche alla rete di casa.
+# Uso: tools/web.sh [--prova | --wifi | --vercel]   esporta il gioco in build/web; --prova lo apre a questo computer, --wifi anche alla rete di casa;
+# --vercel lo copia in web/, la cartella che va su GitHub e che Vercel pubblica.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source tools/env.sh
@@ -17,6 +18,11 @@ cp fonts/eb_garamond/OFL.txt build/web/EBGaramond-OFL.txt  # la licenza viaggia 
 du -sh build/web
 case "${1:-}" in
 	--prova) exec python3 tools/serve.py ;;
+	--vercel)
+		mkdir -p web
+		rsync -a --delete --exclude .gdignore build/web/ web/
+		touch web/.gdignore  # Godot non deve importarla
+		echo "Pronta in web/: ora commit e push" ;;
 	--wifi)
 		echo "Dal telefono: http://$(ipconfig getifaddr en0):8060"
 		exec python3 tools/serve.py --wifi ;;

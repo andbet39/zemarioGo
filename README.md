@@ -34,6 +34,9 @@ Esporta il gioco in `build/web/` e lo serve su http://localhost:8060 (Ctrl+C per
 (nell'editor: Editor > Gestisci modelli di esportazione). La cartella funziona su qualsiasi sito, senza impostazioni
 particolari. Nel browser Godot disegna in modo più semplice: niente nebbia volumetrica, al suo posto quella normale.
 
+Per pubblicarlo su Vercel: `tools/web.sh --vercel` aggiorna `web/`, poi commit e push. `vercel.json` dice già a Vercel
+di servire quella cartella così com'è: basta importare il repository, senza cambiare le impostazioni.
+
 ## Com'è fatto
 
 - `rooms/` nove stanze. Si collegano con `RoomExit` e `RoomEntry` (`world/`).
@@ -67,7 +70,7 @@ Il percorso di Godot e Blender sta in `tools/env.sh`.
 | `tools/test.sh [filtro]` | prove automatiche |
 | `tools/play.sh [--vedi]` | gioca da solo la partita intera; con `--vedi` apre la finestra e segnala gli scatti |
 | `tools/fps.sh res://rooms/x.tscn x,y …` | fotogrammi al secondo in più punti |
-| `tools/web.sh [--prova \| --wifi]` | versione per il browser, con controllo dei pezzi mancanti |
+| `tools/web.sh [--prova \| --wifi \| --vercel]` | versione per il browser, con controllo dei pezzi mancanti |
 | `tools/look.sh res://rooms/x.tscn prefisso x,y …` | immagini di una stanza |
 | `tools/routes.sh [stanza …]` | percorre le strade delle stanze |
 | `tools/blender/build.sh [pezzo …]` | rigenera i modelli da `make_crypt.py` e `make_world.py` |
