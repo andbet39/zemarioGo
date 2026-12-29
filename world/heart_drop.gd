@@ -35,4 +35,5 @@ func _on_body_entered(body: Node3D) -> void:
 	var hero := body as Hero
 	if hero != null and hero.is_alive():
 		hero.health.heal(HEAL)
+		Sound.play(&"heart", -3.0)
 		queue_free()

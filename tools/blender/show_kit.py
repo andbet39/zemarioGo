@@ -1,15 +1,15 @@
-"""Mostra i pezzi della cripta nel Blender aperto, nella raccolta "Cripta", in file ordinate.
+"""Mostra i pezzi della cripta nel Blender aperto, nelle raccolte "Cripta" e "Mondo", in file ordinate.
 
 Da eseguire dentro Blender (anche via mcp-for-blender):
     exec(compile(open(PERCORSO).read(), PERCORSO, "exec"), {"__file__": PERCORSO, "names": ["pier"]})
-Senza `names` ricarica tutto. Tocca solo la raccolta Cripta; la fonte dei pezzi resta make_crypt.py.
+Senza `names` ricarica tutto. Tocca solo quelle raccolte; la fonte dei pezzi restano make_crypt.py e make_world.py.
 """
 from pathlib import Path
 
 import bpy
 from mathutils import Vector
 
-FOLDER = Path(__file__).resolve().parents[2] / "assets/crypt"
+ASSETS = Path(__file__).resolve().parents[2] / "assets"
 ROW = 60.0
 
 
@@ -41,12 +41,12 @@ def material(layer):
     return found
 
 
-def show(wanted=None):
-    collection = bpy.data.collections.get("Cripta")
+def show(folder, label, start, wanted=None):
+    collection = bpy.data.collections.get(label)
     if collection is None:
-        collection = bpy.data.collections.new("Cripta")
+        collection = bpy.data.collections.new(label)
         bpy.context.scene.collection.children.link(collection)
-    for path in sorted(FOLDER.glob("*.glb")):
+    for path in sorted((ASSETS / folder).glob("*.glb")):
         name = path.stem
         if wanted and name not in wanted:
             continue
@@ -67,7 +67,7 @@ def show(wanted=None):
             for slot in part.material_slots:
                 slot.material = material(part.name.split(".")[0].rsplit("_", 1)[-1])
             part.select_set(False)
-    x, y = 0.0, 14.0
+    x, y = 0.0, start
     bpy.context.view_layer.update()
     for root in sorted((o for o in collection.objects if o.parent is None), key=lambda o: o.name):
         corners = [Vector(c) for part in root.children for c in part.bound_box]
@@ -76,7 +76,8 @@ def show(wanted=None):
             x, y = 0.0, y + 20.0
         root.location = (x - low, y, -min(c.z for c in corners))
         x += high - low + 2.0
-    print("Cripta:", ", ".join(sorted(o.name for o in collection.objects if o.parent is None)))
+    print(label + ":", ", ".join(sorted(o.name for o in collection.objects if o.parent is None)))
 
 
-show(globals().get("names"))
+show("crypt", "Cripta", 14.0, globals().get("names"))
+show("world", "Mondo", 100.0, globals().get("names"))

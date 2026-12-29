@@ -14,7 +14,6 @@ from mathutils import Euler, Matrix, Vector, noise
 from mathutils.bvhtree import BVHTree
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "assets/crypt"
 SKELETON = ROOT / "KayKit_Skeletons_1.1_FREE/characters/gltf/Skeleton_Minion.glb"
 
 
@@ -92,8 +91,9 @@ CHAMFER = _chamfer_template()
 
 
 class Piece:
-    def __init__(self, name, seed=1):
+    def __init__(self, name, seed=1, folder="crypt"):
         self.name = name
+        self.folder = ROOT / "assets" / folder
         self.random = random.Random(seed)
         self.moss = 0.35
         self.faces = {"stone": [], "glow": [], "glass": []}
@@ -369,8 +369,8 @@ class Piece:
             mesh.calc_loop_triangles()
             count += len(mesh.loop_triangles)
             bpy.context.scene.collection.objects.link(bpy.data.objects.new(f"{self.name}_{layer}", mesh))
-        OUT.mkdir(parents=True, exist_ok=True)
-        bpy.ops.export_scene.gltf(filepath=str(OUT / f"{self.name}.glb"), export_animations=False,
+        self.folder.mkdir(parents=True, exist_ok=True)
+        bpy.ops.export_scene.gltf(filepath=str(self.folder / f"{self.name}.glb"), export_animations=False,
                                   export_vertex_color="ACTIVE", export_all_vertex_colors=False, export_texcoords=False)
         box = [(min(p[k] for f in self.faces.values() for q, _ in f for p in q), max(p[k] for f in self.faces.values() for q, _ in f for p in q)) for k in range(3)]
         print(f"PEZZO {self.name}: {count} triangoli, " + " ".join(f"{n}[{a:.1f},{b:.1f}]" for n, (a, b) in zip("xyz", box)))

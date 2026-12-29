@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://world/scenery/shaders/light_shaft.gdshader" id="shaft"]
+[ext_resource type="PackedScene" path="res://assets/world/giant_hand.glb" id="hand"]
+[ext_resource type="PackedScene" path="res://KayKit_Adventurers_2.0_FREE/Assets/gltf/sword_1handed.gltf" id="sword"]
+
+[sub_resource type="ShaderMaterial" id="shaft"]
+shader = ExtResource("shaft")
+shader_parameter/strength = 0.42
+shader_parameter/slant = 0.0
+
+[sub_resource type="QuadMesh" id="beam"]
+size = Vector2(2.6, 13)
+center_offset = Vector3(0, 0, 0)
+
+[node name="Look" type="Node3D"]
+
+[node name="Hand" parent="." instance=ExtResource("hand")]
+position = Vector3(0, 0, -1.1)
+scale = Vector3(0.8, 0.8, 0.8)
+
+[node name="Item" type="Node3D" parent="."]
+position = Vector3(0, 1.75, 0)
+
+[node name="Sword" parent="Item" instance=ExtResource("sword")]
+position = Vector3(0, 0.7, 0)
+rotation_degrees = Vector3(180, 0, 0)
+scale = Vector3(1.35, 1.35, 1.35)
+
+[node name="Glow" type="OmniLight3D" parent="Item"]
+position = Vector3(0, 0, 0.9)
+light_color = Color(1, 0.8, 0.5, 1)
+light_energy = 1.6
+light_volumetric_fog_energy = 0.0
+omni_range = 5.0
+
+[node name="Shaft" type="MeshInstance3D" parent="."]
+position = Vector3(0, 5.8, -0.7)
+cast_shadow = 0
+mesh = SubResource("beam")
+surface_material_override/0 = SubResource("shaft")

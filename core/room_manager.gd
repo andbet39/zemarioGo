@@ -16,12 +16,15 @@ var start_room := "res://rooms/radura.tscn"
 var current_room: Room
 var hero: Hero
 var camera: SideCamera
+var hud: Hud
 var transitioning := false
 
 var _veil: ColorRect
 var _scenes: Dictionary[String, PackedScene] = {}
 ## Cambia a ogni reset(): le attese rimaste a metà si accorgono di essere vecchie.
 var _run := 0
+var _slow_call := 0
+var _last_title := ""
 
 
 func _ready() -> void:
@@ -49,11 +52,13 @@ func reset() -> void:
 	if is_instance_valid(current_room):
 		current_room.free()
 	current_room = null
-	for actor: Node in [hero, camera]:
+	for actor: Node in [hero, camera, hud]:
 		if is_instance_valid(actor):
 			actor.free()
 	hero = null
 	camera = null
+	hud = null
+	Engine.time_scale = 1.0
 
 
 func start_new_game() -> void:
@@ -128,6 +133,9 @@ func _place(entry: String, refill: bool) -> void:
 		camera = SideCamera.new()
 		camera.target = hero
 		add_child(camera)
+		hud = Hud.new()
+		add_child(hud)
+		hud.follow(hero)
 	equip_hero()
 	if refill:
 		hero.health.reset()
@@ -138,6 +146,22 @@ func _place(entry: String, refill: bool) -> void:
 	camera.bounds = current_room.bounds
 	camera.make_current()
 	camera.snap()
+	hud.clear_room()
+	Sound.music(current_room.music)
+	Sound.set_echo(0.22 if current_room.interior else 0.03)
+	if current_room.title != "" and current_room.title != _last_title:
+		_last_title = current_room.title
+		hud.show_title(current_room.title)
+
+
+## Rallenta tutto per qualche istante: i momenti importanti devono pesare.
+func slow_motion(factor: float, seconds: float) -> void:
+	Engine.time_scale = factor
+	_slow_call += 1
+	var call := _slow_call
+	await get_tree().create_timer(seconds, true, false, true).timeout
+	if call == _slow_call:
+		Engine.time_scale = 1.0
 
 
 ## Allinea armi e vita massima dell'eroe ai progressi.

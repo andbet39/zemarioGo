@@ -16,6 +16,11 @@ func _ready() -> void:
 		if file.begins_with("test_") and file.ends_with(".gd") and file != "test_case.gd" and (filter == "" or filter in file):
 			await _run_file(file)
 	_reset()
+	# I suoni ancora in corso vanno spenti e il loro filo deve accorgersene prima di uscire.
+	Sound.silence()
+	for i in 4:
+		await get_tree().process_frame
+		OS.delay_msec(25)
 	print("%d ok, %d fail" % [_ok, _fail])
 	get_tree().quit(1 if _fail > 0 or _ok == 0 else 0)
 

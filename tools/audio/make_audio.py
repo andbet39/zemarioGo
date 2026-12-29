@@ -1,0 +1,368 @@
+"""Tutti i suoni e le musiche del gioco, sintetizzati da zero.
+
+Uso: source tools/env.sh
+     $BLENDER -b --factory-startup --python-exit-code 1 --python tools/audio/make_audio.py -- [nomi]
+Blender serve solo perché porta con sé numpy e il codificatore Ogg. Le musiche sono in re minore
+e condividono un tema: re la fa mi | re do la.
+"""
+import sys
+from pathlib import Path
+
+import aud
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from synth import *  # noqa: E402,F403
+from synth import t as time_axis  # noqa: E402
+
+SOUNDS = {}
+
+
+def sound(function):
+    SOUNDS[function.__name__] = function
+    return function
+
+
+def save(name, data):
+    data = np.atleast_2d(data)
+    if len(data) == 1:
+        data = np.vstack([data, data])
+    folder = ROOT / "assets/audio"
+    folder.mkdir(parents=True, exist_ok=True)
+    aud.Sound.buffer(np.ascontiguousarray(data.T, dtype=np.float32), RATE).write(
+        str(folder / f"{name}.ogg"), RATE, aud.CHANNELS_STEREO, aud.FORMAT_S16, aud.CONTAINER_OGG, aud.CODEC_VORBIS, 160000)
+    f = np.fft.rfftfreq(data.shape[1], 1 / RATE)
+    power = np.abs(np.fft.rfft(data.mean(axis=0))) ** 2
+    print(f"SUONO {name}: {data.shape[1] / RATE:.2f} s, picco {np.abs(data).max():.2f}, medio {np.sqrt(np.mean(data ** 2)):.3f}, "
+          f"centro {np.sum(f * power) / np.sum(power):.0f} Hz")
+
+
+# ---------------------------------------------------------------- effetti
+
+@sound
+def step():
+    return peak(mix((0, 1, band(noise(0.13), 90, 700) * decay(0.13, 38)), (0.02, 0.4, band(noise(0.1), 1500, 5000) * decay(0.1, 45))), 0.4)
+
+
+@sound
+def jump():
+    return peak(mix((0, 1, band(noise(0.2), 300, 1600) * env(0.2, 0.05, 0.14)), (0, 0.5, np.sin(sweep(170, 330, 0.16)) * env(0.16, 0.01, 0.12))), 0.38)
+
+
+@sound
+def land():
+    return peak(mix((0, 1, np.sin(sweep(130, 52, 0.2, 0.4)) * decay(0.2, 22)), (0, 0.7, band(noise(0.18), 100, 1100) * decay(0.18, 30))), 0.5)
+
+
+@sound
+def swing():
+    x = noise(0.24)
+    return peak(band(x, 700, 3800) * np.sin(np.pi * np.linspace(0, 1, len(x)) ** 0.7) ** 3, 0.45)
+
+
+@sound
+def swing_heavy():
+    x = noise(0.42)
+    return peak(band(x, 160, 1400) * np.sin(np.pi * np.linspace(0, 1, len(x)) ** 1.3) ** 3, 0.55)
+
+
+@sound
+def hit():
+    bones = modes([410, 690, 1130, 1720], [30, 38, 50, 60], [1, 0.8, 0.6, 0.4], 0.25)
+    return peak(mix((0, 1.1, band(noise(0.16), 200, 3500) * decay(0.16, 32)), (0, 0.7, bones), (0, 0.9, np.sin(sweep(210, 70, 0.16, 0.5)) * decay(0.16, 22))), 0.8)
+
+
+@sound
+def clang():
+    metal = modes([523, 1187, 1911, 2743, 3891, 5210], [7, 9, 11, 14, 19, 26], [0.7, 1, 0.8, 0.7, 0.45, 0.3], 0.7)
+    return peak(mix((0, 1, metal), (0, 1.2, band(noise(0.05), 2000, 9000) * decay(0.05, 80))), 0.6)
+
+
+@sound
+def shield_break():
+    out = [(0, 1, clang()), (0.0, 1.2, taiko(1, 62)[:22000])]
+    for k in range(6):
+        out.append((0.07 + 0.075 * k, 0.4 / (k + 1) ** 0.5, modes(rng.uniform(700, 3800, 4), [18] * 4, [1, 0.7, 0.5, 0.4], 0.3)))
+    return peak(mix(*out), 0.85)
+
+
+@sound
+def stomp():
+    return peak(mix((0, 1, np.sin(sweep(300, 120, 0.16, 0.5)) * decay(0.16, 16)), (0, 0.6, band(noise(0.1), 300, 2600) * decay(0.1, 45)), (0.05, 0.6, np.sin(sweep(240, 520, 0.13)) * env(0.13, 0.01, 0.1))), 0.65)
+
+
+@sound
+def hurt():
+    return peak(mix((0, 1, np.sin(sweep(300, 85, 0.32, 0.6)) * decay(0.32, 9)), (0, 0.9, band(noise(0.25), 150, 1700) * decay(0.25, 17)), (0, 0.35, modes([311, 466], [9, 11], [1, 0.8], 0.35))), 0.8)
+
+
+@sound
+def death():
+    wave = mix((0, 1, strings(hz("D3"), 2.2, 0.02, 1.6, 900)), (0.25, 1, strings(hz("C3"), 2.0, 0.05, 1.6, 800)), (0.5, 1, strings(hz("A2"), 2.2, 0.05, 1.9, 700)), (0, 1.0, taiko(1, 48)), (0.5, 0.8, taiko(1, 42)))
+    return peak(reverb(np.vstack([wave, wave]), 0.5, 1.8, 3000), 0.75)
+
+
+@sound
+def bones():
+    out = []
+    for _ in range(11):
+        f = rng.uniform(380, 1500)
+        out.append((rng.uniform(0, 0.42) ** 1.2, rng.uniform(0.4, 1), modes([f, f * 1.7, f * 2.6], [34, 44, 60], [1, 0.6, 0.4], 0.15)))
+    out.append((0, 1.0, band(noise(0.2), 120, 900) * decay(0.2, 20)))
+    return peak(mix(*out), 0.65)
+
+
+@sound
+def slam():
+    return peak(mix((0, 1.4, taiko(1, 44)), (0, 0.9, band(noise(0.5), 60, 1300) * decay(0.5, 10)), (0.02, 0.4, band(noise(0.35), 1400, 5000) * decay(0.35, 18))), 0.9)
+
+
+@sound
+def rock_break():
+    out = [(0, 1.4, taiko(1, 50)), (0, 1, band(noise(0.7), 90, 2200) * decay(0.7, 7))]
+    for _ in range(16):
+        s = rng.uniform(0.05, 0.12)
+        out.append((rng.uniform(0.03, 0.75), rng.uniform(0.2, 0.7), band(noise(s), rng.uniform(150, 600), rng.uniform(900, 3200)) * decay(s, 45)))
+    return peak(mix(*out), 0.9)
+
+
+@sound
+def crumble():
+    out = []
+    for k in range(20):
+        s = rng.uniform(0.04, 0.1)
+        out.append((k * 0.032 + rng.uniform(0, 0.02), 0.3 + 0.04 * k, band(noise(s), 200, 1900) * decay(s, 45)))
+    return peak(mix(*out), 0.6)
+
+
+@sound
+def gate_open():
+    out = [(0, 0.6, band(noise(0.95), 70, 380) * env(0.95, 0.1, 0.3))]
+    for k in range(13):
+        out.append((0.068 * k, rng.uniform(0.35, 0.6), modes(rng.uniform(600, 2600, 4), [28] * 4, [1, 0.7, 0.6, 0.4], 0.16)))
+    out.append((0.9, 0.8, clang()[:20000]))
+    return peak(mix(*out), 0.6)
+
+
+@sound
+def gate_close():
+    return peak(mix((0, 1.3, taiko(1, 55)), (0, 1.0, clang()), (0.06, 0.5, clang())), 0.85)
+
+
+def _chime(notes, gap, seconds=1.4):
+    wave = mix(*[(gap * k, 0.8, bell(hz(n), seconds)) for k, n in enumerate(notes)])
+    return reverb(np.vstack([wave, wave]), 0.45, 1.6, 7000)
+
+
+@sound
+def pickup():
+    notes = ["D4", "F4", "A4", "D5", "E5", "A5"]
+    wave = mix(*[(0.1 * k, 0.6, pluck(hz(n), 1.6, 0.8)) for k, n in enumerate(notes)], (0.5, 0.7, choir(hz("D4"), 2.0, 0.2, 1.2)), (0.5, 0.7, choir(hz("A4"), 2.0, 0.2, 1.2)),
+               (0.5, 0.6, choir(hz("F#4"), 2.0, 0.25, 1.2)), (0.5, 0.7, bell(hz("D5"), 2.0)), (0.5, 0.6, brass(hz("D3"), 1.6)))
+    return peak(reverb(np.vstack([wave, wave]), 0.4, 1.8, 6000), 0.75)
+
+
+@sound
+def ember():
+    return peak(_chime(["A5", "D6", "F#6"], 0.065, 1.0), 0.5)
+
+
+@sound
+def heart():
+    return peak(_chime(["F5", "A5"], 0.09, 0.8), 0.45)
+
+
+@sound
+def checkpoint():
+    flame = band(noise(1.2), 180, 1700) * env(1.2, 0.1, 0.95)
+    wave = mix((0, 0.8, flame), (0.1, 0.8, choir(hz("D4"), 2.2, 0.25, 1.4)), (0.1, 0.8, choir(hz("A3"), 2.2, 0.25, 1.4)), (0.15, 0.6, bell(hz("D5"), 2.0)), (0.3, 0.5, bell(hz("A5"), 1.8)))
+    return peak(reverb(np.vstack([wave, wave]), 0.4, 1.8, 5000), 0.65)
+
+
+@sound
+def charge():
+    x = time_axis(0.3)
+    return peak(modes([1480, 2220, 2960], [10, 12, 15], [1, 0.6, 0.4], 0.3) + 0.3 * np.sin(sweep(500, 1500, 0.3)) * env(0.3, 0.15, 0.1)[:len(x)], 0.35)
+
+
+@sound
+def orb():
+    wave = np.sin(sweep(260, 620, 0.45) + 2.2 * np.sin(sweep(90, 40, 0.45))) * env(0.45, 0.06, 0.3)
+    return peak(mix((0, 1, wave), (0, 0.6, band(noise(0.45), 500, 2600) * env(0.45, 0.1, 0.3))), 0.45)
+
+
+@sound
+def orb_pop():
+    return peak(mix((0, 1, band(noise(0.3), 250, 3500) * decay(0.3, 16)), (0, 0.8, np.sin(sweep(700, 140, 0.2)) * decay(0.2, 14))), 0.5)
+
+
+@sound
+def leap():
+    return peak(mix((0, 1, band(noise(0.3), 400, 2600) * env(0.3, 0.12, 0.15)), (0, 0.4, modes([620, 930], [18, 22], [1, 0.7], 0.2))), 0.45)
+
+
+@sound
+def roar():
+    s = 2.1
+    x = time_axis(s)
+    growl = np.sin(sweep(95, 46, s, 0.8) + 3.5 * np.sin(2 * np.pi * 31 * x) + 1.5 * np.sin(2 * np.pi * 73 * x))
+    wave = band(growl + 0.7 * band(noise(s), 80, 1000) * (0.6 + 0.4 * np.sin(2 * np.pi * 27 * x)), 40, 1500) * env(s, 0.14, 1.3)
+    return peak(reverb(np.vstack([wave, wave]), 0.6, 2.0, 2500), 0.9)
+
+
+@sound
+def wave():
+    s = 1.0
+    return peak(mix((0, 1.2, taiko(1, 40)), (0, 1, band(noise(s), 60, 800) * env(s, 0.05, 0.8))), 0.7)
+
+
+@sound
+def ui_move():
+    return peak(pluck(hz("A4"), 0.25, 0.4), 0.25)
+
+
+@sound
+def ui_accept():
+    wave = mix((0, 1, pluck(hz("D4"), 0.7, 0.6)), (0.06, 1, pluck(hz("A4"), 0.7, 0.6)))
+    return peak(wave, 0.4)
+
+
+@sound
+def victory():
+    wave = mix(*[(0, 0.7, brass(hz(n), 2.6)) for n in ("D3", "A3", "D4", "F#4")], *[(0.5, 0.8, choir(hz(n), 3.2, 0.4, 2.0)) for n in ("D4", "A4", "F#4")], (0, 1.2, taiko(1, 46)), (0.5, 1.0, bell(hz("D4"), 3.5)))
+    return peak(reverb(np.vstack([wave, wave]), 0.6, 2.6, 5000), 0.85)
+
+
+# ---------------------------------------------------------------- musiche
+
+#: Il tema: (battito, nota, durata). Otto battute di 4/4.
+THEME = [(0, "D4", 3), (3, "A4", 1), (4, "F4", 2.5), (6.5, "E4", 1.5), (8, "D4", 2), (10, "C4", 1), (11, "D4", 1), (12, "A3", 4),
+         (16, "A#3", 2), (18, "D4", 1), (19, "F4", 1), (20, "A4", 2.5), (22.5, "G4", 1.5), (24, "F4", 2), (26, "E4", 2), (28, "D4", 4)]
+CHORDS = [("D", ("D3", "A3", "F4")), ("A#", ("A#2", "F3", "D4")), ("F", ("F3", "C4", "A4")), ("A", ("A2", "E3", "C#4")),
+          ("G", ("G2", "D3", "A#3")), ("F", ("F3", "C4", "A4")), ("A#", ("A#2", "F3", "D4")), ("D", ("D3", "A3", "F4"))]
+
+
+def up(note, octaves=1):
+    return note[:-1] + str(int(note[-1]) + octaves)
+
+
+@sound
+def surface():
+    """Il bosco: arpa che cammina, archi larghi, il tema al flauto nella seconda metà."""
+    tr = Track(84, 64)
+    for bar in range(16):
+        root, notes = CHORDS[bar % 8]
+        at = bar * 4
+        for k, n in enumerate(notes):
+            tr.add(at, strings(hz(n), 4 * tr.beat + 1.2, 0.9, 1.2, 1300), 0.30, -0.4 + 0.4 * k)
+        tr.add(at, sub(hz(root + "2"), 3.7 * tr.beat, 0.05, 0.8), 0.34)
+        run = [notes[0], notes[1], notes[2], up(notes[0]), up(notes[1]), up(notes[0]), notes[2], notes[1]]
+        for k, n in enumerate(run):
+            tr.add(at + k * 0.5, pluck(hz(n), 1.7, 0.45), 0.24 if k % 4 else 0.3, 0.5 if k % 2 else -0.3)
+        if bar >= 8:
+            tr.add(at, taiko(0.6, 52), 0.35)
+            tr.add(at + 2.5, taiko(0.4, 60), 0.25, 0.3)
+    for at, n, long in THEME:
+        tr.add(32 + at, flute(hz(up(n)), long * tr.beat + 0.1), 0.30, 0.15)
+        tr.add(at + 32, strings(hz(n), long * tr.beat + 0.3, 0.15, 0.4, 2200), 0.18, -0.2)
+    return tr.finish(0.5, 3.2, 4500, 0.11)
+
+
+@sound
+def dungeon():
+    """La cripta: un bordone, gocce, campane lontane e un coro che accenna il tema."""
+    tr = Track(56, 48)
+    for bar in range(12):
+        at = bar * 4
+        root = ("D", "D", "A#", "A", "D", "D", "G", "A", "D", "D#", "D", "A")[bar]
+        tr.add(at, strings(hz(root + "2"), 4 * tr.beat + 2, 1.6, 2, 420), 0.55, -0.2)
+        tr.add(at, sub(hz(root + "1") if hz(root + "1") > 40 else hz(root + "2"), 4 * tr.beat, 0.8, 1.6), 0.32)
+        if bar % 2 == 0:
+            tr.add(at + 1, bell(hz(("D4", "A3", "F4", "E4", "C4", "D4")[bar // 2]), 5), 0.32, 0.5 if bar % 4 else -0.5)
+        for _ in range(2):
+            n = ("D6", "F6", "A6", "A#5", "E6")[rng.integers(5)]
+            tr.add(at + rng.uniform(0, 4), pluck(hz(n), 0.8, 0.9), 0.10, rng.uniform(-0.8, 0.8))
+        if bar % 4 == 3:
+            tr.add(at + 2, taiko(0.7, 42), 0.5)
+    for at, n, long in THEME[:8]:
+        tr.add(24 + at, choir(hz(n), long * tr.beat + 0.8, 0.5, 0.9), 0.34, 0.1)
+    return tr.finish(0.9, 4.2, 3000, 0.10)
+
+
+@sound
+def boss():
+    """Il Re: tamburi in corsa, archi ostinati, ottoni sul tema."""
+    tr = Track(138, 64)
+    roots = ["D", "D", "A#", "A#", "G", "G", "A", "A", "D", "D", "F", "F", "G", "D#", "A", "A"]
+    for bar in range(16):
+        at, root = bar * 4, roots[bar]
+        low = root + "2"
+        third = {"D": "F3", "A#": "D3", "G": "A#2", "A": "C#3", "F": "A3", "D#": "G3"}[root]
+        for k in range(8):
+            n = (low, low, up(low), low, third, low, up(low), third)[k]
+            tr.add(at + k * 0.5, strings(hz(n), 0.22, 0.01, 0.08, 2600), 1.05 if k % 4 == 0 else 0.75, -0.35)
+            tr.add(at + k * 0.5, tick(), 0.12 if k % 2 else 0.05, 0.5)
+        tr.add(at, sub(hz(low), 3.8 * tr.beat, 0.01, 0.3), 0.36)
+        for b, g in ((0, 1.0), (1.5, 0.6), (2, 0.8), (3, 0.6), (3.5, 0.75)):
+            tr.add(at + b, taiko(g, 52 if b in (0, 2) else 68), 0.62, 0.2 if b % 1 else -0.1)
+        if bar % 4 == 3:
+            for k in range(4):
+                tr.add(at + 3 + k * 0.25, taiko(0.5 + 0.12 * k, 80), 0.5, 0.4)
+        for n in (third, up(low)):
+            tr.add(at, choir(hz(up(n)), 4 * tr.beat, 0.12, 0.4), 0.22, 0.3)
+    for at, n, long in THEME:
+        for d, g in ((0, 0.42), (-1, 0.36)):
+            tr.add(at + 32, brass(hz(up(n, d)), long * tr.beat), g, 0.15)
+    for at, n in ((0, "D3"), (2, "F3"), (4, "E3"), (8, "D3"), (10, "F3"), (12, "A3"), (16, "G3"), (20, "D3"), (24, "A3"), (26, "C#4"), (28, "A3")):
+        tr.add(at, brass(hz(n), 1.8 * tr.beat), 0.42, 0.1)
+    return tr.finish(0.32, 2.2, 5000, 0.15)
+
+
+@sound
+def title():
+    """Il titolo: quasi solo il tema, al coro, sopra un accordo che respira."""
+    tr = Track(60, 32)
+    for bar in range(8):
+        root, notes = CHORDS[bar]
+        for k, n in enumerate(notes):
+            tr.add(bar * 4, strings(hz(n), 4 * tr.beat + 2, 1.6, 2, 1000), 0.34, -0.4 + 0.4 * k)
+        tr.add(bar * 4, sub(hz(root + "2"), 4 * tr.beat, 0.5, 1.4), 0.3)
+        tr.add(bar * 4 + 2, pluck(hz(up(notes[2])), 2.4, 0.3), 0.16, 0.5)
+        tr.add(bar * 4 + 3, pluck(hz(up(notes[1])), 2.4, 0.3), 0.14, -0.5)
+    for at, n, long in THEME:
+        tr.add(at, choir(hz(n), long * tr.beat + 0.7, 0.35, 0.8), 0.4, 0)
+    return tr.finish(0.8, 4.0, 4200, 0.11)
+
+
+@sound
+def ending():
+    """Il finale: lo stesso tema in maggiore. Il sole può tramontare."""
+    major = {"F": "F#", "C": "C#", "A#": "B"}
+    lift = lambda n: major.get(n[:-1], n[:-1]) + n[-1]
+    chords = [("D", ("D3", "A3", "F#4")), ("G", ("G2", "D3", "B3")), ("D", ("D3", "A3", "F#4")), ("A", ("A2", "E3", "C#4")),
+              ("B", ("B2", "F#3", "D4")), ("G", ("G2", "D3", "B3")), ("A", ("A2", "E3", "C#4")), ("D", ("D3", "A3", "F#4"))]
+    tr = Track(66, 64)
+    for bar in range(16):
+        root, notes = chords[bar % 8]
+        at = bar * 4
+        for k, n in enumerate(notes):
+            tr.add(at, strings(hz(n), 4 * tr.beat + 1.6, 1.0, 1.6, 1500), 0.32, -0.4 + 0.4 * k)
+        tr.add(at, sub(hz(root + "2"), 3.8 * tr.beat, 0.1, 1.0), 0.32)
+        for k, n in enumerate((notes[0], notes[1], notes[2], up(notes[1]), notes[2], notes[1])):
+            tr.add(at + k * 0.66, pluck(hz(n), 2.0, 0.4), 0.2, 0.4 if k % 2 else -0.4)
+    for at, n, long in THEME:
+        n = lift(n)
+        tr.add(at, flute(hz(up(n)), long * tr.beat + 0.1), 0.26, 0.1)
+        tr.add(at + 32, choir(hz(n), long * tr.beat + 0.7, 0.25, 0.7), 0.36, -0.1)
+        tr.add(at + 32, strings(hz(up(n)), long * tr.beat + 0.4, 0.2, 0.5, 2600), 0.2, 0.2)
+    return tr.finish(0.6, 3.6, 4800, 0.12)
+
+
+names = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+if names == ["--list"]:
+    print("NOMI " + " ".join(SOUNDS))
+else:
+    for name in names or SOUNDS:
+        rng.bit_generator.state = np.random.default_rng(sum(map(ord, name))).bit_generator.state
+        save(name, SOUNDS[name]())

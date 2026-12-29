@@ -5,7 +5,7 @@ Uso: source tools/env.sh
 
 Senza nomi li crea tutti. Per un pezzo nuovo, dopo la prima importazione in Godot, nel suo file .import
 va messo import_script/path="res://world/crypt/crypt_import.gd" (i materiali; tests/test_crypt.gd controlla).
-Per vederli: preview.py (foto) o show_crypt.py (nel Blender aperto). Il modulo dell'architettura è BAY: distanza tra due pilastri.
+Per vederli: preview.py (foto) o show_kit.py (nel Blender aperto). Il modulo dell'architettura è BAY: distanza tra due pilastri.
 Ogni pezzo ha l'origine a terra, al centro, e guarda verso la telecamera.
 """
 import math
@@ -17,6 +17,7 @@ from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from stone_kit import *  # noqa: E402,F403
+from shapes import chain, crown, robe, rubble, sword, wander  # noqa: E402
 
 BAY = 11.0
 PIER_TOP = 6.8
@@ -89,18 +90,8 @@ def pier_broken():
         with p.at(x, 0.8 * s if rz > 50 else 0.0, z, ry=ry, rz=rz, scale=s):
             c = p.pick(STONE)
             p.lathe([(0.8, -0.5), (0.86, -0.42), (0.86, 0.42), (0.8, 0.5)], [lighten(c, 0.1), c, lighten(c, 0.1)], 8)
-    _rubble(p, 26, 3.2, 1.6, 0.34)
+    rubble(p, 26, 3.2, 1.6, 0.34)
     p.build()
-
-
-def _rubble(p, count, wide, deep, size, tall=0.0):
-    rnd = p.random
-    for _ in range(count):
-        t, r = rnd.uniform(0, math.tau), math.sqrt(rnd.random())
-        x, z = math.cos(t) * r * wide, math.sin(t) * r * deep
-        s = size * rnd.uniform(0.35, 1.3) * (1.2 - 0.5 * r)
-        with p.at(x, s * 0.35 + tall * (1 - r) ** 1.3 * rnd.uniform(0.6, 1), z, rx=rnd.uniform(-35, 35), ry=rnd.uniform(0, 360), rz=rnd.uniform(-35, 35)):
-            p.box((0, 0, 0), (s * rnd.uniform(1, 1.8), s, s * rnd.uniform(0.8, 1.4)), p.pick(STONE + PALE[:1], 0.12), 0.07, rough=s * 0.12)
 
 
 def _arcade(p, broken=False):
@@ -375,41 +366,9 @@ def nave_floor():
 
 # ---------------------------------------------------------------- re, tombe, ossa
 
-def _crown(p, r, y=0.0, colors=GOLD, points=8, squash=1.0):
-    p.lathe([(r * 1.02, y), (r * 1.1, y + 0.04), (r * 1.08, y + r * 0.42), (r * 0.98, y + r * 0.44), (r * 0.96, y)], p.pick(colors), 16, squash=squash, caps=False)
-    for i in range(points):
-        t = math.tau * (i + 0.5) / points
-        tall = r * (0.95 if i % 2 else 0.6)
-        with p.at(math.cos(t) * r * 1.03, y + r * 0.36, math.sin(t) * r * 1.03 * squash, ry=90 - math.degrees(t), rx=8):
-            p.box((0, tall / 2, 0), (r * 0.42, tall, r * 0.12), p.pick(colors), r * 0.03, taper=0.12)
-
-
-def _robe(p, stations, colors, folds=11, depth=0.09):
-    """Veste a pieghe: stations = [(raggio x, raggio z, y, z)]."""
-    n = folds * 2
-    rings = []
-    for k, (rx, rz, y, z) in enumerate(stations):
-        fade = 1 - k / (len(stations) - 1) * 0.8
-        rings.append([Vector((math.cos(t) * rx * (1 + depth * fade * (-1) ** i), y, z + math.sin(t) * rz * (1 + depth * fade * (-1) ** i)))
-                      for i, t in enumerate(math.tau * i / n for i in range(n))])
-    p.loft(rings, [p.pick(colors, 0.06) for _ in rings])
-
-
-def _sword(p, length, width, blade, metal):
-    """Spada con la punta a y=0 e la lama lungo y."""
-    half = width / 2
-    p.loft([[Vector((x * k, y, z * k)) for x, z in ((-half, 0), (0, half * 0.4), (half, 0), (0, -half * 0.4))]
-            for y, k in ((0, 0.05), (width * 1.3, 0.85), (length * 0.72, 1.0))], blade)
-    p.box((0, length * 0.74, 0), (width * 4.2, width * 0.55, width * 0.8), p.pick(metal), width * 0.15)
-    for s in (-1, 1):
-        p.box((s * width * 2.1, length * 0.725, 0), (width * 0.6, width * 0.9, width * 0.9), p.pick(metal), width * 0.18)
-    p.lathe([(width * 0.24, length * 0.75), (width * 0.3, length * 0.85), (width * 0.22, length * 0.95)], p.pick(metal), 6)
-    p.lathe([(width * 0.2, length * 0.94), (width * 0.5, length * 0.97), (width * 0.5, length), (width * 0.2, length * 1.03)], p.pick(metal), 8)
-
-
 def _king(p):
     """Re scheletro in armatura, alto circa 8, appoggiato alla spada."""
-    _robe(p, [(1.75, 1.15, 0, 0), (1.6, 1.0, 0.5, 0), (1.35, 0.85, 2.2, 0), (1.0, 0.66, 3.6, 0), (0.92, 0.6, 3.9, 0)], STONE)
+    robe(p, [(1.75, 1.15, 0, 0), (1.6, 1.0, 0.5, 0), (1.35, 0.85, 2.2, 0), (1.0, 0.66, 3.6, 0), (0.92, 0.6, 3.9, 0)], STONE)
     # Tunica più corta e placche sui fianchi.
     for s in (-1, 0, 1):
         with p.at(s * 0.62, 3.55, 0.62 - abs(s) * 0.1, ry=s * 28, rx=-9):
@@ -456,14 +415,14 @@ def _king(p):
             y = 4.2 - 0.13 * f + (0.03 if s > 0 else 0)
             p.tube([(s * 0.36, y, 1.5), (s * 0.2, y + 0.04, 1.74), (-s * 0.06, y, 1.72)], [0.075, 0.07, 0.05], p.pick(PALE), 4)
     with p.at(0, 0, 1.55):
-        _sword(p, 4.55, 0.52, p.pick(PALE), BRONZE)
+        sword(p, 4.55, 0.52, p.pick(PALE), BRONZE)
     # Collo, teschio chino, corona.
     p.tube([(0, 5.7, -0.05), (0, 6.3, 0.12)], [0.3, 0.24], p.pick(PALE), 7)
     p.lathe([(0.95, 5.72), (0.8, 5.95), (0.45, 6.08)], p.pick(BRONZE), 10, squash=0.72)
     with p.at(0, 6.95, 0.28, rx=14):
         p.skull(1.6, p.pick(PALE))
         with p.at(0, 0.36, -0.1, rx=-6):
-            _crown(p, 0.74, 0, GOLD, 8)
+            crown(p, 0.74, 0, GOLD, 8)
 
 
 def _plinth(p, w, d, h, skulls=3):
@@ -485,7 +444,7 @@ def king_statue():
     _plinth(p, 4.4, 3.4, 1.5, 4)
     with p.at(0, 1.5, 0):
         _king(p)
-    _rubble(p, 14, 3.4, 2.4, 0.3)
+    rubble(p, 14, 3.4, 2.4, 0.3)
     for x, z, h in ((-2.5, 1.9, 0.55), (-2.2, 2.2, 0.35), (2.6, 2.0, 0.45)):
         p.candle(x, 0, z, h, 0.12)
     p.build()
@@ -497,7 +456,7 @@ def king_fallen():
     p = Piece("king_fallen", 43)
     _plinth(p, 4.4, 3.4, 1.5, 4)
     with p.at(0, 1.5, 0):
-        _robe(p, [(1.75, 1.15, 0, 0), (1.6, 1.0, 0.5, 0), (1.4, 0.88, 1.8, 0), (1.25, 0.8, 2.3, 0)], STONE)
+        robe(p, [(1.75, 1.15, 0, 0), (1.6, 1.0, 0.5, 0), (1.4, 0.88, 1.8, 0), (1.25, 0.8, 2.3, 0)], STONE)
         ring = [Vector((math.cos(t) * 1.2, 2.3, math.sin(t) * 0.76)) for t in (math.tau * i / 9 for i in range(9))]
         p.loft([ring, [Vector((q.x * 0.9, 2.55 + 0.45 * q.x + p.random.uniform(-0.2, 0.3), q.z * 0.9)) for q in ring]], p.pick(DARK))
         with p.at(-0.2, 0, 1.5, rz=4):
@@ -507,10 +466,10 @@ def king_fallen():
     with p.at(4.3, 1.0, 1.0, rx=-18, ry=-28, rz=-14):
         p.skull(2.3, p.pick(PALE))
         with p.at(0.05, 0.5, -0.15, rx=-10, rz=6):
-            _crown(p, 1.06, 0, GOLD, 8)
+            crown(p, 1.06, 0, GOLD, 8)
     with p.at(-3.6, 0.55, 0.9, rz=74, ry=25):
-        _sword(p, 3.2, 0.46, p.pick(IRON), BRONZE)
-    _rubble(p, 40, 5.2, 2.2, 0.42, 0.3)
+        sword(p, 3.2, 0.46, p.pick(IRON), BRONZE)
+    rubble(p, 40, 5.2, 2.2, 0.42, 0.3)
     p.build()
 
 
@@ -521,14 +480,14 @@ def _lying_king(p, length):
     with p.at(-h + 0.55, 0.62, 0, rz=82, ry=-8):
         p.skull(0.72, p.pick(BONE))
         with p.at(0, 0.17, -0.04):
-            _crown(p, 0.34, 0, GOLD, 8)
+            crown(p, 0.34, 0, GOLD, 8)
     rings = []
     for x, w, t in ((-h + 0.95, 0.5, 0.35), (-h + 1.3, 0.58, 0.5), (-0.1, 0.46, 0.42), (h - 0.9, 0.36, 0.32), (h - 0.4, 0.34, 0.5), (h - 0.2, 0.25, 0.2)):
         rings.append([Vector((x, max(t * (0.35 + math.sin(a)), 0.0), w * math.cos(a))) for a in (math.tau * i / 10 for i in range(10))])
     p.loft(rings, [p.pick(STONE, 0.08) for _ in rings])
     with p.at(-h + 1.25, 0.72, 0, rz=-90, rx=0):
         with p.at(0, 2.6, 0, rz=180, ry=90):
-            _sword(p, 2.6, 0.26, p.pick(IRON), GOLD)
+            sword(p, 2.6, 0.26, p.pick(IRON), GOLD)
     for s in (-1, 1):
         p.tube([(-h + 1.2, 0.5, s * 0.55), (-h + 1.9, 0.5, s * 0.52), (-h + 1.75, 0.78, s * 0.1)], [0.13, 0.1, 0.08], p.pick(BONE), 5)
 
@@ -588,7 +547,7 @@ def open_tomb():
     for _ in range(8):
         x = p.random.uniform(-1.8, 1.8)
         p.bone((x, 0.9, -0.5), (x + p.random.uniform(-0.6, 0.6), 1.5, 0.3 + p.random.uniform(0, 0.4)), 0.05)
-    _rubble(p, 12, 3.0, 1.8, 0.24)
+    rubble(p, 12, 3.0, 1.8, 0.24)
     p.build()
 
 
@@ -690,37 +649,24 @@ def stairs():
     p.build()
 
 
-def _wander(p, start, end, count, sway):
-    a, b = Vector(start), Vector(end)
-    return [a.lerp(b, i / (count - 1)) + Vector([p.random.uniform(-sway, sway) * math.sin(math.pi * min(i / (count - 1) * 1.2, 1)) for _ in range(3)]) for i in range(count)]
-
-
 @piece
 def roots():
     """Radici dell'albero di brace che sfondano la volta. Origine in alto: scendono per circa 11."""
     p = Piece("roots", 81)
     rnd = p.random
     for k, (x, z, down, r) in enumerate(((0, 0, 11, 0.62), (-1.1, 0.4, 8.5, 0.42), (1.3, 0.2, 9.5, 0.46), (2.3, -0.3, 6.5, 0.3), (-2.4, 0, 5.5, 0.28), (0.5, 0.7, 7.2, 0.3))):
-        path = _wander(p, (x * 0.4, 0.5, z), (x * 1.9 + rnd.uniform(-0.6, 0.6), -down, z + rnd.uniform(-0.5, 0.5)), 11, 0.5)
+        path = wander(p, (x * 0.4, 0.5, z), (x * 1.9 + rnd.uniform(-0.6, 0.6), -down, z + rnd.uniform(-0.5, 0.5)), 11, 0.5)
         p.tube(path, [max(r * (1 - (i / 10) ** 1.4), 0.03) for i in range(11)], p.pick(ROOTS), 7)
         for i in range(2, 10):
             a = path[i]
             for _ in range(2 if i > 4 else 1):
                 end = a + Vector((rnd.uniform(-1.5, 1.5), rnd.uniform(-1.9, -0.5), rnd.uniform(-0.5, 0.7)))
-                twig = _wander(p, a, end, 5, 0.18)
+                twig = wander(p, a, end, 5, 0.18)
                 p.tube(twig, [0.1 * (1 - j / 5) + 0.015 for j in range(5)], p.pick(ROOTS), 4)
                 for _ in range(rnd.choice((0, 1, 2, 3))):
                     with p.at(*(twig[-1] + Vector([rnd.uniform(-0.2, 0.2) for _ in range(3)])), rx=rnd.uniform(-60, 60), ry=rnd.uniform(0, 360), rz=rnd.uniform(-60, 60)):
                         p.box((0, 0, 0), (0.2, 0.3, 0.03), p.pick(hexes("c2402c d9582f a3302e")), 0.01, taper=0.3)
     p.build(False)
-
-
-def _chain(p, x, z, y0, y1, r=0.13):
-    y, k = y0, 0
-    while y < y1:
-        ring = [(x + (r * 0.62 * math.cos(t) if k % 2 else 0), y + r * 1.2 * math.sin(t), z + (0 if k % 2 else r * 0.62 * math.cos(t))) for t in (math.tau * i / 6 for i in range(7))]
-        p.tube(ring, 0.032, p.pick(IRON), 4)
-        y, k = y + r * 1.75, k + 1
 
 
 @piece
@@ -745,7 +691,7 @@ def chandelier():
         with p.at(0, -0.12, 0, ry=120 * k):
             with p.at(0, 0, 0.36):
                 p.skull(0.4, light=True)
-    _chain(p, 0, 0, 2.25, 8.2)
+    chain(p, 0, 0, 2.25, 8.2)
     p.build(False)
 
 
@@ -915,10 +861,10 @@ def coffin_upright():
 
 
 @piece
-def rubble():
+def rubble_pile():
     """Cumulo di macerie e ossa, largo 5."""
     p = Piece("rubble", 115)
-    _rubble(p, 70, 2.6, 1.3, 0.55, 1.0)
+    rubble(p, 70, 2.6, 1.3, 0.55, 1.0)
     for _ in range(5):
         t = p.random.uniform(0, math.tau)
         with p.at(math.cos(t) * 1.6, 0.42, 0.9 + 0.3 * math.sin(t), ry=p.random.uniform(-50, 50), rz=p.random.uniform(-40, 40)):
@@ -932,7 +878,7 @@ def chains():
     p = Piece("chains", 117)
     for x in (-1.5, 1.5):
         p.lathe([(0.2, -0.05), (0.26, 0.05), (0.12, 0.16)], p.pick(BRONZE), 8, (x, 0, 0))
-        _chain(p, x, 0, 0.2, 9.0, 0.19)
+        chain(p, x, 0, 0.2, 9.0, 0.19)
     p.build(False)
 
 
@@ -951,4 +897,4 @@ def block_skull():
 names = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 
 for name in names or PIECES:
-    PIECES[name]()
+    PIECES[{"rubble": "rubble_pile"}.get(name, name)]()

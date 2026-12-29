@@ -12,7 +12,7 @@ var _age := 0.0
 
 
 ## Lancia `scene` dal punto `at`; `direction` è il verso orizzontale.
-static func throw(parent: Node, scene: PackedScene, at: Vector3, direction: int) -> void:
+static func throw(parent: Node, scene: PackedScene, at: Vector3, direction: int) -> Flung:
 	var flung := Flung.new()
 	flung.velocity.x *= direction
 	flung.spin.z *= -direction
@@ -22,6 +22,7 @@ static func throw(parent: Node, scene: PackedScene, at: Vector3, direction: int)
 	for mesh: MeshInstance3D in item.find_children("*", "MeshInstance3D", true, false):
 		mesh.layers = 3
 	parent.add_child(flung)
+	return flung
 
 
 func _physics_process(delta: float) -> void:

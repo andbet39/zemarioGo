@@ -13,7 +13,7 @@ for item in list(bpy.data.objects):
 x, tall, count = 0.0, 0.0, 0
 for name in names:
     before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=str(ROOT / f"assets/crypt/{name}.glb"))
+    bpy.ops.import_scene.gltf(filepath=str(next(ROOT.glob(f"assets/*/{name}.glb"))))
     new = [o for o in bpy.data.objects if o not in before]
     points = [o.matrix_world @ Vector(c) for o in new for c in o.bound_box if o.type == "MESH"]
     low, high = min(p.x for p in points), max(p.x for p in points)
@@ -30,7 +30,7 @@ scene.collection.objects.link(camera)
 scene.camera = camera
 scene.render.resolution_x, scene.render.resolution_y = 1400, 800
 camera.data.angle = math.radians(30)
-far = max(x * 1.12, tall * 3.4) * 1.05 + 2
+far = max(x * 1.95, tall * 3.4) * 1.02 + 1
 camera.location = (x / 2 + far * 0.18, -far, tall / 2 + far * 0.13)
 camera.rotation_euler = (Vector((x / 2, 0, tall / 2)) - camera.location).to_track_quat("-Z", "Y").to_euler()
 scene.render.engine = "BLENDER_WORKBENCH"

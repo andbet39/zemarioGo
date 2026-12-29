@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://world/scenery/shaders/light_shaft.gdshader" id="shaft"]
+[ext_resource type="PackedScene" path="res://assets/props/heart.glb" id="heart"]
+
+[sub_resource type="ShaderMaterial" id="shaft"]
+shader = ExtResource("shaft")
+shader_parameter/strength = 0.42
+shader_parameter/slant = 0.0
+
+[sub_resource type="QuadMesh" id="beam"]
+size = Vector2(2.6, 13)
+center_offset = Vector3(0, 0, 0)
+
+[node name="Look" type="Node3D"]
+
+[node name="Item" type="Node3D" parent="."]
+position = Vector3(0, 1.4, 0)
+
+[node name="Heart" parent="Item" instance=ExtResource("heart")]
+scale = Vector3(2.4, 2.4, 2.4)
+
+[node name="Glow" type="OmniLight3D" parent="Item"]
+position = Vector3(0, 0, 0.9)
+light_color = Color(1, 0.55, 0.55, 1)
+light_energy = 2.4
+light_volumetric_fog_energy = 0.0
+omni_range = 5.0
+
+[node name="Shaft" type="MeshInstance3D" parent="."]
+position = Vector3(0, 5.8, -0.7)
+cast_shadow = 0
+mesh = SubResource("beam")
+surface_material_override/0 = SubResource("shaft")

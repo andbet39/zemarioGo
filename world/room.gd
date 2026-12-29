@@ -7,6 +7,8 @@ extends Node3D
 ## Nome mostrato la prima volta che si entra.
 @export var title := ""
 @export var music := &"surface"
+## Al chiuso i suoni rimbombano.
+@export var interior := false
 
 
 func _ready() -> void:

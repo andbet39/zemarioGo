@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://tests/fixtures/room_a.tscn" id="a"]
+[ext_resource type="PackedScene" path="res://world/scenery/backdrop.tscn" id="b"]
+[ext_resource type="PackedScene" path="res://world/pickup.tscn" id="p"]
+[ext_resource type="PackedScene" path="res://world/checkpoint.tscn" id="c"]
+[ext_resource type="PackedScene" path="res://world/gate.tscn" id="g"]
+[ext_resource type="PackedScene" path="res://world/breakable_rock.tscn" id="r"]
+[ext_resource type="PackedScene" path="res://world/stele.tscn" id="s"]
+[ext_resource type="PackedScene" path="res://world/ember.tscn" id="e"]
+[ext_resource type="PackedScene" path="res://world/lift.tscn" id="l"]
+[ext_resource type="PackedScene" path="res://world/crumbling_slab.tscn" id="k"]
+
+[node name="Objects" instance=ExtResource("a")]
+title = "Prova degli oggetti"
+
+[node name="Backdrop" parent="." instance=ExtResource("b")]
+
+[node name="Heart" parent="." instance=ExtResource("p")]
+position = Vector3(-1, 0, 0)
+item = "heart"
+
+[node name="Checkpoint" parent="." instance=ExtResource("c")]
+position = Vector3(3, 0, 0)
+
+[node name="Stele" parent="." instance=ExtResource("s")]
+position = Vector3(7, 0, 0)
+text = "Qui Aldric, ultimo re, giurò che il sole non sarebbe mai tramontato."
+
+[node name="Ember" parent="." instance=ExtResource("e")]
+position = Vector3(9.5, 1.5, 0)
+
+[node name="Hammer" parent="." instance=ExtResource("p")]
+position = Vector3(12.5, 0, 0)
+item = "hammer"
+
+[node name="Rock" parent="." instance=ExtResource("r")]
+position = Vector3(16, 4, 0)
+flag = "rock_z"
+
+[node name="Slab" parent="." instance=ExtResource("k")]
+position = Vector3(22, 0, 0)
+
+[node name="Gate" parent="." instance=ExtResource("g")]
+position = Vector3(28, 0, 0)
+
+[node name="Sword" parent="." instance=ExtResource("p")]
+position = Vector3(32, 0, 0)
+item = "sword"
+
+[node name="Lift" parent="." instance=ExtResource("l")]
+position = Vector3(35.5, 1, 0)
+travel = Vector3(0, 4, 0)

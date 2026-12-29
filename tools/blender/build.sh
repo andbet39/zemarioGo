@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Uso: tools/blender/build.sh            rigenera tutti i pezzi di make_crypt.py e make_world.py e li importa
+#      tools/blender/build.sh tower gate solo quelli
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+source tools/env.sh
+run() {
+	"$BLENDER" -b --factory-startup --python-exit-code 1 --python "tools/blender/$1" -- "${@:2}" 2>&1 \
+		| grep -E "^PEZZO|Error|error:|line [0-9]+, in|^    " || true
+}
+export -f run; export BLENDER
+pieces() { grep -oE '(Piece|new)\("[a-z_]+"' "tools/blender/$1" | cut -d'"' -f2; }
+for script in make_crypt.py make_world.py; do
+	for piece in $(pieces "$script"); do
+		if [ $# -eq 0 ] || [[ " $* " == *" $piece "* ]]; then echo "$script $piece"; fi
+	done
+done | xargs -P 4 -L 6 bash -c 'for ((i=1;i<$#;i+=2)); do j=$((i+1)); run "${!i}" "${!j}"; done' _
+
+# I pezzi nuovi vanno importati due volte: la prima crea il file .import, dove si indica lo script dei materiali.
+"$GODOT" --headless --path . --import >/dev/null 2>&1 || true
+stale=$(grep -L 'import_script/path="res://world/crypt/crypt_import.gd"' assets/crypt/*.import assets/world/*.import || true)
+if [ -n "$stale" ]; then
+	sed -i '' -e 's#import_script/path=""#import_script/path="res://world/crypt/crypt_import.gd"#' \
+		-e 's#meshes/generate_lods=true#meshes/generate_lods=false#' -e 's#meshes/ensure_tangents=true#meshes/ensure_tangents=false#' $stale
+	"$GODOT" --headless --path . --import >/dev/null 2>&1 || true
+fi

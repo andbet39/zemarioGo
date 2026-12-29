@@ -9,10 +9,7 @@ const CROP := Vector2i(400, 330)
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args().slice(1)
-	var scene: Node = load(args[0]).instantiate()
-	add_child(scene)
-	await get_tree().physics_frame
-	var hero: Hero = get_tree().get_first_node_in_group("hero")
+	var hero := await ToolRunner.open_room(self, args[0])
 	var camera := get_viewport().get_camera_3d() as SideCamera
 	var at := args[2].split(",")
 	hero.position = Vector3(float(at[0]), float(at[1]) + 0.05, 0.0)

@@ -33,6 +33,9 @@ const ATTACK_BUFFER := 0.1
 ## Ogni quanto si ricorda il terreno sicuro, e quanto dev'essere largo.
 const SAFE_CHECK_SECONDS := 0.2
 const SAFE_HALF_WIDTH := 1.0
+const STEP_SECONDS := 0.27
+## Oltre questa velocità l'atterraggio alza la polvere.
+const HARD_LANDING := 20.0
 
 
 ## Tempi e forza di un attacco. `strike_from` e `strike_to`: quando la zona d'attacco è attiva.
@@ -112,6 +115,8 @@ var _stun_left := 0.0
 var _invulnerable_left := 0.0
 var _blinking := false
 var _safe_wait := 0.0
+var _step_wait := 0.0
+var _fall_speed := 0.0
 
 @onready var visual: CharacterVisual = $Visual
 @onready var health: Health = $Health
@@ -139,7 +144,10 @@ func _physics_process(delta: float) -> void:
 	_jump(delta)
 	var gravity := gravity_up if velocity.y > 0.0 else gravity_down
 	velocity.y = maxf(velocity.y - gravity * delta, -max_fall)
+	if not is_on_floor():
+		_fall_speed = -velocity.y
 	move_and_slide()
+	_tread(delta)
 	_remember_ground(delta)
 	_animate()
 	# L'erba si piega dove passa l'eroe.
@@ -168,6 +176,8 @@ func take_hit(hit: Hit) -> Hit.Result:
 	set_invulnerable(HURT_INVULNERABLE_SECONDS)
 	_blinking = true
 	hurt.emit()
+	Sound.play(&"hurt")
+	SideCamera.shake_from(self, 0.18, 0.2)
 	health.damage(hit.damage)
 	return Hit.Result.HURT
 
@@ -177,6 +187,7 @@ func fall() -> void:
 	if not is_alive():
 		return
 	hurt.emit()
+	Sound.play(&"hurt")
 	health.damage(1)
 	appear(last_safe_position, facing)
 	if is_alive():
@@ -221,6 +232,7 @@ func push_from(source_x: float, speed: Vector2, stun: float) -> void:
 ## Rimbalzo dopo un salto in testa.
 func bounce() -> void:
 	velocity.y = BOUNCE_SPEED
+	Sound.play(&"stomp")
 	_coyote_left = 0.0
 	_jump_held = false
 
@@ -286,6 +298,8 @@ func _start(attack: Attack) -> void:
 	_landing = false
 	_show_weapons()
 	visual.play_action(attack.clip, attack.seconds, true)
+	if attack == hammer_attack:
+		Sound.play(&"swing_heavy", -4.0)
 
 
 func _strike() -> void:
@@ -297,10 +311,12 @@ func _strike() -> void:
 		slash.position = Vector3(facing * 0.1, 1.1, 0.5)
 		slash.scale.x = facing
 		add_child(slash)
+		Sound.play(&"swing", -5.0, 0.12)
 	else:
 		var dust: Node3D = DUST.instantiate()
 		dust.position = position + Vector3(facing * 1.7, 0.1, 0.2)
 		get_parent().add_child(dust)
+		Sound.play(&"slam", -4.0)
 		SideCamera.shake_from(self, 0.15, 0.2)
 
 
@@ -344,6 +360,32 @@ func _show_weapons() -> void:
 		visual.clear(BACK)
 
 
+## Passi e atterraggi: suono e un po' di polvere.
+func _tread(delta: float) -> void:
+	if not is_on_floor() or not is_alive():
+		_step_wait = 0.0
+		return
+	if not _was_grounded:
+		Sound.play(&"land", -9.0 if _fall_speed < HARD_LANDING else -4.0)
+		if _fall_speed >= HARD_LANDING:
+			_puff(0.7)
+	if absf(velocity.x) < run_speed * 0.6:
+		_step_wait = 0.0
+		return
+	_step_wait -= delta
+	if _step_wait <= 0.0:
+		_step_wait = STEP_SECONDS
+		Sound.play(&"step", -14.0, 0.18)
+		_puff(0.32)
+
+
+func _puff(size: float) -> void:
+	var dust: Node3D = DUST.instantiate()
+	dust.position = position + Vector3(-facing * 0.3 if size < 0.5 else 0.0, 0.05, 0.1)
+	dust.scale = Vector3.ONE * size
+	get_parent().add_child(dust)
+
+
 ## Il terreno sicuro è largo e fermo: né un bordo, né qualcosa che si muove o crolla.
 func _remember_ground(delta: float) -> void:
 	_safe_wait -= delta
@@ -360,6 +402,7 @@ func _remember_ground(delta: float) -> void:
 
 func _die() -> void:
 	visual.play_action(&"Death_A", visual.library().get_animation(&"Death_A").length)
+	Sound.play(&"death", 0.0, 0.0)
 	died.emit()
 
 
@@ -383,6 +426,7 @@ func _jump(delta: float) -> void:
 		_coyote_left = coyote_time
 	if _buffer_left > 0.0 and _coyote_left > 0.0 and _can_move():
 		velocity.y = jump_speed
+		Sound.play(&"jump", -8.0)
 		_buffer_left = 0.0
 		_coyote_left = 0.0
 		_jump_held = true

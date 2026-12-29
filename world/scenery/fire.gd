@@ -18,6 +18,13 @@ func _ready() -> void:
 	$Flame.emitting = flame
 
 
+## Accende o spegne dopo l'avvio.
+func set_lit(on: bool, p_energy: float) -> void:
+	energy = p_energy if on else 0.0
+	$Flame.visible = on
+	$Flame.emitting = on
+
+
 func _process(delta: float) -> void:
 	_time += delta
 	var flicker := sin(_time * 9.0) * 0.08 + sin(_time * 23.0) * 0.05 + sin(_time * 3.1) * 0.08

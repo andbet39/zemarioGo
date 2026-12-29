@@ -8,9 +8,7 @@ const SECONDS := 2.0
 func _ready() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	var args := OS.get_cmdline_user_args().slice(1)
-	add_child(load(args[0]).instantiate())
-	await get_tree().physics_frame
-	var hero: Hero = get_tree().get_first_node_in_group("hero")
+	var hero := await ToolRunner.open_room(self, args[0])
 	for i in range(1, args.size()):
 		var at := args[i].split(",")
 		hero.position = Vector3(float(at[0]), float(at[1]) + 0.05, 0.0)

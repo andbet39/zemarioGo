@@ -72,6 +72,7 @@ func on_shield_broken() -> void:
 
 func _parry(hit: Hit) -> void:
 	_leave_sparks(hit)
+	Sound.play(&"clang", -3.0)
 	# Il caricamento deve restare leggibile: se sta attaccando non alza lo scudo.
 	if not is_attacking():
 		visual.play_action(&"Block", BLOCK_SECONDS, true)
@@ -86,6 +87,7 @@ func _break_shield(hit: Hit) -> void:
 	_leave_sparks(hit)
 	var away := -1 if hit.source_x > global_position.x else 1
 	Flung.throw(get_parent(), SHIELD, position + Vector3(0.0, 1.2, 0.6), away)
+	Sound.play(&"shield_break")
 	SideCamera.shake_from(self, 0.25, 0.25)
 	on_shield_broken()
 	shield_broken.emit()
@@ -167,9 +169,11 @@ func _swing(delta: float) -> void:
 		var glint: Node3D = GLINT.instantiate()
 		glint.position = Vector3(-facing * 0.75, body_height + 0.05, 1.0)
 		add_child(glint)
+		Sound.play(&"charge", -4.0)
 	_attack_time += delta
 	if not _struck and _attack_time >= attack_impact_seconds:
 		_struck = true
+		Sound.play(&"swing_heavy")
 		_axe_box.activate(attack_damage, Hit.Type.ENEMY, IMPACT_LENGTH)
 	if _attack_time >= ATTACK_SECONDS:
 		_attack_time = -1.0

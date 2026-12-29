@@ -85,6 +85,8 @@ func take_hit(hit: Hit) -> Hit.Result:
 	if not is_alive():
 		return Hit.Result.IGNORED
 	visual.flash()
+	if hit.type != Hit.Type.STOMP:
+		Sound.play(&"hit")
 	health.damage(hit.damage)
 	if is_alive():
 		_flinch()
@@ -146,6 +148,7 @@ func _die() -> void:
 	visual.set_base(&"Death_A_Pose")
 	visual.play_action(&"Death_A", FALL_SECONDS)
 	_leave(DUST, 0.3)
+	Sound.play(&"bones", -2.0)
 	if randf() < drop_chance:
 		_leave(HEART, body_height * 0.5)
 	if defeat_flag != "":
