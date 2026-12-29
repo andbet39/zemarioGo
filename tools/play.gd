@@ -1,6 +1,7 @@
 extends RouteBot
 ## Gioca da solo il giro intero, dai tasti: nuova partita, spada, martello, Re, cuore, Passo, finale.
-## Stampa tempo, vita e morti di ogni stanza. Serve a sapere che si può finire e quanto è duro.
+## Poi il faro: fiamma, raffiche, guardiano e lume. Stampa tempo, vita e morti di ogni stanza.
+## Serve a sapere che si può finire e quanto è duro. Con "faro" gioca solo la missione, da una partita finita.
 
 const SWORD_REACH := 2.0
 const TRIP := [
@@ -15,17 +16,28 @@ const TRIP := [
 	["passo", "avanti", [39, 0]],
 ]
 
+const COAST := "faro_scogliera"
+const STAIR := "faro_scala"
+const LANTERN := "faro_lanterna"
+
 var _swing_wait := 0
 var _hold := 0
 var _last := 0
 var _frames := 0
 var _long := 0
+var _lost := 0
 
 
 func _ready() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	GameState.save_path = "user://play_%d.json" % OS.get_process_id()
 	early = 0.6
+	if "faro" in OS.get_cmdline_user_args():
+		for id in ["sword", "hammer", "heart", "rock_bosco", "rock_d1", "rock_d2", "passo_armored", "boss", "notte"]:
+			GameState.set_flag(id)
+		await _lighthouse()
+		await _finish()
+		return
 	await RoomManager.start_new_game()
 	var deaths := 0
 	for stage: Array in TRIP:
@@ -38,7 +50,7 @@ func _ready() -> void:
 			release()
 			await _settle()
 			print("%-7s %-14s %5.1f s  vita %d/%d  morti %d  %s" % [stage[0], stage[1], GameState.play_time - start, _points(), GameState.max_points(), GameState.deaths, stuck])
-			if Time.get_ticks_msec() > 80000:
+			if Time.get_ticks_msec() > ToolRunner.limit_seconds * 800.0:
 				get_tree().quit()
 				return
 			if stuck == "" and GameState.deaths == deaths:
@@ -50,12 +62,161 @@ func _ready() -> void:
 		await get_tree().physics_frame
 		if RoomManager.screen is Ending:
 			break
-	print("Fotogrammi: %d, lunghi %d" % [_frames, _long])
 	print("FINALE: %s  tempo %s  morti %d  notte %s" % [RoomManager.screen is Ending, Ending.clock(GameState.play_time), GameState.deaths, RoomManager.screen is Ending and (RoomManager.screen as Ending).night_falls])
+	# Chi ha battuto il Re, dopo il finale trova la mappa del regno al buio.
+	if RoomManager.screen is Ending and (RoomManager.screen as Ending).night_falls:
+		await _lighthouse()
+	await _finish()
+
+
+func _finish() -> void:
+	print("Fotogrammi: %d, lunghi %d" % [_frames, _long])
 	DirAccess.remove_absolute(GameState.save_path)
 	Sound.silence()
 	await get_tree().create_timer(0.2).timeout
 	get_tree().quit()
+
+
+## La missione del faro, dalla mappa del regno fino al faro acceso.
+func _lighthouse() -> void:
+	var start := GameState.play_time
+	if RoomManager.screen is Ending:
+		await _until(func() -> bool: return not RoomManager.transitioning)
+		(RoomManager.screen as Ending).skip()
+		(RoomManager.screen as Ending).wait_button.pressed.emit()
+		await _until(func() -> bool: return RoomManager.screen is Dawn and not RoomManager.transitioning)
+		(RoomManager.screen as Dawn).skip()
+		await _until(func() -> bool: return RoomManager.current_room != null and not RoomManager.transitioning)
+	await RoomManager.open_realm()
+	(RoomManager.screen as RealmMap).choose("faro")
+	await _until(func() -> bool: return RoomManager.current_room != null and not RoomManager.transitioning)
+	var stuck := ""
+	for stage: Array in [[COAST, "avanti", [88, 0]], [STAIR, "salita", [12, 30]], [LANTERN, "", [29, 0]]]:
+		var from := GameState.play_time
+		stuck = await _carry(stage[0], stage[1], stage[2])
+		release()
+		await _settle()
+		print("%-15s %5.1f s  vita %d/%d  morti %d  fiamma persa %d  %s" % [stage[0], GameState.play_time - from, _points(), GameState.max_points(), GameState.deaths, _lost, stuck])
+		if stuck != "":
+			break
+	if stuck == "":
+		Input.action_press("hammer")
+		for i in 3:
+			await get_tree().physics_frame
+		Input.action_release("hammer")
+		for i in 900:
+			await get_tree().physics_frame
+			if RoomManager.screen is RealmMap:
+				break
+	print("FINALE del faro: %s  tempo %s  morti %d" % [Places.state("faro") == Places.State.DONE and RoomManager.screen is RealmMap, Ending.clock(GameState.play_time - start), GameState.deaths])
+
+
+func _until(ready: Callable) -> void:
+	for i in 900:
+		if ready.call():
+			return
+		await get_tree().physics_frame
+
+
+## Percorre una strada portando la fiamma: nei ripari aspetta che la raffica passi,
+## e se la perde torna a riprenderla all'ultimo fuoco acceso.
+func _carry(room_id: String, route_name: String, last: Array) -> String:
+	var legs: Array = []
+	for route: Dictionary in routes(room_id):
+		if route.name == route_name:
+			legs = route.to.duplicate()
+	legs.append(last)
+	var i := 0
+	while i < legs.size():
+		if Time.get_ticks_msec() > ToolRunner.limit_seconds * 800.0:
+			return "tempo scaduto verso %s" % [legs[i]]
+		if room_id not in RoomManager.current_room.scene_file_path:
+			return ""
+		var leg: Array = legs[i]
+		if not await _reach(func() -> Vector2: return Vector2(leg[0], leg[1])):
+			var at := RoomManager.hero.position
+			if RoomManager.hero.is_alive():
+				return "fermo a (%.1f, %.1f) verso %s" % [at.x, at.y, leg]
+			await _settle()
+			i = 0
+			continue
+		if RoomManager.transitioning or room_id not in RoomManager.current_room.scene_file_path:
+			return ""
+		await _wait_for_calm()
+		if room_id != LANTERN and not RoomManager.hero.flame.is_lit and i > 0 and _lit_fire_behind(legs, i) >= 0:
+			_lost += 1
+			var back := _lit_fire_behind(legs, i)
+			while i > back:
+				i -= 1
+				leg = legs[i]
+				await _reach(func() -> Vector2: return Vector2(leg[0], leg[1]))
+			release()
+			for k in 50:
+				await get_tree().physics_frame
+			await _wait_for_calm()
+		i += 1
+	return ""
+
+
+## La tappa più vicina, tornando indietro, con un braciere acceso; -1 se non ce n'è.
+func _lit_fire_behind(legs: Array, from: int) -> int:
+	for i in range(from, -1, -1):
+		for fire: MissionBrazier in RoomManager.current_room.find_children("*", "MissionBrazier", true, false):
+			if fire.is_burning() and fire.global_position.distance_to(Vector3(legs[i][0], legs[i][1], 0.0)) < 1.0:
+				return i
+	return -1
+
+
+## Al riparo o accanto a un fuoco si riparte solo quando la raffica è appena finita.
+func _wait_for_calm() -> void:
+	var hero := RoomManager.hero
+	if not hero.flame.is_lit:
+		return
+	for wind: WindZone in RoomManager.current_room.find_children("*", "WindZone", true, false):
+		if not wind.visible or not wind.overlaps_body(hero):
+			continue
+		if not (wind.is_sheltered(hero.global_position) or RoomManager.near_fire()):
+			return
+		release()
+		# Prima si pensa a chi attacca.
+		for i in 900:
+			if not _fight():
+				break
+			await get_tree().physics_frame
+		release()
+		while wind.phase() == &"calm":
+			await get_tree().physics_frame
+		while wind.phase() != &"calm":
+			await get_tree().physics_frame
+
+
+## Il guardiano: si schivano le braci e si colpisce solo quando si inginocchia.
+func _duel(keeper: Keeper) -> bool:
+	var hero := RoomManager.hero
+	if not hero.control_enabled:
+		return true
+	if not keeper.is_alive():
+		_move(0.0)
+		return true
+	if _threat() and hero.is_on_floor():
+		Input.action_press("jump")
+		_hold = 14
+	_hold -= 1
+	if _hold == 0:
+		Input.action_release("jump")
+	var gap := keeper.global_position.x - hero.global_position.x
+	var side := signf(gap)
+	if not keeper.is_open():
+		_move(-side if absf(gap) < 3.5 else (side if absf(gap) > 6.0 else 0.0))
+		return true
+	if absf(gap) > SWORD_REACH - 0.2 or hero.facing != int(side):
+		_move(side)
+		return true
+	_move(0.0)
+	if _swing_wait <= 0:
+		Input.action_press("sword")
+		_swing_wait = 24
+	return true
 
 
 ## Con la finestra aperta segnala i fotogrammi oltre 16,7 ms e dove accadono.
@@ -126,6 +287,9 @@ func _fight() -> bool:
 	for action in ["sword", "hammer"]:
 		if _swing_wait < 20:
 			Input.action_release(action)
+	var arena := RoomManager.current_room.get_node_or_null("Actors/Arena") as KeeperArena
+	if arena != null and arena.started and arena.keeper != null and is_instance_valid(arena.keeper):
+		return _duel(arena.keeper)
 	var foe: Node3D = null
 	var reach := 7.0
 	for enemy: Enemy in get_tree().get_nodes_in_group("enemies"):

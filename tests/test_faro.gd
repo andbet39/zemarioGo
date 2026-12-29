@@ -311,9 +311,9 @@ func _beacon() -> Beacon:
 	return _all("Beacon")[0] as Beacon
 
 
-## Da un punto comodo, un passo prima del bordo.
+## Anche a due passi dal bordo: nessuno deve cercare il punto esatto.
 func _cast_lume() -> void:
-	RoomManager.hero.appear(Vector3(29, 0, 0), 1)
+	RoomManager.hero.appear(Vector3(28, 0, 0), 1)
 	await frames(5)
 	Input.action_press("hammer")
 	await frames(2)

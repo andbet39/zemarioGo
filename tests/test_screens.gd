@@ -291,6 +291,7 @@ func _until(done: Callable) -> void:
 ## Aperta da sola (dall'editor o dal controllo della versione web) scriveva una partita vuota su quella vera.
 func test_ending_opened_alone_leaves_the_save_alone() -> void:
 	GameState.set_flag("sword")
+	GameState.flush()
 	var before := FileAccess.get_file_as_string(GameState.save_path)
 	GameState.new_game()
 	var alone: Node = load("res://ui/ending.tscn").instantiate()

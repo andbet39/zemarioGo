@@ -25,6 +25,7 @@ func test_code_survives_spaces_and_line_breaks() -> void:
 func test_bad_code_leaves_the_game_alone() -> void:
 	GameState.set_flag("sword")
 	var code := GameState.export_code()
+	GameState.flush()
 	var before := FileAccess.get_file_as_string(GameState.save_path)
 	for bad: String in ["", "ciao", code.left(-5), code.replace("TRAMONTO1", "TRAMONTO9"), "TRAMONTO1.AAAA.00000000", code.erase(30), code + code]:
 		check(not GameState.import_code(bad), "rifiutato: " + bad.left(20))

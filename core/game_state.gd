@@ -34,9 +34,17 @@ var _flags: Dictionary[String, bool] = {}
 var _version := SAVE_VERSION
 ## Campi scritti da una versione più nuova del gioco: non li capiamo, ma tornano nel file come erano.
 var _unknown := {}
+## C'è qualcosa di nuovo da scrivere a fine fotogramma.
+var _pending := false
+
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_EXIT_TREE]:
+		flush()
 
 
 func new_game() -> void:
+	flush()
 	_flags.clear()
 	checkpoint_room = ""
 	checkpoint_entry = ""
@@ -55,7 +63,7 @@ func set_flag(id: String) -> void:
 	if has_flag(id):
 		return
 	_flags[id] = true
-	save_game()
+	_save_soon()
 	flag_set.emit(id)
 
 
@@ -75,14 +83,16 @@ func poc_hearts() -> int:
 func set_checkpoint(room: String, entry: String) -> void:
 	checkpoint_room = room
 	checkpoint_entry = entry
-	save_game()
+	_save_soon()
 
 
 func has_save() -> bool:
+	flush()
 	return _readable_path() != ""
 
 
 func load_game() -> bool:
+	flush()
 	var path := _readable_path()
 	if path == "":
 		return false
@@ -123,7 +133,22 @@ func _restore(data: Dictionary) -> void:
 			_unknown[field] = data[field]
 
 
+## Un braciere o un nemico battuto segnano più progressi nello stesso istante, e ogni scrittura costa
+## qualche millesimo: si scrive una volta sola, alla fine di questo fotogramma.
+func _save_soon() -> void:
+	if not _pending:
+		_pending = true
+		flush.call_deferred()
+
+
+## Scrive subito ciò che è rimasto in sospeso.
+func flush() -> void:
+	if _pending:
+		save_game()
+
+
 func save_game() -> void:
+	_pending = false
 	if not save_enabled:
 		return
 	# Prima un file provvisorio, poi il cambio di nome: un'interruzione non rovina la partita.

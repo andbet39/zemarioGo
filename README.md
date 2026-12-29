@@ -2,6 +2,7 @@
 
 Un metroidvania 2.5D in Godot 4.7: si gioca di lato, in un mondo tutto in 3D.
 Cent'anni fa il Re Aldric ordinò al sole di non tramontare. Tu sei Arthur, l'ultimo cavaliere, e porti la notte.
+Ma il mattino dopo non viene: il regno resta al buio, e sul lago si vedono lumi mai visti prima.
 
 ## Giocare
 
@@ -18,6 +19,13 @@ godot --path .
 | Spada | J | X |
 | Martello | K | Y |
 | Pausa e mappa | Esc | Start |
+
+Ogni personaggio usa gli stessi tasti a modo suo. **Arthur** ha spada e martello. **Ambrosius**, il Mago, si trova nel faro:
+lancia un dardo (tasto della spada) e il lume (tasto del martello), che accende i fuochi lontani e rivela pietre nascoste.
+Si cambia personaggio dal menu di pausa, accanto a un braciere acceso.
+
+Dopo il finale con la notte, dal menu di pausa accanto a un braciere si apre la **mappa del regno**: da lì si parte per le
+avventure e si torna nel vecchio regno. La prima è il faro spento: la fiamma ti segue, ma le raffiche la spengono se non sei al riparo.
 
 Si può anche saltare in testa ai nemici. Il martello rompe scudi e massi crepati.
 Il pulsante in alto a destra, nel titolo e in pausa, mette il gioco a tutto schermo (su iPhone Safari può non permetterlo: lì non compare).
@@ -40,7 +48,7 @@ di servire quella cartella così com'è: basta importare il repository, senza ca
 
 ## Com'è fatto
 
-- `rooms/` nove stanze. Si collegano con `RoomExit` e `RoomEntry` (`world/`).
+- `rooms/` le stanze: nove del vecchio regno, tre del faro (`faro_*`). Si collegano con `RoomExit` e `RoomEntry` (`world/`).
 - `core/` partita e salvataggio (`GameState`), cambio stanza (`RoomManager`), suoni (`Sound`), preferenze (`Settings`).
 - `hero/`, `enemies/`, `world/`, `ui/`, `visual/` eroe, mostri, oggetti del mondo, schermate, animazioni ed effetti.
 - `assets/` tutto ciò che è stato creato per questo gioco; le cartelle `KayKit_*` sono i pacchetti originali, mai modificati.
@@ -57,6 +65,24 @@ Apri la scena della stanza e premi F6: si parte con tutte le armi e senza toccar
 4. Aggiungi il nome a `ROOMS` in `tests/test_room_layouts.gd` e `ui/world_map.gd`, e a uno dei due `tests/test_room_routes_*.gd`.
 5. `tools/routes.sh nome` fa percorrere le strade all'eroe vero; `tools/test.sh room` controlla le regole.
 
+### Aggiungere una missione
+
+1. Scegli un nome corto (`faro`) e chiama le stanze `<missione>_<stanza>`: la notte, la fiamma e "Lascia la missione" si regolano da soli.
+2. Aggiungi le stanze come sopra. I bracieri sono `s.brazier(nome, x, y, ingresso, progresso)`, il vento è `s.wind(...)`.
+3. In `core/places.gd` aggiungi una voce a `LIST`: titolo, posizione sulla mappa, stanza e ingresso d'arrivo, progresso che serve e progresso che la conclude.
+   Chi ha già finito il resto la trova subito aperta, segnata come nuova.
+4. In `ui/realm_map.gd` metti il modello del luogo sull'isola.
+5. I progressi si chiamano `<missione>/<cosa>`. Quando si pubblica, `tools/published.sh` li aggiunge a quelli da non toccare più.
+
+**I nomi pubblicati non si cambiano.** Progressi, stanze e ingressi stanno nei salvataggi di chi gioca: rinominarne uno cancella un suo
+progresso. `tests/fixtures/published.json` li elenca e le prove se ne accorgono. Per lo stesso motivo non cambiano mai il nome del progetto
+(`application/config/name`) né l'indirizzo del gioco nel browser.
+
+### Aggiungere un personaggio
+
+Estendi `Character` (`hero/characters/character.gd`), come `hero/characters/ambrosius.gd`: modello, clip, che cosa fanno i due tasti, icone. Corsa e salto
+sono uguali per tutti, così ogni stanza resta percorribile da chiunque.
+
 ### Aggiungere un mostro
 
 Estendi `Enemy` (`enemies/enemy.gd`) e scrivi il suo comportamento in `_think()`. Vita, contatto, salto in testa e morte
@@ -69,12 +95,13 @@ Il percorso di Godot e Blender sta in `tools/env.sh`.
 | Comando | Cosa fa |
 |---|---|
 | `tools/test.sh [filtro]` | prove automatiche |
-| `tools/play.sh [--vedi]` | gioca da solo la partita intera; con `--vedi` apre la finestra e segnala gli scatti |
+| `tools/play.sh [--vedi] [faro]` | gioca da solo la partita intera, faro compreso; con `--vedi` apre la finestra e segnala gli scatti; con `faro` solo la missione |
+| `tools/published.sh` | da lanciare quando si pubblica: aggiunge i nomi nuovi a quelli da non cambiare mai |
 | `tools/fps.sh res://rooms/x.tscn x,y …` | fotogrammi al secondo in più punti |
 | `tools/web.sh [--prova \| --wifi \| --vercel]` | versione per il browser, con controllo dei pezzi mancanti |
 | `tools/look.sh res://rooms/x.tscn prefisso x,y …` | immagini di una stanza |
 | `tools/routes.sh [stanza …]` | percorre le strade delle stanze |
-| `tools/blender/build.sh [pezzo …]` | rigenera i modelli da `make_crypt.py` e `make_world.py` |
+| `tools/blender/build.sh [pezzo …]` | rigenera i modelli da `make_crypt.py`, `make_world.py` e `make_faro.py` |
 | `tools/audio/build.sh [suono …]` | rigenera suoni e musiche da `make_audio.py` |
 
 ## Crediti

@@ -2,16 +2,20 @@ class_name ToolRunner
 extends Node
 ## Avvia uno degli attrezzi di questa cartella: res://tools/run.tscn -- <nome> <argomenti>
 
-## Un attrezzo che si pianta non deve restare aperto per sempre.
-const LIMIT_SECONDS := 100.0
+## Un attrezzo che si pianta non deve restare aperto per sempre. Sono secondi veri, anche quando il gioco corre.
+## LIMIT=300 ne concede di più a chi deve giocare in tempo reale.
+static var limit_seconds := float(OS.get_environment("LIMIT")) if OS.has_environment("LIMIT") else 100.0
 
 
 func _ready() -> void:
-	get_tree().create_timer(LIMIT_SECONDS, true, false, true).timeout.connect(func() -> void:
-		push_error("Tempo scaduto")
-		get_tree().quit(1))
 	var tool: Node = load("res://tools/%s.gd" % OS.get_cmdline_user_args()[0]).new()
 	add_child(tool)
+
+
+func _process(_delta: float) -> void:
+	if Time.get_ticks_msec() > limit_seconds * 1000.0:
+		push_error("Tempo scaduto")
+		get_tree().quit(1)
 
 
 ## Aggiunge una stanza a `parent` e aspetta che l'eroe ci sia. FLAGS=a,b sono progressi già ottenuti, WHO=mago chi si usa.

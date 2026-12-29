@@ -23,7 +23,9 @@ func test_the_copy_of_the_poc_is_made_once() -> void:
 
 func test_broken_save_comes_back_from_the_copy() -> void:
 	GameState.set_flag("sword")
+	await frames(2)
 	GameState.set_flag("hammer")
+	await frames(2)
 	write_save("{rotto")
 	check(GameState.has_save() and GameState.load_game(), "recuperato")
 	check(GameState.has_flag("sword"), "al più si perde l'ultimo passo")
@@ -31,7 +33,9 @@ func test_broken_save_comes_back_from_the_copy() -> void:
 
 func test_missing_save_comes_back_from_the_copy() -> void:
 	GameState.set_flag("sword")
+	await frames(2)
 	GameState.set_flag("hammer")
+	await frames(2)
 	DirAccess.remove_absolute(GameState.save_path)
 	check(GameState.load_game() and GameState.has_flag("sword"), "chiuso a metà del cambio di nome")
 
@@ -46,7 +50,9 @@ func test_broken_save_without_copy_is_set_aside() -> void:
 
 func test_broken_file_never_replaces_the_good_copy() -> void:
 	GameState.set_flag("sword")
+	await frames(2)
 	GameState.set_flag("hammer")
+	await frames(2)
 	write_save("{rotto")
 	GameState.save_game()
 	var copy: Variant = JSON.parse_string(_text(".bak"))

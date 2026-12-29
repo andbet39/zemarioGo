@@ -16,6 +16,7 @@ func test_round_trip() -> void:
 	GameState.deaths = 3
 	GameState.play_time = 125.5
 	GameState.set_checkpoint("res://rooms/bosco.tscn", "checkpoint")
+	GameState.flush()
 	var other := _other()
 	check(other.load_game(), "si carica")
 	check(other.has_flag("sword") and not other.has_flag("hammer"), "progressi")
@@ -25,8 +26,9 @@ func test_round_trip() -> void:
 	other.free()
 
 
-func test_set_flag_saves_immediately() -> void:
+func test_set_flag_saves_within_the_frame() -> void:
 	GameState.set_flag("rock_d2")
+	await get_tree().process_frame
 	var other := _other()
 	check(other.load_game() and other.has_flag("rock_d2"), "salvato subito")
 	other.free()
@@ -75,3 +77,34 @@ func _other() -> Node:
 	var other: Node = STATE.new()
 	other.save_path = GameState.save_path
 	return other
+
+
+## Accendere un braciere segna due o tre progressi nello stesso istante: il disco si tocca una volta sola.
+func test_progress_of_one_moment_is_written_once() -> void:
+	GameState.set_flag("a")
+	await frames(2)
+	GameState.set_flag("b")
+	GameState.set_flag("c")
+	GameState.set_checkpoint("res://rooms/bosco.tscn", "checkpoint")
+	await frames(2)
+	eq(saved().flags, ["a", "b", "c"], "tutto scritto")
+	eq(saved().entry, "checkpoint", "anche il fuoco")
+	var before: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GameState.save_path + ".bak"))
+	eq(before.flags, ["a"], "la copia è quella del momento prima")
+
+
+## Chi chiude, ricarica o ricomincia nello stesso istante non perde l'ultimo progresso.
+func test_pending_progress_is_never_lost() -> void:
+	GameState.set_flag("a")
+	GameState.set_flag("b")
+	check(GameState.has_save(), "c'è già una partita")
+	GameState.new_game()
+	eq(saved().flags, ["a", "b"], "ricominciando")
+	check(GameState.load_game() and GameState.has_flag("b"), "e si riprende")
+	await frames(3)
+	eq(saved().flags, ["a", "b"], "niente si sovrascrive dopo")
+	GameState.set_flag("c")
+	GameState.notification(NOTIFICATION_WM_CLOSE_REQUEST)
+	# Dal file com'è: saved() scriverebbe da sé ciò che è in sospeso.
+	var on_disk: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GameState.save_path))
+	eq(on_disk.flags, ["a", "b", "c"], "chiudendo la finestra")

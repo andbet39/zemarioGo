@@ -712,7 +712,7 @@ def faro_lanterna():
     s.node("Arena", "Actors", kind="Area3D", node_paths=["keeper", "entrance"], position=vec(9.5, 3, 0),
            script=s.ext("res://rooms/keeper_arena.gd", "Script"), keeper='NodePath("../Guardiano")', entrance='NodePath("../Ingresso")')
     s.node("Zona", "Actors/Arena", kind="CollisionShape3D", shape=s.box_shape("arena", 2, 12, 4))
-    s.node("Faro", "Actors", s.ext("res://world/flame/beacon.tscn"), position=vec(40.3, 0, 0))
+    s.node("Faro", "Actors", s.ext("res://world/flame/beacon.tscn"), position=vec(39.0, 0, 0))
     s.entry("from_scala", 2, 0)
     s.exit("VersoScala", -1.5, 0, "faro_scala", "from_lanterna", 6)
     s.done()

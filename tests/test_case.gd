@@ -25,6 +25,7 @@ func install_save(file: String) -> void:
 
 
 func write_save(text: String) -> void:
+	GameState.flush()
 	var file := FileAccess.open(GameState.save_path, FileAccess.WRITE)
 	file.store_string(text)
 	file.close()
@@ -32,4 +33,5 @@ func write_save(text: String) -> void:
 
 ## Ciò che c'è adesso nel file della partita.
 func saved() -> Dictionary:
+	GameState.flush()
 	return JSON.parse_string(FileAccess.get_file_as_string(GameState.save_path))

@@ -1,13 +1,13 @@
 class_name Beacon
 extends Node3D
 ## La grande lente in cima al faro. È oltre un vuoto che nessuno salta: la accende il lume.
-## L'origine è sullo stoppino, a sinistra della lente. Acceso una volta, resta acceso per sempre.
+## L'origine è dove si ferma il lume lanciato dal bordo, un po' prima della lente. Acceso una volta, resta acceso per sempre.
 
 const FLAG := "faro/acceso"
 const HINT_ARTHUR := "Solo il Mago può arrivarci"
 const HINT_LUME := "Lume: premi K (Y sul gamepad)"
 const HINT_LUME_TOUCH := "Lume: tocca il tasto sopra il dardo"
-const HINT_REACH := 13.0
+const HINT_REACH := 11.7
 ## Quanto si guarda prima di tornare alla mappa, e quando il colosso apre un occhio.
 const WATCH_SECONDS := 6.0
 const WINK_AFTER := 2.6

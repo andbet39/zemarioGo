@@ -5,12 +5,20 @@ extends Node
 
 const FILE := "res://tests/fixtures/published.json"
 const ROOMS := "res://rooms/"
+## Progressi che non stanno in una stanza ma nel codice.
+const IN_CODE: Array[String] = ["notte", "mago"]
 
 
 ## {"flags": [String], "entries": {"<stanza>": [String]}}, letti dalle stanze come sono adesso.
 static func collect() -> Dictionary:
 	var flags: Dictionary[String, bool] = {}
 	var entries := {}
+	for id in IN_CODE:
+		flags[id] = true
+	for id: String in Places.LIST:
+		if Places.LIST[id].done != "":
+			flags[Places.LIST[id].done] = true
+			flags["seen/" + id] = true
 	for file in DirAccess.get_files_at(ROOMS):
 		if not file.ends_with(".tscn") or file.begins_with("test_room"):
 			continue
@@ -24,6 +32,12 @@ static func collect() -> Dictionary:
 		for rock: BreakableRock in room.find_children("*", "BreakableRock", true, false):
 			if rock.flag != "":
 				flags[rock.flag] = true
+		for fire: MissionBrazier in room.find_children("*", "MissionBrazier", true, false):
+			if fire.flag != "":
+				flags[fire.flag] = true
+		for gate: Gate in room.find_children("*", "Gate", true, false):
+			if gate.open_flag != "":
+				flags[gate.open_flag] = true
 		for enemy: Enemy in room.find_children("*", "Enemy", true, false):
 			if enemy.defeat_flag != "":
 				flags[enemy.defeat_flag] = true

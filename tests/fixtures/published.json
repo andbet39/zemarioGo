@@ -24,6 +24,24 @@
 		"d3": [
 			"from_d2"
 		],
+		"faro_lanterna": [
+			"from_scala",
+			"lanterna"
+		],
+		"faro_scala": [
+			"from_lanterna",
+			"from_scogliera",
+			"scala_1",
+			"scala_2",
+			"scala_3"
+		],
+		"faro_scogliera": [
+			"from_scala",
+			"scogliera_a",
+			"scogliera_b",
+			"scogliera_c",
+			"start"
+		],
 		"mura": [
 			"from_passo",
 			"from_radura"
@@ -61,19 +79,35 @@
 		"ember/torre/balza",
 		"ember/torre/cima",
 		"ember/torre/meta",
+		"faro/acceso",
+		"faro/cancello",
+		"faro/guardiano",
+		"faro/lanterna",
+		"faro/scala_1",
+		"faro/scala_2",
+		"faro/scala_3",
+		"faro/scogliera_b",
+		"faro/scogliera_c",
 		"hammer",
 		"heart",
 		"heart_cripta",
+		"heart_lume",
+		"mago",
+		"notte",
 		"passo_armored",
 		"rock_bosco",
 		"rock_d1",
 		"rock_d2",
+		"seen/faro",
 		"sword",
 		"visited/bosco",
 		"visited/cripta",
 		"visited/d1",
 		"visited/d2",
 		"visited/d3",
+		"visited/faro_lanterna",
+		"visited/faro_scala",
+		"visited/faro_scogliera",
 		"visited/mura",
 		"visited/passo",
 		"visited/radura",

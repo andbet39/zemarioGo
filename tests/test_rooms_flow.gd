@@ -120,6 +120,7 @@ func test_missing_entry_uses_first_entry() -> void:
 
 func test_adopted_room_does_not_touch_save() -> void:
 	GameState.set_flag("heart")
+	GameState.flush()
 	var before := FileAccess.get_file_as_string(GameState.save_path)
 	var room: Room = load(A).instantiate()
 	add_child(room)
@@ -127,6 +128,7 @@ func test_adopted_room_does_not_touch_save() -> void:
 	eq(RoomManager.current_room, room, "stanza adottata")
 	check(RoomManager.hero.has_sword and RoomManager.hero.has_hammer, "armi in mano")
 	GameState.set_flag("prova")
+	await frames(2)
 	eq(FileAccess.get_file_as_string(GameState.save_path), before, "salvataggio identico")
 
 

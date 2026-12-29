@@ -221,7 +221,7 @@ entrance = NodePath("../Ingresso")
 shape = SubResource("arena")
 
 [node name="Faro" parent="Actors" instance=ExtResource("r19")]
-position = Vector3(40.3, 0, 0)
+position = Vector3(39, 0, 0)
 
 [node name="from_scala" type="Marker3D" parent="Ways"]
 position = Vector3(2, 0, 0)
