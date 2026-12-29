@@ -130,6 +130,9 @@ func _drop_game() -> void:
 
 
 func start_new_game() -> void:
+	# Durante una dissolvenza i pulsanti rispondono ancora: cancellerebbe la partita senza ricominciarne una.
+	if transitioning:
+		return
 	GameState.new_game()
 	GameState.save_game()
 	_last_title = ""

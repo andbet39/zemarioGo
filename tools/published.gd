@@ -6,7 +6,7 @@ extends Node
 const FILE := "res://tests/fixtures/published.json"
 const ROOMS := "res://rooms/"
 ## Progressi che non stanno in una stanza ma nel codice.
-const IN_CODE: Array[String] = ["notte", "mago"]
+const IN_CODE: Array[String] = ["notte", "mago", "seen/cambio"]
 
 
 ## {"flags": [String], "entries": {"<stanza>": [String]}}, letti dalle stanze come sono adesso.

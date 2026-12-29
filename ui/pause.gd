@@ -113,6 +113,7 @@ func _next_character() -> String:
 
 func _change_character(id: String) -> void:
 	RoomManager.resume()
+	GameState.set_flag(Checkpoint.KNOWS_CHANGE)
 	RoomManager.change_character(id)
 
 

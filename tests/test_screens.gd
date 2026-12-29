@@ -113,6 +113,7 @@ func test_ending_restart_starts_new_game() -> void:
 	_ending().skip()
 	await frames(3)
 	_ending().restart_button.pressed.emit()
+	_ending().confirm_button.pressed.emit()
 	await _until(func() -> bool: return RoomManager.current_room != null and not RoomManager.transitioning)
 	check(not GameState.has_flag("sword"), "progressi vuoti")
 	eq(RoomManager.current_room.scene_file_path, "res://tests/fixtures/room_a.tscn", "si parte dall'inizio")

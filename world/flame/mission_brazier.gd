@@ -80,6 +80,7 @@ func _touched(hero: Hero) -> void:
 		RoomManager.hud.show_hint(HINT_TAKEN)
 	_rest(hero)
 	hero.flame.light()
+	_explain_change()
 
 
 func _show_fire(on: bool) -> void:

@@ -334,3 +334,23 @@ func test_crypt_armored_can_be_avoided() -> void:
 	check(hero.position.x > 37.5, "passato, arrivato a %.1f" % hero.position.x)
 	check(guard.is_alive(), "senza batterlo")
 	check(hero.health.points >= hero.health.max_points - 2, "vita %d su %d" % [hero.health.points, hero.health.max_points])
+
+
+## Chi riprende la partita con Arthur dopo aver liberato il Mago deve capire come si cambia.
+func test_fires_explain_the_switch_until_it_is_used() -> void:
+	await _enter("arthur")
+	var fire := _brazier(12.0)
+	fire.ignite()
+	hero.appear(Vector3(12, 0, 0), 1)
+	await frames(10)
+	eq(RoomManager.hud.hint_text(), Checkpoint.HINT_CHANGE, "la prima volta")
+	RoomManager.pause()
+	RoomManager.pause_menu.character_button.pressed.emit()
+	await frames(5)
+	eq(hero.character.id, "mago", "cambiato")
+	RoomManager.hud.hide_hint()
+	hero.appear(Vector3(3, 0, 0), 1)
+	await frames(10)
+	hero.appear(Vector3(12, 0, 0), 1)
+	await frames(10)
+	check(RoomManager.hud.hint_text() != Checkpoint.HINT_CHANGE, "chi l'ha già fatto lo sa")

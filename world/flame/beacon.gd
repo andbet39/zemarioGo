@@ -4,7 +4,7 @@ extends Node3D
 ## L'origine è dove si ferma il lume lanciato dal bordo, un po' prima della lente. Acceso una volta, resta acceso per sempre.
 
 const FLAG := "faro/acceso"
-const HINT_ARTHUR := "Solo il Mago può arrivarci"
+const HINT_ARTHUR := "Solo il Mago può arrivarci: cambia personaggio in pausa, accanto al fuoco"
 const HINT_LUME := "Lume: premi K (Y sul gamepad)"
 const HINT_LUME_TOUCH := "Lume: tocca il tasto sopra il dardo"
 const HINT_REACH := 11.7

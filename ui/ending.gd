@@ -11,10 +11,13 @@ var night_falls := false
 ## Porta nella notte. C'è solo se il Re è caduto.
 var wait_button: Button
 var restart_button: Button
+var cancel_button: Button
+var confirm_button: Button
 var back_button: Button
 
 var _panel: Control
 var _menu: Menu
+var _sure: Menu
 var _words: Label
 var _story: Tween
 var _over := false
@@ -179,15 +182,34 @@ func _build() -> void:
 				label.modulate.a = 0.75
 			table.add_child(label)
 	_panel.add_child(table)
-	_menu = Menu.new()
-	_menu.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_menu.offset_left = 78
-	_menu.offset_top = -250
-	_panel.add_child(_menu)
+	_menu = _column()
 	_panel.add_child(ScreenButton.new())
 	if night_falls:
 		wait_button = _menu.add("Aspetta il mattino", RoomManager.show_screen.bind("res://ui/dawn.tscn"))
 	else:
 		back_button = _menu.add("Torna a cercare il Re", RoomManager.start_from_save)
-	restart_button = _menu.add("Ricomincia da capo", RoomManager.start_new_game)
+	restart_button = _menu.add("Ricomincia da capo", func() -> void: _swap(_menu, _sure))
 	_menu.add("Torna al titolo", RoomManager.show_title)
+	# Di qui si prosegue verso la notte: ricominciare per sbaglio cancellerebbe tutto.
+	_sure = _column()
+	_sure.visible = false
+	var question := Label.new()
+	question.text = "La partita salvata andrà persa."
+	_sure.add_child(question)
+	cancel_button = _sure.add("Annulla", func() -> void: _swap(_sure, _menu))
+	confirm_button = _sure.add("Ricomincia da capo", RoomManager.start_new_game)
+
+
+func _column() -> Menu:
+	var menu := Menu.new()
+	menu.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	menu.offset_left = 78
+	menu.offset_top = -250
+	_panel.add_child(menu)
+	return menu
+
+
+func _swap(from: Menu, to: Menu) -> void:
+	from.visible = false
+	to.visible = true
+	to.focus_first()

@@ -267,7 +267,8 @@ func test_arthur_gets_a_hint_at_the_edge() -> void:
 	await _enter(LANTERN)
 	RoomManager.hero.appear(Vector3(29, 0, 0), 1)
 	await frames(10)
-	eq(RoomManager.hud.hint_text(), "Solo il Mago può arrivarci", "suggerimento")
+	var hint: String = RoomManager.hud.hint_text()
+	check("Solo il Mago può arrivarci" in hint and "in pausa" in hint, "dice chi serve e come cambiare: " + hint)
 
 
 func test_a_lit_beacon_stays_lit() -> void:

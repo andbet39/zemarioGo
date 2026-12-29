@@ -108,3 +108,37 @@ func _until(done: Callable) -> void:
 		if done.call():
 			return
 		await get_tree().physics_frame
+
+
+## Qui passa chi ha finito il gioco: un dito fuori posto non deve cancellargli la partita.
+func test_restart_from_the_ending_asks_first() -> void:
+	for id in ["boss", "sword"]:
+		GameState.set_flag(id)
+	await RoomManager.finish()
+	_ending().skip()
+	await frames(3)
+	_ending().restart_button.pressed.emit()
+	await frames(60)
+	check(RoomManager.screen is Ending and "boss" in saved().flags, "chiede, e intanto non tocca niente")
+	check(_ending().cancel_button.is_visible_in_tree() and not _ending().wait_button.is_visible_in_tree(), "la domanda")
+	eq(get_viewport().gui_get_focus_owner(), _ending().cancel_button, "il primo è Annulla")
+	_ending().cancel_button.pressed.emit()
+	await frames(3)
+	check(_ending().wait_button.is_visible_in_tree(), "si torna indietro")
+	_ending().restart_button.pressed.emit()
+	_ending().confirm_button.pressed.emit()
+	await _until_playing()
+	check(not GameState.has_flag("boss"), "con il sì si ricomincia")
+
+
+## I pulsanti restano vivi durante la dissolvenza: il secondo tocco non conta.
+func test_new_game_during_a_change_is_ignored() -> void:
+	for id in ["boss", "sword"]:
+		GameState.set_flag(id)
+	await RoomManager.finish()
+	_ending().skip()
+	_ending().wait_button.pressed.emit()
+	await frames(5)
+	RoomManager.start_new_game()
+	await frames(5)
+	check(GameState.has_flag("sword") and "sword" in saved().flags, "la partita resta")

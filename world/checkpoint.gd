@@ -5,6 +5,9 @@ extends Area3D
 const GATHER := preload("res://visual/fx/gather.tscn")
 const LIT_ENERGY := 3.6
 const HINT_TRAVEL := "In pausa, accanto al fuoco, puoi viaggiare"
+const HINT_CHANGE := "In pausa, accanto al fuoco, puoi cambiare personaggio"
+## Lo sa chi ha cambiato almeno una volta dal menu.
+const KNOWS_CHANGE := "seen/cambio"
 
 @export var entry_id := "checkpoint"
 
@@ -37,6 +40,14 @@ func _touched(hero: Hero) -> void:
 	# Finché c'è un'avventura mai vista, il fuoco dice come arrivarci.
 	if Places.first_new() != "":
 		RoomManager.hud.show_hint(HINT_TRAVEL)
+	else:
+		_explain_change()
+
+
+## Il Mago passa al comando da solo: come tornare ad Arthur, e viceversa, lo dice il fuoco.
+func _explain_change() -> void:
+	if Character.available().size() > 1 and not GameState.has_flag(KNOWS_CHANGE):
+		RoomManager.hud.show_hint(HINT_CHANGE)
 
 
 ## Cura e fa ripartire da qui.
