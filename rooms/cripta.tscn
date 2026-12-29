@@ -35,8 +35,10 @@
 [ext_resource type="PackedScene" path="res://enemies/mage.tscn" id="r32"]
 [ext_resource type="PackedScene" path="res://world/ember.tscn" id="r33"]
 [ext_resource type="PackedScene" path="res://world/pickup.tscn" id="r34"]
-[ext_resource type="Script" path="res://world/room_entry.gd" id="r35"]
-[ext_resource type="Script" path="res://world/room_exit.gd" id="r36"]
+[ext_resource type="PackedScene" path="res://world/hidden_slab.tscn" id="r35"]
+[ext_resource type="PackedScene" path="res://assets/world/sea_lantern.glb" id="r36"]
+[ext_resource type="Script" path="res://world/room_entry.gd" id="r37"]
+[ext_resource type="Script" path="res://world/room_exit.gd" id="r38"]
 
 [sub_resource type="BoxShape3D" id="air"]
 size = Vector3(76, 34, 6)
@@ -77,6 +79,11 @@ style = 1
 
 [node name="Loggia" parent="Terrain" instance=ExtResource("r1")]
 position = Vector3(29, 6, 0)
+cells = Vector2i(2, 1)
+style = 1
+
+[node name="Nicchia" parent="Terrain" instance=ExtResource("r1")]
+position = Vector3(61, 7, 0)
 cells = Vector2i(2, 1)
 style = 1
 
@@ -572,14 +579,28 @@ position = Vector3(60.3, 0, 0)
 item = "heart"
 flag = "heart_cripta"
 
+[node name="LastraDelLume" parent="Actors" instance=ExtResource("r35")]
+position = Vector3(59.1, 3.2, 0)
+
+[node name="CuoreDelLume" parent="Actors" instance=ExtResource("r34")]
+position = Vector3(63.2, 7, 0)
+item = "heart"
+flag = "heart_lume"
+trigger_height = 2.0
+
+[node name="SeaLantern0" parent="Scenery" instance=ExtResource("r36")]
+position = Vector3(64.4, 7, -1.2)
+rotation_degrees = Vector3(0, 180, 0)
+scale = Vector3(0.62, 0.62, 0.62)
+
 [node name="from_d1" type="Marker3D" parent="Ways"]
 position = Vector3(2, 0, 0)
-script = ExtResource("r35")
+script = ExtResource("r37")
 facing = 1
 
 [node name="VersoD1" type="Area3D" parent="Ways"]
 position = Vector3(-1.5, 0, 0)
-script = ExtResource("r36")
+script = ExtResource("r38")
 target_room = "res://rooms/d1.tscn"
 target_entry = "from_cripta"
 height = 12.0

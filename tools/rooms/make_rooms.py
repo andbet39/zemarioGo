@@ -592,6 +592,10 @@ def cripta():
     s.ember("loggia", 30, 7.3)
     s.ember("lastre", 47, 5.6)
     s.thing("pickup", "Cuore", 60.3, 0, item='"heart"', flag='"heart_cripta"')
+    # Il segreto del Mago: un cuore in vista che nessun salto raggiunge, e granelli di luce dove manca un gradino.
+    s.thing("hidden_slab", "LastraDelLume", 59.1, 3.2)
+    s.thing("pickup", "CuoreDelLume", 63.2, 7, item='"heart"', flag='"heart_lume"', trigger_height=2.0)
+    s.put("sea_lantern", 64.4, 7, -1.2, 180, 0.62)
     s.entry("from_d1", 2, 0)
     s.exit("VersoD1", -1.5, 0, "d1", "from_cripta")
     s.done()

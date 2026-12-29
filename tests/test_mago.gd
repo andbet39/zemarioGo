@@ -253,3 +253,84 @@ func _slab(at: Vector3) -> HiddenSlab:
 
 func _count(type: String) -> int:
 	return RoomManager.current_room.find_children("*", type, true, false).filter(func(n: Node) -> bool: return not n.is_queued_for_deletion()).size()
+
+
+## Un secondo cuore, su una nicchia della Cripta che da terra non si raggiunge.
+func test_crypt_niche_unreachable_without_lume() -> void:
+	await _enter_crypt()
+	var heart: Pickup = RoomManager.current_room.find_child("CuoreDelLume", true, false)
+	check(heart != null, "il cuore c'è")
+	var highest := 0.0
+	for x: float in [57.0, 58.5, 60.0]:
+		hero.appear(Vector3(x, 0, 0), 1)
+		await frames(5)
+		Input.action_press("jump")
+		Input.action_press("move_right")
+		for i in 70:
+			highest = maxf(highest, hero.position.y)
+			await frames(1)
+		Input.action_release("jump")
+		Input.action_release("move_right")
+		await frames(10)
+	check(highest > 3.5 and highest < heart.position.y - 1.5, "un salto arriva a %.1f" % highest)
+	check(not GameState.has_flag("heart_lume"), "non preso")
+
+
+func test_crypt_niche_reached_with_lume() -> void:
+	await _enter_crypt()
+	var points := GameState.max_points()
+	hero.appear(Vector3(56.4, 0, 0), 1)
+	await frames(5)
+	await _tap("hammer", 70)
+	var slab: HiddenSlab = RoomManager.current_room.find_children("*", "HiddenSlab", true, false)[0]
+	check(slab.is_solid(), "la lastra è apparsa")
+	var bot := RouteBot.new()
+	add_child(bot)
+	eq(await bot.walk({"name": "nicchia", "from": [56.4, 0], "to": [[58.6, 3.2], [62.5, 7]]}), "", "si sale")
+	await frames(20)
+	check(GameState.has_flag("heart_lume"), "preso")
+	eq(GameState.max_points(), points + 2, "un cuore in più")
+
+
+func test_crypt_heart_does_not_count_for_the_ending() -> void:
+	GameState.set_flag("heart_lume")
+	eq([GameState.poc_hearts(), GameState.max_points()], [0, 8], "dà vita, ma non è fra i cuori antichi")
+
+
+func _enter_crypt() -> void:
+	for flag: String in ["sword", "hammer", "mago", "heart_cripta", "notte"]:
+		GameState.set_flag(flag)
+	GameState.character = "mago"
+	await RoomManager.go_to("res://rooms/cripta.tscn", "", true)
+	hero = RoomManager.hero
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		enemy.free()
+	await frames(5)
+
+
+## Il Mago non rompe gli scudi: il corazzato della Cripta si deve poter superare lo stesso.
+func test_crypt_armored_can_be_avoided() -> void:
+	for flag: String in ["sword", "hammer", "mago"]:
+		GameState.set_flag(flag)
+	GameState.character = "mago"
+	await RoomManager.go_to("res://rooms/cripta.tscn", "", true)
+	hero = RoomManager.hero
+	var guard: Armored = RoomManager.current_room.find_children("*", "Armored", true, false)[0]
+	hero.appear(Vector3(27.6, 0, 0), 1)
+	Input.action_press("move_right")
+	for i in 420:
+		var gap := guard.global_position.x - hero.position.x
+		# Si salta il corazzato, e poco dopo la sbarra di pietra.
+		var bar := hero.position.x > 32.2 and hero.position.x < 34.0
+		if (gap > 0.0 and gap < 3.6 or bar) and hero.is_on_floor():
+			Input.action_press("jump")
+		elif hero.velocity.y < 0.0:
+			Input.action_release("jump")
+		if hero.position.x > 37.5:
+			break
+		await frames(1)
+	Input.action_release("move_right")
+	Input.action_release("jump")
+	check(hero.position.x > 37.5, "passato, arrivato a %.1f" % hero.position.x)
+	check(guard.is_alive(), "senza batterlo")
+	check(hero.health.points >= hero.health.max_points - 2, "vita %d su %d" % [hero.health.points, hero.health.max_points])

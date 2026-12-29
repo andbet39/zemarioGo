@@ -3,7 +3,7 @@ extends Node
 ## Argomenti: scena, immagine, x,y, azioni ("sword", "move_right+sword", "-"), istanti in passi di fisica (4,8,12...).
 ## Sesto argomento facoltativo: passi di attesa prima di premere (20).
 ## Le azioni di movimento restano premute, le altre durano due passi.
-## Con WIDE=1 i ritagli sono larghi.
+## Con WIDE=1 i ritagli sono larghi; con CALM=1 la stanza non ha nemici.
 
 var CROP := Vector2i(800, 480) if OS.has_environment("WIDE") else Vector2i(400, 330)
 
@@ -11,6 +11,9 @@ var CROP := Vector2i(800, 480) if OS.has_environment("WIDE") else Vector2i(400, 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args().slice(1)
 	var hero := await ToolRunner.open_room(self, args[0])
+	if OS.has_environment("CALM"):
+		for enemy in get_tree().get_nodes_in_group("enemies"):
+			enemy.free()
 	var camera := get_viewport().get_camera_3d() as SideCamera
 	var at := args[2].split(",")
 	hero.position = Vector3(float(at[0]), float(at[1]) + 0.05, 0.0)
