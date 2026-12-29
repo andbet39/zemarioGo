@@ -13,6 +13,7 @@ missing=$(ls rooms/*.tscn ui/title.tscn ui/prologue.tscn ui/ending.tscn | grep -
 if [ -n "$missing" ]; then
 	echo "MANCA QUALCOSA:"; echo "$missing"; exit 1
 fi
+cp fonts/eb_garamond/OFL.txt build/web/EBGaramond-OFL.txt  # la licenza viaggia con il carattere
 du -sh build/web
 case "${1:-}" in
 	--prova) exec python3 tools/serve.py ;;
