@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Uso: tools/test.sh [filtro]   esegue i file tests/test_*.gd che contengono il filtro.
-# Ogni file gira in un processo suo, al massimo 4 insieme.
+# Ogni file gira in un processo suo, al massimo 8 insieme, i più lunghi per primi.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 source tools/env.sh
@@ -14,7 +14,7 @@ if [ -z "$files" ]; then
 	exit 1
 fi
 export logs
-echo "$files" | xargs -P 4 -I{} sh -c \
+{ echo "$files" | grep -E 'routes|stars'; echo "$files" | grep -vE 'routes|stars'; } | xargs -P 8 -I{} sh -c \
 	'"$GODOT" --headless --fixed-fps 60 --path . res://tests/run.tscn -- "{}" >"$logs/{}.log" 2>&1; echo $? >"$logs/{}.rc"'
 
 ok=0; fail=0; broken=0
