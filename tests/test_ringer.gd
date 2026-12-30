@@ -142,6 +142,50 @@ func test_always_a_dry_ledge() -> void:
 	eq(fallen.size(), 2, "cedono tutte e due, una alla volta")
 
 
+## Anche stordendolo a metà di una suonata: la sporgenza che sta già cedendo cede, ma l'altra aspetta che torni.
+func test_a_dry_ledge_even_after_a_stun() -> void:
+	# Da quanto carica il colpo, e su quale sporgenza sta chi gioca.
+	for case: Vector2i in [Vector2i(5, 0), Vector2i(45, 1)]:
+		var wait := case.x
+		var side := case.y
+		await _fight()
+		await _hurt_to(6)
+		for i in 6000:
+			if ringer._state == Ringer.State.TOLL and ringer._tolls == 2 and not ringer._wary:
+				break
+			_guard_hero(arena.ledges[side].position)
+			await frames(1)
+		hero.appear(Vector3(bell.position.x + (5.0 if side == 0 else -5.0), 0.0, 0.0), 1)
+		await frames(wait)
+		_toll()
+		check(ringer.is_stunned(), "stordito a metà della suonata")
+		await frames(2)
+		eq(bell._warning, 0.0, "la campana non annuncia più niente")
+		for k in 4:
+			ringer.take_hit(Hit.new(1, Hit.Type.SWORD, 0.0))
+			await frames(21)
+		var bare := 0
+		for i in 700:
+			hero.set_invulnerable(100.0)
+			hero.health.reset()
+			if Water.here().level > 1.0 and not arena.ledges.any(func(ledge: FallingLedge) -> bool: return ledge.is_solid()):
+				bare += 1
+			await frames(1)
+		eq(bare, 0, "colpo a %d, lato %d: passi con l'acqua alta e nessuna sporgenza" % [wait, side])
+
+
+## Chi cade in acqua mentre una manca e l'altra trema torna su quella che trema, non nel vuoto.
+func test_refuge_is_never_a_missing_ledge() -> void:
+	await _fight()
+	_guard_hero(arena.ledges[0].position)
+	arena.ledges[1].drop(2.0)
+	await frames(5)
+	arena.ledges[0].drop(0.1)
+	await frames(20)
+	check(not arena.ledges[0].is_solid(), "la prima è caduta")
+	eq(Water.here().dry_spot().x, arena.ledges[1].position.x, "si torna sulla seconda")
+
+
 ## Ogni fase nuova comincia con l'acqua: per quanto si sia bravi, la si vede.
 func test_every_new_phase_opens_with_the_flood() -> void:
 	await _fight()

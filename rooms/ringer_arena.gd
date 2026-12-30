@@ -29,8 +29,9 @@ var _over := false
 var _usual_bounds := Rect2()
 var _goblin: Bomber
 var _goblin_left := INF
-## La sporgenza caduta alla prima delle due suonate.
+## La sporgenza caduta alla prima delle due suonate, se è caduta.
 var _first_down: FallingLedge
+var _warning: Tween
 
 @onready var _refuge := Node3D.new()
 
@@ -78,12 +79,14 @@ func _physics_process(delta: float) -> void:
 			_call_goblin()
 
 
-## Chi finisce in acqua torna sulla sporgenza intera più vicina: la grata è chiusa e fuori non si passa.
+## Chi finisce in acqua torna sulla sporgenza intera più vicina, o su quella che trema se è l'unica: la grata è chiusa
+## e fuori non si passa.
 func _offer_refuge() -> void:
 	var hero := RoomManager.hero
 	var best: FallingLedge = null
-	for ledge in ledges:
-		if ledge.is_steady() and (best == null or absf(ledge.global_position.x - hero.global_position.x) < absf(best.global_position.x - hero.global_position.x)):
+	var whole := ledges.filter(func(ledge: FallingLedge) -> bool: return ledge.is_steady())
+	for ledge: FallingLedge in whole if not whole.is_empty() else ledges.filter(func(ledge: FallingLedge) -> bool: return ledge.is_solid()):
+		if best == null or absf(ledge.global_position.x - hero.global_position.x) < absf(best.global_position.x - hero.global_position.x):
 			best = ledge
 	if best != null:
 		_refuge.global_position = best.global_position
@@ -93,20 +96,31 @@ func _offer_refuge() -> void:
 func _on_rung(_by_hero: bool) -> void:
 	if started and not _over and absf(ringer.global_position.x - bell.global_position.x) <= STUN_REACH:
 		ringer.stun()
+		if ringer.is_stunned() and _warning != null:
+			_warning.kill()
+			bell.warn(0.0)
 
 
 func _on_tolling(seconds: float, last: bool) -> void:
-	create_tween().tween_method(bell.warn, 0.0, 1.0, seconds)
+	_warning = create_tween()
+	_warning.tween_method(bell.warn, 0.0, 1.0, seconds)
 	if ringer.phase == 3:
 		# Prima cede la più lontana da chi gioca, poi l'altra: c'è sempre il tempo di cambiare posto.
 		var hero_x := RoomManager.hero.global_position.x
 		var sorted := ledges.duplicate()
 		sorted.sort_custom(func(a: FallingLedge, b: FallingLedge) -> bool: return absf(a.global_position.x - hero_x) > absf(b.global_position.x - hero_x))
-		if not last:
-			_first_down = sorted[0]
-			_first_down.drop(seconds)
-		else:
-			(ledges[1] if _first_down == ledges[0] else ledges[0]).drop(seconds)
+		var next: FallingLedge = sorted[0]
+		if last and _first_down != null:
+			next = _other(_first_down)
+		# Se lo si è stordito a metà di una suonata, l'altra può mancare ancora: allora questa resta su.
+		var safe := _other(next).back_in() < seconds
+		if safe:
+			next.drop(seconds)
+		_first_down = next if safe and not last else null
+
+
+func _other(ledge: FallingLedge) -> FallingLedge:
+	return ledges[1] if ledge == ledges[0] else ledges[0]
 
 
 func _on_tolled(_last: bool) -> void:

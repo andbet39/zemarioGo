@@ -24,6 +24,11 @@ const BELOW := 10.0
 ## Un posto resta asciutto se l'acqua lo bagna al massimo così.
 const DAMP := 0.3
 const SPOTS := 40
+## Chi cade in acqua riparte da un posto asciutto almeno per questo tratto attorno: non dal filo di una sacca d'aria.
+const FOOTING := 1.5
+## Dopo una caduta resta fermo un attimo, e per un po' ricadere non costa: chi tiene premuto fa in tempo ad accorgersene.
+const DAZED_SECONDS := 0.35
+const SPARED_SECONDS := 1.5
 ## L'ingresso di ogni stanza dove non arriva mai.
 const DRY_ENTRY := "asciutto"
 const TOP := preload("res://world/water/shaders/water_top.gdshader")
@@ -49,6 +54,7 @@ var _hold := 0.0
 ## Terreno calpestato, dal più vecchio al più recente.
 var _trail: Array[Vector3] = []
 var _settled := false
+var _spared := 0.0
 var _top: MeshInstance3D
 var _cut: MeshInstance3D
 var _line: MeshInstance3D
@@ -152,7 +158,7 @@ func dry_spot() -> Vector3:
 	if is_instance_valid(carrier):
 		return Vector3(carrier.global_position.x, carrier.global_position.y, 0.0)
 	for i in range(_trail.size() - 1, -1, -1):
-		if not wets(_trail[i]):
+		if [0.0, -FOOTING, FOOTING].all(func(x: float) -> bool: return not wets(_trail[i] + Vector3(x, 0.0, 0.0))):
 			return _trail[i]
 	var room := get_parent() as Room
 	var entry := room.entry(DRY_ENTRY) if room != null else null
@@ -204,6 +210,7 @@ func _physics_process(delta: float) -> void:
 			else:
 				enemy.queue_free()
 	_settled = true
+	_spared = maxf(_spared - delta, 0.0)
 	_watch_hero()
 
 
@@ -218,7 +225,10 @@ func _watch_hero() -> void:
 	if is_deep(hero.global_position):
 		splash(hero.global_position.x)
 		hero.last_safe_position = dry_spot()
-		hero.fall()
+		hero.fall(_spared > 0.0)
+		hero.push_from(hero.global_position.x, Vector2.ZERO, DAZED_SECONDS)
+		if _spared <= 0.0:
+			_spared = SPARED_SECONDS
 
 
 func _place() -> void:

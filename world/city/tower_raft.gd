@@ -42,8 +42,9 @@ func call_water() -> void:
 	water.carrier = self
 
 
-func _on_rung(_by_hero: bool) -> void:
-	if GameState.has_flag(RingerArena.FLAG):
+## Una bomba rimasta accesa non conta: la salita la comincia chi gioca.
+func _on_rung(by_hero: bool) -> void:
+	if by_hero and GameState.has_flag(RingerArena.FLAG):
 		call_water()
 
 

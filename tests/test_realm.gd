@@ -397,3 +397,21 @@ func _until(done: Callable) -> void:
 		if done.call():
 			return
 		await get_tree().physics_frame
+
+
+## La meta di una missione si vede da sola: né le stelle in fila né il nome della stanza le stanno sopra.
+func test_goal_stands_clear() -> void:
+	for id: String in ["notte", "faro/acceso"]:
+		GameState.set_flag(id)
+	for mission: String in MissionMap.LIST:
+		var map: MissionMap = MissionMap.new(mission)
+		add_child(map)
+		var room: String = MissionMap.LIST[mission].goal.room
+		var signs := map.marks(room)
+		check(not signs.is_empty(), mission + ": nessuna stella da guardare")
+		check(not map.name_place(room, signs).intersects(map.goal_place()), mission + ": il nome tocca la meta")
+		for mark in signs:
+			check(not WorldMap.mark_place(mark).intersects(map.goal_place()), "%s: %s sta sulla meta" % [mission, mark.id])
+			check(map.room_place(room).encloses(WorldMap.mark_place(mark)), "%s: %s esce dal riquadro" % [mission, mark.id])
+			check(not map.name_place(room, signs).intersects(WorldMap.mark_place(mark)), "%s: %s sta sul nome" % [mission, mark.id])
+		map.queue_free()

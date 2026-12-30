@@ -53,7 +53,7 @@ const LIST := {
 			["citta_giardino", "citta_archivio", Vector2(2.89, 4.55), Vector2(2.88, 4.95)],
 			["citta_archivio", "citta_cisterne", Vector2(4.36, 5.68), Vector2(5.30, 5.61)],
 		],
-		"goal": {"room": "citta_campanile", "at": Vector2(35, 28), "flag": StarSky.BELL},
+		"goal": {"room": "citta_campanile", "at": Vector2(38, 28), "flag": StarSky.BELL},
 	},
 }
 
@@ -69,10 +69,13 @@ func _data(room: String) -> Dictionary:
 	return _mission.rooms[room]
 
 
-## In alto a destra: in basso ci sono i bracieri.
+## In alto a destra: in basso ci sono i bracieri. Dove c'è la meta, sotto di lei.
 func _in_row(room: String, i: int) -> Vector2:
 	var area: Rect2 = _data(room).area
-	return Vector2(area.end.x, area.position.y) + Vector2(-15 - 16 * i, 16) / CELL
+	var at := Vector2(area.end.x, area.position.y) + Vector2(-15 - 16 * i, 16) / CELL
+	if room == _mission.goal.room and Rect2(at * CELL - Vector2(8, 8), Vector2(16, 16)).intersects(goal_place()):
+		at.y = goal_place().end.y / CELL + 20.0 / CELL
+	return at
 
 
 ## Ogni braciere sta nel suo punto esatto: è il nome che si sposta.
@@ -81,6 +84,12 @@ func fire_places(room: String, _signs: Array[Dictionary]) -> Array[Rect2]:
 	for flag: String in _data(room).fires:
 		places.append(Rect2(spot(room, _data(room).fires[flag]) * CELL - Vector2(8, 21), Vector2(16, 22)))
 	return places
+
+
+## Il cerchio della meta.
+func goal_place() -> Rect2:
+	var at := spot(_mission.goal.room, _mission.goal.at) * CELL - Vector2(0, 14)
+	return Rect2(at - Vector2(9, 9), Vector2(18, 18))
 
 
 func total() -> int:
@@ -129,7 +138,7 @@ func _draw() -> void:
 			else:
 				_cold(at)
 		if room == _mission.goal.room:
-			_beacon(spot(room, _mission.goal.at) * CELL - Vector2(0, 14), GameState.has_flag(_mission.goal.flag))
+			_beacon(goal_place().get_center(), GameState.has_flag(_mission.goal.flag))
 		_draw_marks(signs)
 	if here in _mission.rooms and is_visited(here) and RoomManager.hero != null:
 		var hero := RoomManager.hero.position

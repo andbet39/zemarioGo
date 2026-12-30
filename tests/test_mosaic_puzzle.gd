@@ -70,3 +70,23 @@ func _ring(level: int) -> void:
 
 func _lit() -> int:
 	return puzzle.panels().filter(func(on: bool) -> bool: return on).size()
+
+
+## Con La Spada completa il dardo trapassa un nemico, non una campana: ne suona una sola.
+func test_one_dart_rings_one_bell() -> void:
+	for flag: String in ["sword", "hammer", "notte", "mago", "faro/acceso"] + StarSky.LIST.spada.stars.map(func(star: Dictionary) -> String: return star.id):
+		GameState.set_flag(flag)
+	GameState.character = "mago"
+	await RoomManager.go_to("res://rooms/citta_archivio.tscn", Water.DRY_ENTRY, true)
+	for enemy: Node in get_tree().get_nodes_in_group("enemies"):
+		enemy.free()
+	var rung := []
+	for bell: WaterBell in RoomManager.current_room.find_children("*", "WaterBell", true, false):
+		bell.rung.connect(func(level: int) -> void: rung.append(level))
+	RoomManager.hero.appear(Vector3(16.6, 0.0, 0.0), 1)
+	await frames(10)
+	Input.action_press("sword")
+	await frames(3)
+	Input.action_release("sword")
+	await frames(90)
+	eq(rung, [0], "solo quella d'oro")

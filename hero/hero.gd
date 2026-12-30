@@ -211,9 +211,15 @@ func take_hit(hit: Hit) -> Hit.Result:
 	return Hit.Result.HURT
 
 
-## Caduta in un vuoto: costa mezzo cuore e riporta sul terreno sicuro.
-func fall() -> void:
+## Caduta in un vuoto: costa mezzo cuore e riporta sul terreno sicuro. Con `spared` riporta e basta.
+func fall(spared := false) -> void:
 	if not is_alive():
+		return
+	if spared:
+		var left := _invulnerable_left
+		appear(last_safe_position, facing)
+		set_invulnerable(left)
+		_blinking = true
 		return
 	hurt.emit()
 	Sound.play(&"hurt")

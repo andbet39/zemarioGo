@@ -49,6 +49,76 @@ func test_pocket_is_a_way_out() -> void:
 		eq(GameState.water, 2, "la rossa la riporta giù")
 
 
+## Chi tiene premuto il passo contro l'acqua, dalla sacca, ha il tempo di accorgersene: mezzo cuore ogni tanto, non tutti.
+func test_walking_out_of_the_pocket_is_no_trap() -> void:
+	for level in [0, 1]:
+		for key: String in ["move_left", "move_right"]:
+			await _into_the_pocket(level)
+			var lost := await _lost_walking(key, 150)
+			check(lost in [1, 2], "a livello %d con %s: persi %d punti" % [level, key, lost])
+
+
+## Si torna ben dentro la sacca, fermi un attimo; chi ricade subito non paga ma resta protetto.
+func test_a_fall_gives_time_to_think() -> void:
+	await _into_the_pocket(0)
+	var hero := RoomManager.hero
+	hero.appear(Vector3(55.5, -10.0, 0.0), 1)
+	Input.action_press("move_right")
+	for i in 60:
+		await frames(1)
+		if not hero.is_unhurt():
+			break
+	var back := hero.position.x
+	check(back > 46.4 and back < 54.6, "si riparte da %.2f" % back)
+	await frames(15)
+	check(absf(hero.position.x - back) < 0.05, "un quarto di secondo fermo")
+	var points := hero.health.points
+	Input.action_release("move_right")
+	hero.appear(Vector3(57.0, -10.0, 0.0), 1)
+	hero.set_invulnerable(0.8)
+	await frames(3)
+	check(hero.position.x < 54.6, "ricaduto, è di nuovo dentro")
+	eq(hero.health.points, points, "senza pagare")
+	check(hero.is_invulnerable(), "e ancora protetto")
+
+
+## La strada giusta: si suona la rossa e si esce, anche senza aspettare che l'acqua finisca di scendere.
+func test_ring_red_and_walk_out() -> void:
+	for wait in [0, 20, 60, 100]:
+		await _into_the_pocket(0)
+		var bell: WaterBell = RoomManager.current_room.find_child("Rossa", true, false)
+		RoomManager.hero.appear(Vector3(bell.position.x - 1.2, -10.0, 0.0), 1)
+		bell.take_hit(Hit.new(1, Hit.Type.SWORD, bell.position.x - 1.0))
+		await frames(wait)
+		var lost := await _lost_walking("move_right", 300)
+		check(lost <= 2, "dopo %d passi si perdono %d punti" % [wait, lost])
+		check(RoomManager.hero.position.x > 56.5, "dopo %d passi si è ancora a %s" % [wait, RoomManager.hero.position])
+
+
+func _into_the_pocket(level: int) -> void:
+	GameState.new_game()
+	GameState.water = level
+	await _alone(CISTERNS, "checkpoint")
+	await frames(20)
+
+
+## I punti persi tenendo premuto, o tutti se si muore.
+func _lost_walking(key: String, steps: int) -> int:
+	var hero := RoomManager.hero
+	var least := hero.health.points
+	Input.action_press(key)
+	for i in steps:
+		await frames(1)
+		if not hero.is_alive():
+			least = 0
+			break
+		least = mini(least, hero.health.points)
+		if hero.position.x > 56.5:
+			break
+	Input.action_release(key)
+	return hero.health.max_points - least
+
+
 ## Il masso della stella e quello dell'Archivio: Arthur col martello, Ambrosius con le armi dei predoni.
 func test_rock_opens_for_both() -> void:
 	GameState.set_flag("hammer")

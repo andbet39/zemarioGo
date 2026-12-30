@@ -38,6 +38,16 @@ func is_steady() -> bool:
 	return _state == State.STILL
 
 
+## Fra quanto ci si potrà contare: subito se è ferma, mai se sta per cedere.
+func back_in() -> float:
+	match _state:
+		State.STILL:
+			return 0.0
+		State.GONE:
+			return GONE_SECONDS - _time
+	return INF
+
+
 ## Trema per `seconds`, poi cede.
 func drop(seconds: float) -> void:
 	if _state != State.STILL:

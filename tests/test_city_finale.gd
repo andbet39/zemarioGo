@@ -78,6 +78,14 @@ func test_climb_restarts() -> void:
 	check(Water.here().level > 2.0, "la campana la riempie di nuovo")
 
 
+## Una bomba rimasta accesa quando il Campanaro cade non fa partire la salita: la torre la riempie chi gioca.
+func test_a_leftover_bomb_does_not_start_the_climb() -> void:
+	await _open()
+	bell.take_hit(Hit.new(1, Hit.Type.BLAST, bell.position.x - 1.0))
+	await frames(10)
+	check(Water.here().target() < 0.0, "la torre resta asciutta")
+
+
 func test_water_goes_down_and_up_again() -> void:
 	await _open()
 	raft.call_water()
