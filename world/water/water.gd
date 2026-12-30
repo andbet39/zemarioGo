@@ -113,7 +113,12 @@ func is_moving() -> bool:
 
 ## Vero se a `at` l'acqua, al livello `height`, è troppo alta per starci in piedi.
 func is_deep(at: Vector3, height := level) -> bool:
-	return _depth(at, height) > DEEP
+	return depth(at, height) > DEEP
+
+
+## Vero se a `at` ci si bagna, o ci si bagnerà al livello verso cui l'acqua sta andando.
+func wets(at: Vector3) -> bool:
+	return depth(at, maxf(level, _to)) > DAMP
 
 
 ## L'ultimo posto calpestato che resterà asciutto; se non ce n'è, quello che lo è sempre.
@@ -121,7 +126,7 @@ func dry_spot() -> Vector3:
 	if is_instance_valid(carrier):
 		return Vector3(carrier.global_position.x, carrier.global_position.y, 0.0)
 	for i in range(_trail.size() - 1, -1, -1):
-		if _depth(_trail[i], maxf(level, _to)) <= DAMP:
+		if not wets(_trail[i]):
 			return _trail[i]
 	var room := get_parent() as Room
 	var entry := room.entry(DRY_ENTRY) if room != null else null
@@ -144,7 +149,8 @@ func _go(height: float, seconds: float) -> void:
 	_hold = 0.0
 
 
-func _depth(at: Vector3, height: float) -> float:
+## Quanto l'acqua, al livello `height`, sta sopra `at`; mai niente dentro una sacca d'aria.
+func depth(at: Vector3, height := level) -> float:
 	for pocket: AirPocket in get_tree().get_nodes_in_group(AirPocket.GROUP):
 		if pocket.holds(at):
 			return 0.0

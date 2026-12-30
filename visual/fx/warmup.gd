@@ -12,6 +12,7 @@ const SCENES: Array[PackedScene] = [
 	preload("res://visual/fx/stars.tscn"),
 	preload("res://visual/fx/splash.tscn"),
 	preload("res://visual/fx/bubbles.tscn"),
+	preload("res://visual/fx/blast.tscn"),
 ]
 const SPELLS: Array[PackedScene] = [preload("res://hero/dart.tscn"), preload("res://hero/lume.tscn"), preload("res://hero/sickle.tscn")]
 const LUME := preload("res://hero/lume.tscn")

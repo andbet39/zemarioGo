@@ -319,6 +319,67 @@ def bubbles():
     return peak(reverb(np.vstack([wave, wave]), 0.15, 1.2, 5000), 0.5)
 
 
+def _voice(syllables, buzz=1.0):
+    """Una voce buffa: un ronzio filtrato su due formanti. Ogni sillaba è (inizio, durata, da, a, formanti)."""
+    parts = []
+    for at, seconds, f0, f1, (low, high) in syllables:
+        phase = sweep(f0, f1, seconds)
+        saw = sum(np.sin(phase * k) / k for k in range(1, 18)) + buzz * 0.12 * noise(seconds)
+        parts.append((at, 1.0, (band(saw, low * 0.8, low * 1.25) * 1.2 + band(saw, high * 0.85, high * 1.18)) * env(seconds, 0.012, seconds * 0.45)))
+    return mix(*parts)
+
+
+@sound
+def goblin_laugh():
+    wave = _voice([(0.0, 0.10, 420, 520, (800, 2100)), (0.13, 0.10, 460, 560, (800, 2100)), (0.26, 0.10, 500, 600, (850, 2200)), (0.39, 0.20, 560, 380, (700, 1900))])
+    return peak(reverb(np.vstack([wave, wave]), 0.12, 1.2, 5000), 0.55)
+
+
+@sound
+def goblin_cry():
+    wave = _voice([(0.0, 0.42, 900, 340, (900, 2300))])
+    return peak(reverb(np.vstack([wave, wave]), 0.12, 1.2, 5000), 0.55)
+
+
+@sound
+def orc_growl():
+    wave = mix((0, 1, _voice([(0.0, 0.75, 105, 62, (320, 900))], 2.5)), (0, 0.6, band(noise(0.75), 60, 260) * env(0.75, 0.08, 0.4)))
+    return peak(reverb(np.vstack([wave, wave]), 0.15, 1.6, 4000), 0.75)
+
+
+@sound
+def fuse():
+    """La miccia: uno sfrigolio che non sta fermo."""
+    s = 1.3
+    flicker = np.interp(time_axis(s), np.linspace(0, s, 60), rng.uniform(0.35, 1.0, 60))
+    return peak(band(noise(s), 2600, 9000) * flicker * env(s, 0.03, 0.25), 0.3)
+
+
+@sound
+def blast():
+    wave = mix((0, 1.2, np.sin(sweep(150, 34, 0.7, 0.4)) * decay(0.7, 6)), (0, 1.0, band(noise(0.9), 60, 1500) * decay(0.9, 7)),
+               (0, 0.6, band(noise(0.12), 1500, 8000) * decay(0.12, 30)))
+    return peak(reverb(np.vstack([wave, wave]), 0.25, 1.6, 3500), 0.85)
+
+
+@sound
+def chain_break():
+    """Un anello che cede, poi la catena che cade."""
+    parts = [(0, 1.0, clang()), (0, 0.8, np.sin(sweep(180, 60, 0.3, 0.5)) * decay(0.3, 12))]
+    for k in range(9):
+        parts.append((0.16 + 0.07 * k + rng.uniform(0, 0.03), 0.5 / (1 + 0.2 * k), modes(rng.uniform(600, 2600, 4), [20] * 4, [1, 0.8, 0.5, 0.4], 0.28)))
+    wave = mix(*parts)
+    return peak(reverb(np.vstack([wave, wave]), 0.3, 2.0, 5000), 0.75)
+
+
+@sound
+def bell_great():
+    """La campana grande: la prima ora dopo cent'anni. Un la profondissimo, con i bronzi della città sopra."""
+    wave = mix((0, 1.0, bell(hz("A2"), 9.0)), (0, 0.6, bell(hz("A2") * 1.004, 9.0)), (0, 0.9, sub(hz("A1"), 3.5, 0.01, 2.5)), (0.02, 0.22, bell(hz("E4"), 6.0)),
+               (0.03, 0.16, bell(hz("A4"), 5.0)), (0, 0.35, band(noise(0.14), 300, 3000) * decay(0.14, 26)))
+    return peak(reverb(np.vstack([wave, wave]), 0.55, 4.5, 4000), 0.9)
+
+
 @sound
 def orb():
     wave = np.sin(sweep(260, 620, 0.45) + 2.2 * np.sin(sweep(90, 40, 0.45))) * env(0.45, 0.06, 0.3)
@@ -450,6 +511,56 @@ def boss():
     for at, n in ((0, "D3"), (2, "F3"), (4, "E3"), (8, "D3"), (10, "F3"), (12, "A3"), (16, "G3"), (20, "D3"), (24, "A3"), (26, "C#4"), (28, "A3")):
         tr.add(at, brass(hz(n), 1.8 * tr.beat), 0.42, 0.1)
     return tr.finish(0.32, 2.2, 5000, 0.15)
+
+
+@sound
+def city():
+    """La città sommersa: il tema del regno, lento, su vetri che gocciolano e campane lontane."""
+    tr = Track(66, 64)
+    tolls = ("A4", "E4", "A3")
+    for bar in range(16):
+        root, notes = CHORDS[bar % 8]
+        at = bar * 4
+        for k, n in enumerate(notes):
+            tr.add(at, strings(hz(n), 4 * tr.beat + 2, 1.6, 2.0, 760), 0.30, -0.45 + 0.45 * k)
+        tr.add(at, sub(hz(root + "2"), 4 * tr.beat, 0.6, 1.4), 0.30)
+        for k, n in enumerate((notes[0], notes[2], notes[1], notes[2], notes[0], notes[1])):
+            tr.add(at + k * 0.66 + (0.02 if k % 2 else 0), pluck(hz(up(n)), 1.9, 0.75), 0.13 if k % 3 else 0.18, 0.6 if k % 2 else -0.6)
+        if bar % 3 == 1:
+            tr.add(at + 2, bell(hz(tolls[bar // 3 % 3]), 6), 0.20, 0.7 if bar % 2 else -0.7)
+        if bar % 4 == 2:
+            tr.add(at + 1.5, pluck(hz("D6"), 1.2, 0.95), 0.10, 0.3)
+            tr.add(at + 1.83, pluck(hz("A6"), 1.2, 0.95), 0.08, 0.4)
+    for at, n, long in THEME:
+        tr.add(at + 32, flute(hz(up(n)), long * tr.beat + 0.1), 0.22, 0.1)
+        tr.add(at + 32, choir(hz(n), long * tr.beat + 0.8, 0.45, 0.9), 0.20, -0.15)
+    return tr.finish(0.85, 4.2, 3800, 0.105)
+
+
+@sound
+def ringer():
+    """Il Campanaro: i tamburi del Re, con i rintocchi sul primo tempo."""
+    tr = Track(132, 64)
+    roots = ["D", "D", "F", "A", "D", "D", "A#", "A", "G", "G", "D", "D", "A#", "F", "A", "A"]
+    thirds = {"D": "F3", "A#": "D3", "G": "A#2", "A": "C#3", "F": "A3"}
+    for bar in range(16):
+        at, root = bar * 4, roots[bar]
+        low, third = root + "2", thirds[root]
+        for k in range(8):
+            n = (low, third, low, up(low), low, third, up(low), third)[k]
+            tr.add(at + k * 0.5, strings(hz(n), 0.2, 0.01, 0.08, 2300), 1.0 if k % 4 == 0 else 0.68, -0.35)
+        tr.add(at, sub(hz(low), 3.8 * tr.beat, 0.01, 0.3), 0.36)
+        for b, g in ((0, 1.1), (0.75, 0.55), (1.5, 0.75), (2, 0.95), (3, 0.6), (3.5, 0.8)):
+            tr.add(at + b, taiko(g, 46 if b in (0, 2) else 64), 0.64, 0.2 if b % 1 else -0.1)
+        tr.add(at, bell(hz(up(low, 1 if bar % 2 else 2)), 3.2), 0.34 if bar % 2 == 0 else 0.22, 0.4 if bar % 4 else -0.4)
+        if bar % 4 == 3:
+            for k in range(4):
+                tr.add(at + 3 + k * 0.25, taiko(0.5 + 0.12 * k, 84), 0.5, 0.4)
+        tr.add(at, choir(hz(up(third)), 4 * tr.beat, 0.12, 0.4), 0.18, 0.3)
+    for at, n, long in THEME:
+        tr.add(at + 32, brass(hz(n), long * tr.beat), 0.46, 0.1)
+        tr.add(at + 32, brass(hz(up(n, -1)), long * tr.beat), 0.32, -0.1)
+    return tr.finish(0.36, 2.4, 4800, 0.15)
 
 
 @sound

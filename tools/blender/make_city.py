@@ -117,6 +117,19 @@ def raft():
     p.build(ground=False)
 
 
+@piece
+def bomb():
+    """La bomba dei goblin, con la miccia accesa. L'origine è al centro della palla."""
+    p = new("bomb", 51)
+    iron = hexes("33364c 3c4058 2b2d42")
+    rows = [(0.02, -0.30), (0.17, -0.25), (0.27, -0.13), (0.30, 0.0), (0.27, 0.13), (0.17, 0.25)]
+    p.lathe(rows, [p.pick(iron, 0.03) for _ in rows], 12)
+    p.lathe([(0.12, 0.23), (0.13, 0.34), (0.02, 0.35)], hexes("d49742")[0], 9)
+    p.tube([(0, 0.33, 0), (0.03, 0.43, 0), (0.12, 0.50, 0)], 0.028, p.pick(ROPE), 5)
+    p.lathe([(0.02, -0.07), (0.075, 0.0), (0.05, 0.07), (0.01, 0.13)], hexes("ffc45a")[0], 7, (0.13, 0.52, 0), layer="glow")
+    p.build(ground=False)
+
+
 names = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 for name in names or PIECES:
     PIECES[name]()

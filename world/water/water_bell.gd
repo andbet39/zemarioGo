@@ -48,7 +48,8 @@ func is_gagged() -> bool:
 
 
 func take_hit(hit: Hit) -> Hit.Result:
-	if hit.type == Hit.Type.ENEMY or _time < REST_SECONDS:
+	# Se le bombe la suonassero, un goblin potrebbe sommergere chi gioca.
+	if hit.type in [Hit.Type.ENEMY, Hit.Type.BLAST] or _time < REST_SECONDS:
 		return Hit.Result.IGNORED
 	_time = 0.0
 	_swing = signf(global_position.x - hit.source_x) * (GAGGED_SWING if is_gagged() else SWING)

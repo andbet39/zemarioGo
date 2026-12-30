@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/room.gd" id="r0"]
+[ext_resource type="PackedScene" path="res://world/scenery/backdrop.tscn" id="r1"]
+[ext_resource type="PackedScene" path="res://world/terrain_block.tscn" id="r2"]
+[ext_resource type="Script" path="res://world/room_entry.gd" id="r3"]
+[ext_resource type="PackedScene" path="res://enemies/raiders/thief.tscn" id="r4"]
+[ext_resource type="PackedScene" path="res://world/star.tscn" id="r5"]
+[ext_resource type="Script" path="res://world/water/floater.gd" id="r6"]
+[ext_resource type="Script" path="res://world/water/water.gd" id="r7"]
+[ext_resource type="PackedScene" path="res://assets/city/raft.glb" id="r8"]
+
+[node name="CittaB" type="Node3D"]
+script = ExtResource("r0")
+bounds = Rect2(-6, -14, 48, 30)
+
+[node name="Backdrop" parent="." instance=ExtResource("r1")]
+
+[node name="Riva" parent="." instance=ExtResource("r2")]
+position = Vector3(-6, 0, 0)
+cells = Vector2i(11, 8)
+style = 1
+
+[node name="Gradino1" parent="." instance=ExtResource("r2")]
+position = Vector3(16, -2.5, 0)
+cells = Vector2i(1, 7)
+style = 1
+
+[node name="Mezzo" parent="." instance=ExtResource("r2")]
+position = Vector3(18, -5, 0)
+cells = Vector2i(4, 6)
+style = 1
+
+[node name="Gradino2" parent="." instance=ExtResource("r2")]
+position = Vector3(26, -2.5, 0)
+cells = Vector2i(1, 7)
+style = 1
+
+[node name="Isola" parent="." instance=ExtResource("r2")]
+position = Vector3(28, 0, 0)
+cells = Vector2i(7, 8)
+style = 1
+
+[node name="start" type="Marker3D" parent="."]
+position = Vector3(-4, 0, 0)
+script = ExtResource("r3")
+
+[node name="asciutto" type="Marker3D" parent="."]
+position = Vector3(-2, 0, 0)
+script = ExtResource("r3")
+
+[node name="mezzo" type="Marker3D" parent="."]
+position = Vector3(20, -5, 0)
+script = ExtResource("r3")
+
+[node name="Zattera" type="AnimatableBody3D" parent="."]
+position = Vector3(22, -0.25, 0)
+script = ExtResource("r6")
+model = ExtResource("r8")
+rest_y = -4.3
+
+[node name="rubata" parent="." instance=ExtResource("r5")]
+position = Vector3(10, 1.2, 0)
+
+[node name="Ladro" parent="." node_paths=PackedStringArray("star") instance=ExtResource("r4")]
+position = Vector3(8, 0, 0)
+star = NodePath("../rubata")
+spots = Dictionary[String, Vector2]({
+"fondo_a": Vector2(19, -5),
+"fondo_b": Vector2(25, -5),
+"gradino_a": Vector2(17, -2.5),
+"gradino_b": Vector2(27, -2.5),
+"isola_a": Vector2(29, 0),
+"isola_b": Vector2(41, 0),
+"riva_a": Vector2(-3, 0),
+"riva_b": Vector2(8, 0),
+"riva_c": Vector2(15.5, 0)
+})
+ways = [["riva_a", "riva_b"], ["riva_b", "riva_c"], ["riva_c", "gradino_a"], ["gradino_a", "fondo_a"], ["fondo_a", "fondo_b"], ["fondo_b", "gradino_b"], ["gradino_b", "isola_a"], ["isola_a", "isola_b"], ["riva_c", "Zattera"], ["Zattera", "isola_a"]]
+hideouts = Array[String](["riva_a", "fondo_b", "isola_b"])
+
+[node name="Acqua" type="Node3D" parent="."]
+script = ExtResource("r7")

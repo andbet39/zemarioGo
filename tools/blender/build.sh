@@ -11,8 +11,10 @@ run() {
 export -f run; export BLENDER
 # I pezzi sono Piece("nome") o new("nome"); i predoni, le funzioni segnate con @piece.
 pieces() {
-	grep -oE '(Piece|new)\("[a-z_]+"' "tools/blender/$1" | cut -d'"' -f2 || true
-	grep -A 1 '^@piece' "tools/blender/$1" | sed -nE 's/^def ([a-z_]+)\(.*/\1/p' || true
+	{
+		grep -oE '(Piece|new)\("[a-z_]+"' "tools/blender/$1" | cut -d'"' -f2
+		grep -A 1 '^@piece' "tools/blender/$1" | sed -nE 's/^def ([a-z_]+)\(.*/\1/p'
+	} | sort -u
 }
 for script in make_crypt.py make_world.py make_faro.py make_city.py make_raiders.py make_realm.py; do
 	for piece in $(pieces "$script"); do

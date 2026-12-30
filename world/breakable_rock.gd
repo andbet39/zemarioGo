@@ -1,7 +1,7 @@
 @tool
 class_name BreakableRock
 extends StaticBody3D
-## Masso che chiude un passaggio: solo il martello lo spacca. L'origine è in alto a sinistra, come TerrainBlock.
+## Masso che chiude un passaggio: lo spaccano il martello, una bomba o la carica di un orco. L'origine è in alto a sinistra, come TerrainBlock.
 
 const CELL := 2.0
 const BLOCK := preload("res://assets/world/rock_block.glb")
@@ -64,7 +64,7 @@ func take_hit(hit: Hit) -> Hit.Result:
 	if is_queued_for_deletion():
 		return Hit.Result.IGNORED
 	var side := signf(hit.source_x - (global_position.x + cells.x * CELL / 2.0))
-	if hit.type != Hit.Type.HAMMER:
+	if not Hit.breaks_rocks(hit.type):
 		_shake_left = 0.2
 		Sound.play(&"clang", -6.0)
 		_leave(SPARKS, Vector3(cells.x * CELL * (0.5 + 0.5 * side), -cells.y * CELL + 1.2, 0.8))

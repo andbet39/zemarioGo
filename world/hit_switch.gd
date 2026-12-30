@@ -36,7 +36,7 @@ func is_thrown() -> bool:
 
 
 func take_hit(hit: Hit) -> Hit.Result:
-	if hit.type == Hit.Type.ENEMY or is_thrown():
+	if hit.type in [Hit.Type.ENEMY, Hit.Type.BLAST] or is_thrown():
 		return Hit.Result.IGNORED
 	Sound.play(&"clang")
 	SideCamera.shake_from(self, 0.12, 0.2)

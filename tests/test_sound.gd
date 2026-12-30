@@ -1,8 +1,11 @@
 extends TestCase
 
-const FOLDERS := ["core", "hero", "enemies", "world", "world/water", "ui", "rooms"]
-const TRACKS: Array[StringName] = [&"title", &"surface", &"dungeon", &"boss", &"ending"]
-const CITY: Array[StringName] = [&"bell_gold", &"bell_azure", &"bell_red", &"bell_dull", &"water_up", &"water_down", &"splash", &"bubbles"]
+const FOLDERS := ["core", "hero", "enemies", "world", "world/water", "enemies/raiders", "ui", "rooms"]
+const TRACKS: Array[StringName] = [&"title", &"surface", &"dungeon", &"boss", &"ending", &"city", &"ringer"]
+const CITY: Array[StringName] = [
+	&"bell_gold", &"bell_azure", &"bell_red", &"bell_dull", &"bell_great", &"water_up", &"water_down", &"splash", &"bubbles",
+	&"goblin_laugh", &"goblin_cry", &"orc_growl", &"fuse", &"blast", &"chain_break",
+]
 
 
 func test_the_city_has_its_sounds() -> void:
