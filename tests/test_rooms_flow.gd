@@ -85,6 +85,45 @@ func test_fall_with_last_point_is_one_death() -> void:
 	eq(RoomManager.hero.health.points, 6, "ripartito")
 
 
+## I muri della Torre finiscono alla quota del tetto: ci si cammina sopra, e fuori ci sono 50 metri di caduta
+## in cui tenendo premuto si va lontano.
+func test_walking_off_the_tower_roof_comes_back() -> void:
+	for id: String in ["sword", "hammer", "boss", "notte"]:
+		GameState.set_flag(id)
+	for walk: Array in [[4.6, KEY_A], [20.4, KEY_D]]:
+		await RoomManager.go_to("res://rooms/torre.tscn", "checkpoint", true)
+		var hero := RoomManager.hero
+		var bounds := RoomManager.current_room.bounds
+		hero.appear(Vector3(walk[0], 42.0, 0.0), 1)
+		await frames(5)
+		check(hero.is_on_floor(), "si parte dal tetto")
+		var fell := [false]
+		var on_fall := func() -> void: fell[0] = true
+		hero.fell.connect(on_fall)
+		_key(walk[1], true)
+		var lowest := hero.position.y
+		for i in 600:
+			await get_tree().physics_frame
+			lowest = minf(lowest, hero.position.y)
+			if fell[0]:
+				break
+		_key(walk[1], false)
+		hero.fell.disconnect(on_fall)
+		var way := OS.get_keycode_string(walk[1])
+		check(fell[0], "%s: cade per sempre, è a %s" % [way, hero.position])
+		check(lowest < bounds.position.y, "%s: è caduto fuori dalla stanza, fino a %.1f" % [way, lowest])
+		await frames(30)
+		check(hero.is_on_floor() and absf(hero.position.y - 42.0) < 0.2, "%s: di nuovo sul tetto, %s" % [way, hero.position])
+		eq(hero.health.points, hero.health.max_points - 1, way + ": costa mezzo cuore")
+
+
+func _key(key: Key, down: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	event.pressed = down
+	Input.parse_input_event(event)
+
+
 func test_second_exit_during_fade_ignored() -> void:
 	await _start()
 	RoomManager.room_changed.connect(_count)
