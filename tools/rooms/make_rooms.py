@@ -763,9 +763,9 @@ def title():
     s.save("ui/title.tscn")
 
 
-@room
-def ending():
-    s = RoomScene.stage("ending", "res://ui/ending.gd")
+def lake_shore(name):
+    """Oltre il cancello, in riva al lago: lo stesso posto per tutti e due i finali."""
+    s = RoomScene.stage(name, f"res://ui/{name}.gd")
     s.outside(-26, (6, 3, -1.5))
     s.block("Riva", -26, 0, 17, 3)
     s.shore(-46, 40)
@@ -780,7 +780,17 @@ def ending():
         s.put("res://world/crypt/brazier.tscn", x, 0, -2.2, group="Lights")
     s.layer("Sottobosco", "Scenery", ["Rock_3_M", "Rock_3_K", "Bush_2_A"], (-14, -6.5, 24, 2.4), 12, [], (0.7, 1.3), "forest_near", 95, -0.6)
     s.layer("PrimoPiano", "Scenery", ["Grass_2_A", "Grass_1_A"], (-16, 4.5, 44, 2), 70, [], (1.2, 2.2), "silhouette", 96, -1.9, front=True)
-    s.save("ui/ending.tscn")
+    s.save(f"ui/{name}.tscn")
+
+
+@room
+def ending():
+    lake_shore("ending")
+
+
+@room
+def sunrise():
+    lake_shore("sunrise")
 
 
 for name in sys.argv[1:] or ROOMS:

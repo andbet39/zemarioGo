@@ -1,6 +1,6 @@
 class_name TitleScreen
 extends Node3D
-## La prima schermata: il colosso davanti al sole che non tramonta mai.
+## La prima schermata: il colosso davanti al sole che non tramonta mai, o al mattino per chi l'ha visto venire.
 
 const DRIFT := 2.6
 const DRIFT_SECONDS := 70.0
@@ -50,6 +50,8 @@ func _ready() -> void:
 		choice = CharacterChoice.new(knight, free, GameState.character)
 		choice.show_locked(Character.ALL.keys().filter(func(id: String) -> bool: return id not in free))
 		knight.wear_stars(StarSky.is_complete("campana"))
+		if GameState.has_flag(StarSky.DAWN):
+			($Backdrop as Backdrop).settle_dawn()
 	else:
 		choice = CharacterChoice.new(knight, [Character.FIRST], Character.FIRST)
 	_build()
@@ -71,8 +73,8 @@ func _drift() -> float:
 func _build() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
-	# Un'ombra a sinistra: il testo si legge anche sul cielo chiaro.
-	layer.add_child(Menu.shade(Control.PRESET_LEFT_WIDE, 760.0, 0.72))
+	# Un'ombra a sinistra: il testo si legge anche sul cielo chiaro. Quello del mattino lo è di più.
+	layer.add_child(Menu.shade(Control.PRESET_LEFT_WIDE, 760.0, 0.86 if Backdrop.shown_dawn > 0.0 else 0.72))
 
 	var name_label := Label.new()
 	name_label.text = "Il tramonto\neterno"

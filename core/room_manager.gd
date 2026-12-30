@@ -378,6 +378,15 @@ func finish() -> void:
 	await show_screen("res://ui/ending.tscn")
 
 
+## Con abbastanza stelle in cielo, e la campana suonata, il mattino viene davvero.
+func wait_for_dawn() -> void:
+	# Come nel finale: salva chi aspetta, non la schermata.
+	if transitioning or not StarSky.dawn_ready():
+		return
+	GameState.save_game()
+	await show_screen("res://ui/sunrise.tscn")
+
+
 ## Il mattino non è venuto: da qui in poi il mondo è di notte.
 func start_night() -> void:
 	GameState.set_flag("notte")

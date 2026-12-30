@@ -1,7 +1,7 @@
 class_name Backdrop
 extends Node3D
 ## Cielo, sole, lago e colosso. Il sole è fermo da cent'anni: solo il finale lo fa tramontare.
-## Da quel momento le stanze del mondo sono di notte.
+## Da quel momento le stanze del mondo sono di notte. Il mattino si vede solo nell'alba e nel titolo di chi l'ha aspettata.
 
 const NIGHT_SUN := 0.55
 ## Nelle stanze la luna è più forte che nel finale: deve disegnare i bordi di chi si muove al buio.
@@ -18,9 +18,17 @@ const NIGHT_FOG := Color(0.07, 0.09, 0.26)
 const WEB_FOG := Color(0.62, 0.25, 0.34)
 const WEB_FOG_DENSITY := 0.0095
 const NIGHT_AMBIENT := Color(0.24, 0.3, 0.7)
+const DAWN_SUN := Color(1.0, 0.80, 0.56)
+const DAWN_AMBIENT := Color(0.55, 0.62, 0.92)
+const DAWN_FOG := Color(0.86, 0.66, 0.62)
+## Il sole del mattino è più debole di quello del tramonto e l'aria più pulita, altrimenti il colosso si perde nel chiarore.
+const DAWN_LIGHT := 0.3
+const DAWN_HAZE := 0.25
+const DAWN_FOG_DENSITY := 0.0022
 
-## La notte che gli shader stanno mostrando: il parametro globale non si può rileggere.
+## Notte e mattino che gli shader stanno mostrando: i parametri globali non si possono rileggere.
 static var shown_night := 0.0
+static var shown_dawn := 0.0
 
 ## Da 0 (tramonto) a 1 (notte).
 var night := 0.0:
@@ -28,7 +36,14 @@ var night := 0.0:
 		night = value
 		_apply()
 
+## Da 0 (tramonto) a 1 (mattino). La notte lo copre: si vede man mano che lei se ne va.
+var dawn := 0.0:
+	set(value):
+		dawn = value
+		_apply()
+
 var _day := {}
+var _nod: Tween
 
 @onready var _sun: DirectionalLight3D = $Sun
 @onready var _fill: DirectionalLight3D = $Fill
@@ -64,6 +79,14 @@ static func is_simple_renderer() -> bool:
 func _exit_tree() -> void:
 	if night > 0.0:
 		_show_night(0.0)
+	if dawn > 0.0:
+		_show_dawn(0.0)
+
+
+## Mattino fermo, per il titolo: il cielo si calcola una volta sola.
+func settle_dawn() -> void:
+	dawn = 1.0
+	_world.environment.sky.process_mode = Sky.PROCESS_MODE_QUALITY
 
 
 ## Notte ferma: il cielo si calcola una volta sola e il colosso dorme già.
@@ -102,10 +125,28 @@ static func _show_night(value: float) -> void:
 	RenderingServer.global_shader_parameter_set(&"dusk_night", value)
 
 
+static func _show_dawn(value: float) -> void:
+	shown_dawn = value
+	RenderingServer.global_shader_parameter_set(&"dusk_dawn", value)
+
+
 ## Il colosso abbassa la testa e chiude gli occhi, lui e il suo riflesso.
 func put_colossus_to_sleep(seconds: float) -> void:
+	_move_colossus(1.0, seconds)
+
+
+## Rialza la testa e riapre gli occhi.
+func wake_colossus(seconds: float) -> void:
+	_move_colossus(0.0, seconds)
+
+
+func _move_colossus(sleep: float, seconds: float) -> void:
+	# Chi salta la scena a metà del gesto ne comincia un altro: il primo non deve riportarlo indietro.
+	if _nod != null:
+		_nod.kill()
+	_nod = create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
 	for giant: Colossus in find_children("*", "Colossus", true, false):
-		create_tween().tween_property(giant, "sleep", 1.0, seconds).set_trans(Tween.TRANS_SINE)
+		_nod.tween_property(giant, "sleep", sleep, seconds)
 
 
 func _apply() -> void:
@@ -119,15 +160,19 @@ func _apply() -> void:
 		_day = {
 			"sun": _sun.light_energy, "sun_color": _sun.light_color, "fill": _fill.light_energy, "fill_color": _fill.light_color,
 			"fog": air.fog_light_color, "ambient": air.ambient_light_color, "haze": _sun.light_volumetric_fog_energy,
+			"fog_density": air.fog_density,
 		}
 	_show_night(night)
+	_show_dawn(dawn)
+	var morning := dawn * (1.0 - night)
 	# Il sole si spegne mentre passa l'orizzonte, poi la stessa luce torna azzurra: è la luna.
 	var gone := smoothstep(0.1, 0.6, night)
 	var moon := smoothstep(0.6, 1.0, night)
-	_sun.light_energy = _day.sun * (1.0 - gone) + NIGHT_SUN * moon
-	_sun.light_color = _day.sun_color.lerp(MOONLIGHT, smoothstep(0.55, 0.65, night))
-	_sun.light_volumetric_fog_energy = _day.haze * (1.0 - gone)
+	_sun.light_energy = _day.sun * lerpf(1.0, DAWN_LIGHT, morning) * (1.0 - gone) + NIGHT_SUN * moon
+	_sun.light_color = _day.sun_color.lerp(DAWN_SUN, morning).lerp(MOONLIGHT, smoothstep(0.55, 0.65, night))
+	_sun.light_volumetric_fog_energy = _day.haze * lerpf(1.0, DAWN_HAZE, morning) * (1.0 - gone)
 	_fill.light_energy = _day.fill
 	_fill.light_color = _day.fill_color.lerp(NIGHT_FILL, night)
-	_world.environment.fog_light_color = _day.fog.lerp(NIGHT_FOG, night)
-	_world.environment.ambient_light_color = _day.ambient.lerp(NIGHT_AMBIENT, night)
+	_world.environment.fog_light_color = _day.fog.lerp(NIGHT_FOG, night).lerp(DAWN_FOG, morning)
+	_world.environment.fog_density = lerpf(_day.fog_density, DAWN_FOG_DENSITY, morning)
+	_world.environment.ambient_light_color = _day.ambient.lerp(NIGHT_AMBIENT, night).lerp(DAWN_AMBIENT, morning)

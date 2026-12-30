@@ -103,6 +103,10 @@ dusk_night={
 "type": "float",
 "value": 0.0
 }
+dusk_dawn={
+"type": "float",
+"value": 0.0
+}
 hero_position={
 "type": "vec3",
 "value": Vector3(0, -1000, 0)

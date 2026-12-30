@@ -14,6 +14,8 @@ var leave_button: Button
 ## Verso la pagina delle costellazioni, di notte.
 var sky_button: Button
 var sky_page: SkyPage
+## Verso l'alba, accanto a un fuoco, quando il cielo è pronto.
+var dawn_button: Button
 
 ## Passa a un compagno liberato, accanto a un fuoco.
 var character_button: Button
@@ -51,6 +53,8 @@ func _ready() -> void:
 	leave_button.visible = mission != ""
 	sky_button = _menu.add("Il cielo", _open_sky)
 	sky_button.visible = Backdrop.night_in(RoomManager.current_room)
+	dawn_button = _menu.add("Aspetta l'alba", _wait_for_dawn)
+	dawn_button.visible = StarSky.dawn_ready() and RoomManager.near_fire()
 	_menu.add("Opzioni", _open_options)
 	title_button = _menu.add("Torna al titolo", _leave)
 
@@ -135,6 +139,11 @@ func _change_character(id: String) -> void:
 func _go_to_realm() -> void:
 	RoomManager.resume()
 	RoomManager.open_realm()
+
+
+func _wait_for_dawn() -> void:
+	RoomManager.resume()
+	RoomManager.wait_for_dawn()
 
 
 func _leave() -> void:
