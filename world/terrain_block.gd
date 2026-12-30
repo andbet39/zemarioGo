@@ -4,7 +4,7 @@ extends StaticBody3D
 ## Piattaforma o muro su griglia. L'origine è l'angolo in alto a sinistra:
 ## la y del nodo è la superficie su cui si cammina.
 
-enum Style { GRASS, DUNGEON }
+enum Style { GRASS, DUNGEON, CITY }
 
 const CELL := 2.0
 ## Il fronte sta a z = 1, vicino al piano di gioco, così non copre l'eroe.
@@ -60,6 +60,9 @@ func _rebuild() -> void:
 		_mesh.mesh = TerrainMesh.grass(size, BACK, FRONT, seed_value)
 		_grass.multimesh = GrassPatch.scatter(size.x, BACK, FRONT, grass_density, seed_value)
 		_grass.material_override = GrassPatch.MATERIAL
+	elif style == Style.CITY:
+		_mesh.mesh = TerrainMesh.city(size, BACK, FRONT, seed_value, position.y)
+		_grass.multimesh = null
 	else:
 		_mesh.mesh = TerrainMesh.dungeon(size, BACK, FRONT, seed_value)
 		_grass.multimesh = null

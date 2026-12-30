@@ -14,6 +14,14 @@ const SLAB := [Color("8a8798"), Color("7c7e94"), Color("989098"), Color("747a90"
 const TRIM := [Color("a39a9c"), Color("938b94"), Color("aaa3a2")]
 const MOSS := Color("55704e")
 const BRICK_DEEP := Color("16162a")
+## La città: calcare rosato, bordo d'avorio, alghe dove l'acqua alta arriva.
+const LIME := [Color("d9c7a8"), Color("cdb795"), Color("e4d6bb"), Color("c4ad8e"), Color("d3bfa6"), Color("dccab4")]
+const IVORY := [Color("ece0c8"), Color("e2d3b6"), Color("f0e7d4")]
+const LIME_DEEP := Color("3b3346")
+const ALGAE := Color(0.13, 0.36, 0.36)
+const SEAWEED := Color(0.24, 0.52, 0.36)
+## Quanto è alta la fascia di tessere che segna un livello dell'acqua.
+const BAND := 0.5
 ## Altezza della fascia scolpita sotto le lastre, sui blocchi abbastanza grandi.
 const FRIEZE := 0.8
 const SKULL := preload("res://assets/crypt/block_skull.glb")
@@ -59,6 +67,79 @@ static func dungeon(size: Vector2, back: float, front: float, seed_value: int) -
 		top += tall
 	_slabs(painter, random, stain, size.x, back, front)
 	return painter.commit()
+
+
+## Conci chiari, lastricato e, per ogni livello d'acqua che attraversa il blocco, una fascia di tessere del suo colore:
+## finisce esattamente dove arriverà l'acqua. `top_y` è la quota della superficie nella stanza.
+static func city(size: Vector2, back: float, front: float, seed_value: int, top_y: float) -> ArrayMesh:
+	var painter := MeshPainter.new()
+	var random := RandomNumberGenerator.new()
+	random.seed = seed_value
+	var stain := FastNoiseLite.new()
+	stain.seed = seed_value
+	stain.frequency = 0.22
+	var core := Vector3(size.x - 0.2, size.y - 0.2, front - back - 0.24)
+	painter.chamfer_box(Vector3(size.x / 2.0, -size.y / 2.0 - 0.05, (front + back) / 2.0), core, 0.02, LIME_DEEP, LIME_DEEP)
+	var top := 0.58
+	while top < size.y - 0.05:
+		var tall := random.randf_range(0.7, 1.05)
+		if size.y - top - tall < 0.4:
+			tall = size.y - top
+		var x := 0.0
+		while x < size.x - 0.01:
+			var wide := random.randf_range(0.9, 2.2)
+			if size.x - x - wide < 0.6:
+				wide = size.x - x
+			var center := Vector3(x + wide / 2.0, -top - tall / 2.0, front - 0.48 + random.randf_range(-0.05, 0.05))
+			_lime(painter, random, stain, center, Vector3(wide - 0.06, tall - 0.06, 0.96), LIME, top_y)
+			x += wide
+		for side: float in [0.45, size.x - 0.45]:
+			for k in 3:
+				_lime(painter, random, stain, Vector3(side, -top - tall / 2.0, front - 1.5 - k), Vector3(0.92, tall - 0.06, 0.94), LIME, top_y)
+		top += tall
+	# Il lastricato, e davanti il bordo d'avorio.
+	for line: Vector2 in [Vector2(back, back + 1.2), Vector2(back + 1.2, back + 2.4), Vector2(back + 2.4, front - 0.42)]:
+		_paving(painter, random, stain, size.x, line, 0.16, 0.32, LIME, top_y)
+	_paving(painter, random, stain, size.x, Vector2(front - 0.44, front + 0.08), 0.17, 0.36, IVORY, top_y)
+	_paving(painter, random, stain, size.x, Vector2(front - 0.3, front + 0.02), 0.46, 0.24, LIME, top_y)
+	for level in Water.HEIGHTS.size():
+		var y := Water.HEIGHTS[level] - top_y
+		if y < -0.55 and y - BAND > -size.y:
+			_band(painter, random, size.x, y, front, Water.COLORS[level])
+	return painter.commit()
+
+
+static func _paving(painter: MeshPainter, random: RandomNumberGenerator, stain: FastNoiseLite, width: float, line: Vector2, y: float, tall: float, colors: Array, top_y: float) -> void:
+	var x := 0.0
+	while x < width - 0.01:
+		var wide := random.randf_range(1.0, 1.9)
+		if width - x - wide < 0.7:
+			wide = width - x
+		var center := Vector3(x + wide / 2.0, -y - random.randf_range(0.0, 0.02), (line.x + line.y) / 2.0)
+		_lime(painter, random, stain, center, Vector3(wide - 0.05, tall, line.y - line.x - 0.05), colors, top_y, 0.05)
+		x += wide
+
+
+## Due file di tessere, con la cima alla quota dell'acqua.
+static func _band(painter: MeshPainter, random: RandomNumberGenerator, width: float, y: float, front: float, sign_color: Color) -> void:
+	var x := 0.05
+	while x < width - 0.07:
+		var wide := minf(random.randf_range(0.3, 0.52), width - 0.05 - x)
+		for row in 2:
+			var color := sign_color.darkened(random.randf_range(0.0, 0.2)) if random.randf() < 0.6 else sign_color.lightened(random.randf_range(0.05, 0.25))
+			var center := Vector3(x + wide / 2.0, y - BAND * (0.25 + 0.5 * row), front + 0.05 + random.randf_range(0.0, 0.03))
+			painter.chamfer_box(center, Vector3(wide - 0.04, BAND / 2.0 - 0.04, 0.12), 0.02, color, color.lightened(0.12))
+		x += wide
+
+
+## Una pietra della città: sotto il pelo dell'acqua alta è più scura e verde d'alghe.
+static func _lime(painter: MeshPainter, random: RandomNumberGenerator, stain: FastNoiseLite, center: Vector3, size: Vector3, colors: Array, top_y: float, bevel := 0.07) -> void:
+	var color: Color = colors[random.randi() % colors.size()]
+	color = color.darkened(random.randf_range(0.0, 0.08))
+	var damp := stain.get_noise_3d(center.x, top_y + center.y, center.z)
+	var wet := smoothstep(0.0, 1.0, (Water.HEIGHTS[0] + 0.25 - top_y - center.y + 0.6 * damp) / 0.7)
+	color = color.lerp(color.lerp(ALGAE, 0.62).lerp(SEAWEED, clampf(damp * 1.4, 0.0, 0.7)), wet)
+	painter.chamfer_box(center, size, bevel, color, color.lightened(0.12))
 
 
 ## Un corso di pietre sul fronte: larghezze diverse, ogni tanto due sottili sovrapposte.

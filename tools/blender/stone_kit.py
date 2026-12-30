@@ -96,6 +96,8 @@ class Piece:
         self.folder = ROOT / "assets" / folder
         self.random = random.Random(seed)
         self.moss = 0.35
+        #: Quanto dentro la faccia si misura l'ombra: di più dove c'è un rilievo a ridosso degli spigoli.
+        self.inside = 0.12
         self.faces = {"stone": [], "glow": [], "glass": [], "pane": []}
         self.stack = [Matrix.Identity(4)]
 
@@ -352,7 +354,7 @@ class Piece:
                 for p in face:
                     # Blender ha z in alto e y verso il fondo.
                     verts.append((p.x, -p.z, p.y))
-                    shade = 1.0 if layer != "stone" else _open_sky(tree, p.lerp(middle, 0.12), normal, rays)
+                    shade = 1.0 if layer != "stone" else _open_sky(tree, p.lerp(middle, self.inside), normal, rays)
                     c = mix(tuple(v * 0.22 for v in mix(color, (0.12, 0.08, 0.3), 0.3)), color, shade)
                     colors.append((*[min(max(v, 0), 1) for v in c], 1.0))
             mesh.from_pydata(verts, [], polys)
