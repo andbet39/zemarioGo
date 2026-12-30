@@ -12,6 +12,8 @@ var confirm_button: Button
 var confirm: Control
 ## Avviso di codice non valido.
 var code_notice: Label
+## Con chi si riprende la partita.
+var choice: CharacterChoice
 
 var _menu: Menu
 var _sure: Menu
@@ -39,6 +41,12 @@ func _ready() -> void:
 	var knight: CharacterVisual = $Knight
 	knight.rotation.y = PI * 0.86
 	knight.turn_to(PI * 0.86)
+	# La partita si legge subito, per sapere chi c'è, ma riparte solo con "Continua".
+	# Senza una partita quello che è rimasto in memoria non conta.
+	if GameState.load_game():
+		choice = CharacterChoice.new(knight, Character.available(), GameState.character)
+	else:
+		choice = CharacterChoice.new(knight, [Character.FIRST], Character.FIRST)
 	_build()
 
 
@@ -66,9 +74,14 @@ func _build() -> void:
 	line.size = Vector2(300, 2)
 	layer.add_child(line)
 
+	layer.add_child(choice)
 	_menu = _column(layer, -330)
+	_menu.visibility_changed.connect(func() -> void: choice.visible = _menu.visible)
 	continue_button = _menu.add("Continua", _continue)
 	continue_button.visible = GameState.has_save()
+	if not choice.arrows.is_empty():
+		_name_continue()
+		choice.changed.connect(_name_continue)
 	new_button = _menu.add("Nuova partita", _new)
 	_menu.add("Opzioni", _open.bind(true))
 	# In un browser si chiude la pagina.
@@ -128,9 +141,18 @@ func _place(menu: Menu, top: float) -> void:
 	menu.offset_top = top
 
 
+func _name_continue() -> void:
+	continue_button.text = "Continua come %s" % Character.make(choice.chosen).title
+
+
 func _continue() -> void:
-	if GameState.load_game():
-		RoomManager.start_from_save()
+	if not GameState.load_game():
+		return
+	# Si scrive subito: chi chiude il gioco un attimo dopo ritrova chi aveva scelto.
+	if choice.chosen != GameState.character:
+		GameState.character = choice.chosen
+		GameState.save_game()
+	RoomManager.start_from_save()
 
 
 func _new() -> void:
