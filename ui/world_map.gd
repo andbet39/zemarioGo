@@ -4,15 +4,15 @@ extends Control
 
 ## Posto sulla mappa, in caselle, misure vere (le stesse della scena) e faville di ogni stanza.
 const ROOMS := {
-	"radura": {"area": Rect2(0, 0, 3.0, 1), "bounds": Rect2(-2, -5, 60, 17), "embers": 2, "fire": false},
-	"bosco": {"area": Rect2(3.5, 0, 2.9, 1.3), "bounds": Rect2(-2, -12, 56, 26), "embers": 3, "fire": true},
-	"passo": {"area": Rect2(6.9, 0, 2.3, 1), "bounds": Rect2(-2, -5, 44, 17), "embers": 1, "fire": false},
-	"d1": {"area": Rect2(3.9, 2.0, 2.8, 0.9), "bounds": Rect2(-2, -5, 56, 17), "embers": 2, "fire": false},
-	"d2": {"area": Rect2(7.2, 2.0, 2.3, 0.9), "bounds": Rect2(-2, -5, 44, 22), "embers": 1, "fire": true},
-	"d3": {"area": Rect2(7.9, 3.4, 1.9, 0.9), "bounds": Rect2(-2, -5, 34, 22), "embers": 0, "fire": false},
-	"torre": {"area": Rect2(10.0, 0.2, 1.3, 2.7), "bounds": Rect2(-3, -5, 28, 61), "embers": 3, "fire": false},
-	"mura": {"area": Rect2(2.2, -1.4, 4.9, 0.9), "bounds": Rect2(-2, -5, 56, 28), "embers": 3, "fire": false},
-	"cripta": {"area": Rect2(4.4, 3.4, 2.7, 0.9), "bounds": Rect2(-2, -5, 66, 24), "embers": 3, "fire": false},
+	"radura": {"area": Rect2(0, 0, 3.0, 1), "bounds": Rect2(-2, -5, 60, 17), "embers": 2},
+	"bosco": {"area": Rect2(3.5, 0, 2.9, 1.3), "bounds": Rect2(-2, -12, 56, 26), "embers": 3},
+	"passo": {"area": Rect2(6.9, 0, 2.3, 1), "bounds": Rect2(-2, -5, 44, 17), "embers": 1},
+	"d1": {"area": Rect2(3.9, 2.0, 2.8, 0.9), "bounds": Rect2(-2, -5, 56, 17), "embers": 2},
+	"d2": {"area": Rect2(7.2, 2.0, 2.3, 0.9), "bounds": Rect2(-2, -5, 44, 22), "embers": 1},
+	"d3": {"area": Rect2(7.9, 3.4, 1.9, 0.9), "bounds": Rect2(-2, -5, 34, 22), "embers": 0},
+	"torre": {"area": Rect2(10.0, 0.2, 1.3, 2.7), "bounds": Rect2(-3, -5, 28, 61), "embers": 3},
+	"mura": {"area": Rect2(2.2, -1.4, 4.9, 0.9), "bounds": Rect2(-2, -5, 56, 28), "embers": 3},
+	"cripta": {"area": Rect2(4.4, 3.4, 2.7, 0.9), "bounds": Rect2(-2, -5, 66, 24), "embers": 3},
 }
 ## Passaggi fra due stanze: da punto a punto, in caselle.
 const WAYS := [
@@ -116,13 +116,22 @@ static func mark_place(mark: Dictionary) -> Rect2:
 	return Rect2(mark.at * CELL - Vector2(8, 8), Vector2(16, 16))
 
 
-## Il fuoco sta in basso a destra; se lì c'è il punto esatto di una stella, un po' più a sinistra.
+## Vero se nella stanza arde un fuoco da cui si può ripartire: quelli della notte, solo da accesi.
+func has_fire(room: String) -> bool:
+	return Places.fires("regno").any(func(fire: Dictionary) -> bool: return fire.room.get_file().get_basename() == room)
+
+
+## Il fuoco sta in basso a destra; se lì c'è il segno di una stella, un po' più a sinistra, o una riga più su.
 func fire_place(room: String, signs: Array[Dictionary]) -> Rect2:
 	var area := room_place(room)
-	var place := Rect2(area.end - Vector2(23, 29), Vector2(14, 20))
-	while place.position.x > area.position.x and signs.any(func(mark: Dictionary) -> bool: return place.intersects(mark_place(mark))):
-		place.position.x -= 4.0
-	return place
+	var corner := Rect2(area.end - Vector2(23, 29), Vector2(14, 20))
+	# Si conta dall'angolo, così il posto di sempre resta quello al decimo di punto.
+	for up in range(0, int(area.size.y - 29.0), 20):
+		for left in range(0, int(area.size.x - 23.0), 4):
+			var place := Rect2(corner.position - Vector2(left, up), corner.size)
+			if not signs.any(func(mark: Dictionary) -> bool: return place.intersects(mark_place(mark))):
+				return place
+	return corner
 
 
 ## Il nome sta in alto a sinistra; se lì c'è il punto esatto di una stella, nel primo posto libero.
@@ -130,7 +139,7 @@ func name_place(room: String, signs: Array[Dictionary]) -> Rect2:
 	var area := room_place(room)
 	var words := Vector2(get_theme_default_font().get_string_size(room_name(room), HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE).x, 16)
 	var taken := signs.map(func(mark: Dictionary) -> Rect2: return mark_place(mark).grow_side(SIDE_RIGHT, 4.0))
-	if _data(room).get("fire", false):
+	if has_fire(room):
 		taken.append(fire_place(room, signs))
 	for y: float in [9.0, area.size.y - 22.0]:
 		for x in range(8, int(area.size.x - words.x) - 2, 4):
@@ -171,7 +180,7 @@ func _draw() -> void:
 		draw_rect(area, PAPER if room != here else Color(INK, 0.28 + 0.1 * sin(_time * 4.0)))
 		draw_rect(area, INK, false, 2.0)
 		_draw_name(room, signs)
-		if ROOMS[room].fire:
+		if has_fire(room):
 			var fire := fire_place(room, signs)
 			_flame(Vector2(fire.get_center().x, fire.end.y))
 		_draw_marks(signs)

@@ -1,7 +1,7 @@
 class_name RealmMap
 extends Node3D
 ## La mappa del regno: un plastico al buio dove si vede solo ciò che i fuochi rischiarano.
-## Ogni luogo è un pulsante vero posato sul suo punto.
+## Ogni luogo è un pulsante vero posato sul suo punto; dove arde più di un fuoco si sceglie da quale partire.
 
 const RELIEF := preload("res://assets/world/realm_relief.glb")
 const SEA := preload("res://world/scenery/shaders/realm_sea.gdshader")
@@ -39,9 +39,19 @@ const HEIGHTS := {"regno": 1.2, "faro": 1.6}
 const FAR_HEIGHT := 1.6
 const TOUCH := Vector2(236, 140)
 const DRIFT := 0.5
+## La lista dei fuochi: quanto il riquadro sporge attorno alle voci e quanto resta dai bordi.
+const LIST_PAD := 16.0
+const LIST_GAP := 12.0
 
 var back_button: Button
+## Visibile mentre si sceglie da quale fuoco partire.
+var fire_list: Menu
 
+## Sotto la lista: scurisce il resto e raccoglie il tocco che la chiude.
+var _outside: ColorRect
+var _choosing := ""
+## La forma dello schermo per cui la lista è stata messa a posto.
+var _listed_for := Vector2.ZERO
 var _places: Dictionary[String, Button] = {}
 var _fires: Dictionary[String, Dictionary] = {}
 var _camera: Camera3D
@@ -75,9 +85,15 @@ func button_of(id: String) -> Button:
 	return _places[id]
 
 
+## In un luogo mai visto, o con un fuoco solo, non c'è niente da scegliere: si parte.
 func choose(id: String) -> void:
-	if not RoomManager.transitioning and Places.can_travel(id):
+	if RoomManager.transitioning or fire_list.visible or not Places.can_travel(id):
+		return
+	var fires := Places.fires(id)
+	if Places.is_new(id) or fires.size() < 2:
 		RoomManager.travel(id)
+	else:
+		_open_list(id, fires)
 
 
 func _go_back() -> void:
@@ -87,7 +103,13 @@ func _go_back() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
-		_go_back()
+		# Partito il viaggio non risponde più niente.
+		if RoomManager.transitioning:
+			return
+		if fire_list.visible:
+			_close_list()
+		else:
+			_go_back()
 
 
 func _process(delta: float) -> void:
@@ -102,6 +124,8 @@ func _process(delta: float) -> void:
 		(fire.light as OmniLight3D).light_energy = fire.power * flicker
 		(fire.halo as ShaderMaterial).set_shader_parameter(&"strength", fire.glow * flicker)
 	_follow()
+	if fire_list.visible and _listed_for != get_viewport().get_visible_rect().size:
+		_place_list()
 
 
 ## I pulsanti restano sopra i loro luoghi, qualunque sia la forma dello schermo.
@@ -293,6 +317,78 @@ func _build_words() -> void:
 	layer.add_child(menu)
 	back_button = menu.add("Torna al fuoco", _go_back)
 	layer.add_child(ScreenButton.new())
+	_build_list(layer)
+
+
+func _build_list(layer: CanvasLayer) -> void:
+	_outside = ColorRect.new()
+	_outside.color = Color(0.02, 0.01, 0.06, 0.45)
+	_outside.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_outside.visible = false
+	_outside.gui_input.connect(_on_outside_input)
+	layer.add_child(_outside)
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0.04, 0.012, 0.08, 0.94)
+	box.border_color = Color(WorldMap.INK, 0.45)
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(6)
+	fire_list = Menu.new()
+	fire_list.visible = false
+	fire_list.draw.connect(func() -> void:
+		fire_list.draw_style_box(box, Rect2(Vector2.ZERO, fire_list.size).grow(LIST_PAD)))
+	layer.add_child(fire_list)
+
+
+func _open_list(id: String, fires: Array[Dictionary]) -> void:
+	_choosing = id
+	for old in fire_list.get_children():
+		fire_list.remove_child(old)
+		old.queue_free()
+	var last: Button = null
+	for fire: Dictionary in fires:
+		var entry := fire_list.add(fire.name, RoomManager.travel.bind(id, fire))
+		if fire.room == GameState.checkpoint_room and fire.entry == GameState.checkpoint_entry:
+			last = entry
+	_set_reachable(false)
+	_outside.visible = true
+	fire_list.visible = true
+	_place_list()
+	if last != null:
+		fire_list.focus(last)
+	else:
+		fire_list.focus_first()
+
+
+func _close_list() -> void:
+	fire_list.visible = false
+	_outside.visible = false
+	_set_reachable(true)
+	button_of(_choosing).grab_focus()
+
+
+## Mentre si sceglie il fuoco, i luoghi e «Torna al fuoco» non si raggiungono.
+func _set_reachable(on: bool) -> void:
+	for button: Button in _places.values() + [back_button]:
+		button.focus_mode = Control.FOCUS_ALL if on and not button.disabled else Control.FOCUS_NONE
+
+
+## Si chiude quando il dito si alza (il tocco vale anche come clic): chiudendo alla pressione, sentirebbe ciò che sta sotto.
+func _on_outside_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT and not RoomManager.transitioning:
+		_close_list()
+
+
+## Accanto al suo luogo, a destra se ci sta, sempre dentro lo schermo e sopra «Torna al fuoco».
+func _place_list() -> void:
+	_listed_for = get_viewport().get_visible_rect().size
+	fire_list.reset_size()
+	var box := fire_list.size + Vector2.ONE * LIST_PAD * 2.0
+	var place := _places[_choosing].get_rect()
+	var at := Vector2(place.end.x, place.get_center().y - box.y / 2.0)
+	if at.x + box.x > _listed_for.x - LIST_GAP:
+		at.x = place.position.x - box.x
+	var limit := Vector2(_listed_for.x, back_button.get_global_rect().position.y) - box - Vector2.ONE * LIST_GAP
+	fire_list.position = at.clamp(Vector2.ONE * LIST_GAP, limit) + Vector2.ONE * LIST_PAD
 
 
 ## Un luogo sulla mappa: il nome sotto il suo fuoco, e una cornice quando è scelto.
@@ -315,19 +411,24 @@ class PlaceButton extends Button:
 		_time += delta
 		queue_redraw()
 
+	## Ciò che si legge sotto il nome: le stelle del luogo, se ci si è già stati.
+	func under() -> String:
+		if disabled:
+			return ""
+		if Places.is_new(id):
+			return "un luogo nuovo"
+		var stars := StarSky.in_place(id)
+		var count := "%d / %d" % [stars.x, stars.y]
+		return "acceso  ·  " + count if Places.state(id) == Places.State.DONE else count
+
 	func _draw() -> void:
 		var font := get_theme_default_font()
 		var chosen := has_focus()
 		var ink := Color(1, 0.94, 0.82) if chosen else Color(1, 0.86, 0.7, 0.85 if not disabled else 0.45)
-		var words := Places.title(id)
-		var under := ""
-		if Places.is_new(id):
-			under = "un luogo nuovo"
-		elif Places.state(id) == Places.State.DONE:
-			under = "acceso"
-		_words(font, words, 30, size.y - 36.0, ink)
-		if under != "":
-			_words(font, under, 22, size.y - 10.0, Color(1, 0.72, 0.42, ink.a))
+		_words(font, Places.title(id), 30, size.y - 36.0, ink)
+		var below := under()
+		if below != "":
+			_words(font, below, 22, size.y - 10.0, Color(1, 0.72, 0.42, ink.a))
 		if chosen:
 			var beat := 3.0 * sin(_time * 3.0)
 			var line := Color(1, 0.72, 0.42)

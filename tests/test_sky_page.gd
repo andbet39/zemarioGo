@@ -89,7 +89,7 @@ func test_says_where_to_look() -> void:
 	eq(_where(page, "campana"), "La Campana:  sotto il lago", "tutta nella città")
 	_light(["stella/d1/volta", "stella/bosco/ossa"])
 	eq(_where(page, "corona"), "La Corona:  manca  Trono", "una sola")
-	eq(_where(page, "spada"), "La Spada:  manca  sotto il lago", "una sola, e non ancora aperta")
+	eq(_where(page, "spada"), "La Spada:  sotto il lago", "una sola, e non ancora aperta")
 	_light(["stella/d3/trono"])
 	eq(_where(page, "corona"), "La Corona:  completa", "tutte")
 
@@ -171,7 +171,7 @@ func test_exact_spots_cover_nothing() -> void:
 func _check_map_room(map: WorldMap, room: String, place: String) -> void:
 	var marks := map.marks(room)
 	var pieces: Array[Rect2] = [map.name_place(room, marks)]
-	if WorldMap.ROOMS.get(room, {}).get("fire", false):
+	if map.has_fire(room):
 		pieces.append(map.fire_place(room, marks))
 	for mark in marks:
 		pieces.append(WorldMap.mark_place(mark))
@@ -182,6 +182,42 @@ func _check_map_room(map: WorldMap, room: String, place: String) -> void:
 			# Due stelle vicine nella stanza sono vicine anche sulla mappa.
 			if i < pieces.size() - marks.size():
 				check(not pieces[i].intersects(other), "%s: %s copre %s" % [place, other, pieces[i]])
+
+
+## I fuochi della notte accesi si vedono sulla mappa come quelli di Bosco e Martello.
+func test_lit_night_fires_show_on_the_map() -> void:
+	var map := _map()
+	eq(_burning(map), ["bosco", "d2"], "al tramonto come sempre")
+	_light(["notte"])
+	eq(_burning(map), ["bosco", "d2"], "di notte, spenti")
+	_light(["fuoco/mura", "fuoco/torre", "fuoco/cripta"])
+	eq(_burning(map), ["bosco", "d2", "torre", "mura", "cripta"], "accesi")
+	eq(_burning(_map("faro")), [], "le missioni hanno i loro bracieri")
+
+
+## Anche le fiamme nuove trovano un posto libero, con le stelle in fila o nel punto esatto.
+func test_night_fires_cover_nothing() -> void:
+	var guide: Array = StarSky.LIST.torre.stars.map(func(star: Dictionary) -> String: return star.id)
+	for extra: Array in [[], guide, [StarSky.BELL], guide + [StarSky.BELL]]:
+		for room: String in ["mura", "torre", "cripta"]:
+			var map := _map()
+			var base: Array = ["notte", "fuoco/" + room] + extra
+			GameState.new_game()
+			_light(base)
+			var missing := StarSky.in_room(room).filter(func(star: Dictionary) -> bool: return not GameState.has_flag(star.id))
+			for some in 1 << missing.size():
+				GameState.new_game()
+				_light(base)
+				for i in missing.size():
+					if some & (1 << i):
+						GameState.set_flag(missing[i].id)
+				check(map.has_fire(room), room + ": acceso")
+				_check_map_room(map, room, "%s, prese %d" % [room, some])
+
+
+func _burning(map: WorldMap) -> Array:
+	var rooms: Array = WorldMap.ROOMS.keys() if not map is MissionMap else MissionMap.LIST.faro.rooms.keys()
+	return rooms.filter(map.has_fire)
 
 
 ## La riva non ha ancora un posto nella stanza: con la mappa esatta resta in fila, non all'origine.

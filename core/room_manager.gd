@@ -393,14 +393,14 @@ func open_realm() -> void:
 	await show_screen("res://ui/realm_map.tscn")
 
 
-## Va in un luogo della mappa. Da lì si riparte anche chiudendo il gioco.
-func travel(id: String) -> void:
-	if transitioning or not Places.can_travel(id):
+## Va in un luogo della mappa, al suo inizio o a uno dei fuochi accesi. Da lì si riparte anche chiudendo il gioco.
+func travel(id: String, fire := {}) -> void:
+	if transitioning or not Places.can_travel(id) or not (fire.is_empty() or fire in Places.fires(id)):
 		return
-	var place: Dictionary = Places.LIST[id]
+	var to: Dictionary = Places.LIST[id] if fire.is_empty() else fire
 	GameState.set_flag("seen/" + id)
-	GameState.set_checkpoint(place.room, place.entry)
-	await go_to(place.room, place.entry, true)
+	GameState.set_checkpoint(to.room, to.entry)
+	await go_to(to.room, to.entry, true)
 
 
 ## Vero se l'eroe è accanto a un fuoco acceso.

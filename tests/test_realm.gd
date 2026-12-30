@@ -2,6 +2,10 @@ extends TestCase
 ## La mappa del regno e i viaggi dai bracieri.
 
 const WOOD := "res://rooms/bosco.tscn"
+const HALL := "res://rooms/d2.tscn"
+const TOWER := "res://rooms/torre.tscn"
+const SCREENS: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1024, 768), Vector2i(1560, 720)]
+const FARO_FIRES: Array[String] = ["faro/scogliera_b", "faro/scogliera_c", "faro/scala_1", "faro/scala_2", "faro/scala_3", "faro/lanterna"]
 
 
 func test_travel_only_near_a_fire_and_only_at_night() -> void:
@@ -143,6 +147,212 @@ func test_first_night_fire_explains_travel() -> void:
 	await RoomManager.go_to("res://rooms/d2.tscn", "checkpoint", true)
 	await frames(10)
 	check(RoomManager.hud.hint_text() != Checkpoint.HINT_TRAVEL, "chi ha già viaggiato lo sa")
+
+
+func test_new_place_starts_at_once() -> void:
+	GameState.set_flag("notte")
+	for id: String in FARO_FIRES:
+		GameState.set_flag(id)
+	await RoomManager.open_realm()
+	_map().choose("faro")
+	check(not _map().fire_list.visible, "senza lista")
+	await _arrived()
+	eq([GameState.checkpoint_room, GameState.checkpoint_entry], [Places.LIST.faro.room, "start"], "dall'inizio")
+
+
+func test_one_lit_fire_starts_at_once() -> void:
+	for id: String in ["notte", "seen/faro"]:
+		GameState.set_flag(id)
+	await RoomManager.open_realm()
+	_map().choose("faro")
+	check(not _map().fire_list.visible, "senza lista")
+	await _arrived()
+	eq([GameState.checkpoint_room, GameState.checkpoint_entry], [Places.LIST.faro.room, "start"], "come sempre")
+
+
+func test_choosing_a_fire() -> void:
+	for id: String in ["notte", "fuoco/torre"]:
+		GameState.set_flag(id)
+	GameState.set_checkpoint(HALL, "checkpoint")
+	await RoomManager.open_realm()
+	check(not _map().fire_list.visible, "la lista compare solo scegliendo")
+	_map().choose("regno")
+	await frames(2)
+	check(_map().fire_list.visible and not RoomManager.transitioning, "la lista, senza partire")
+	eq(_entries().map(func(entry: Button) -> String: return entry.text), ["Bosco", "Sala del Martello", "Torre"], "i fuochi accesi")
+	eq(_focused_text(), "Sala del Martello", "il fuoco va sull'ultimo usato")
+	await _press("ui_down")
+	eq(_focused_text(), "Torre", "si scende alla torre")
+	await _press("ui_accept")
+	await _arrived()
+	eq(RoomManager.current_room.scene_file_path, TOWER, "stanza")
+	var entry := RoomManager.current_room.entry("checkpoint")
+	check(absf(RoomManager.hero.position.x - entry.position.x) < 0.6, "al fuoco")
+	eq(RoomManager.hero.health.points, RoomManager.hero.health.max_points, "vita piena")
+	eq([GameState.checkpoint_room, GameState.checkpoint_entry], [TOWER, "checkpoint"], "chi chiude qui riparte da qui")
+
+
+func test_first_fire_is_chosen_when_the_last_is_not_offered() -> void:
+	for id: String in ["notte", "fuoco/torre"]:
+		GameState.set_flag(id)
+	GameState.set_checkpoint("res://rooms/radura.tscn", "start")
+	await RoomManager.open_realm()
+	_map().choose("regno")
+	eq(_focused_text(), "Bosco", "il primo della lista")
+
+
+func test_unlit_fire_is_refused() -> void:
+	GameState.set_flag("notte")
+	await RoomManager.open_realm()
+	var unlit: Dictionary = Places.LIST.regno.fires[3]
+	eq(unlit.name, "Torre", "la torre è spenta")
+	await RoomManager.travel("regno", unlit)
+	check(RoomManager.screen is RealmMap and GameState.checkpoint_room == "", "non si parte")
+
+
+func test_cancel_closes_the_list_first() -> void:
+	for id: String in ["notte", "fuoco/torre"]:
+		GameState.set_flag(id)
+	GameState.set_checkpoint(WOOD, "checkpoint")
+	await RoomManager.open_realm()
+	for way: String in ["ui_cancel", "pause"]:
+		_map().choose("regno")
+		await frames(2)
+		for button: Button in [_map().button_of("regno"), _map().button_of("faro"), _map().back_button]:
+			eq(button.focus_mode, Control.FOCUS_NONE, "con la lista aperta non si raggiunge")
+		for side: String in ["ui_left", "ui_right", "ui_up", "ui_down", "ui_down", "ui_down"]:
+			await _press(side)
+			check(_focus() in _entries(), "il fuoco resta nella lista, " + side)
+		await _press(way)
+		check(not _map().fire_list.visible and not RoomManager.transitioning, way + ": chiude la lista")
+		eq(_focus(), _map().button_of("regno"), way + ": il fuoco torna sul luogo")
+		eq(_map().back_button.focus_mode, Control.FOCUS_ALL, way + ": e tutto si raggiunge di nuovo")
+	await _press("ui_cancel")
+	await _arrived()
+	eq(RoomManager.current_room.scene_file_path, WOOD, "il secondo torna al gioco")
+
+
+func test_a_tap_outside_closes_the_list() -> void:
+	for id: String in ["notte", "fuoco/torre"]:
+		GameState.set_flag(id)
+	await RoomManager.open_realm()
+	for finger: bool in [false, true]:
+		_map().choose("regno")
+		await frames(2)
+		var under := _map().back_button.get_global_rect().get_center()
+		await _tap(under, finger)
+		await frames(5)
+		check(not _map().fire_list.visible, "dito %s: la lista si chiude" % finger)
+		check(RoomManager.screen is RealmMap and not RoomManager.transitioning, "dito %s: senza premere ciò che sta sotto" % finger)
+
+
+func test_a_tap_on_a_fire_starts_from_it() -> void:
+	for id: String in ["notte", "fuoco/torre"]:
+		GameState.set_flag(id)
+	await RoomManager.open_realm()
+	_map().choose("regno")
+	await frames(2)
+	await _tap(_entries()[2].get_global_rect().get_center(), true)
+	check(RoomManager.transitioning, "si parte")
+	await _press("ui_cancel")
+	check(_map() == null or _map().fire_list.visible, "partito il viaggio, niente altro risponde")
+	await _arrived()
+	eq(RoomManager.current_room.scene_file_path, TOWER, "dalla torre")
+
+
+func test_list_fits() -> void:
+	for id: String in ["notte", "seen/faro"] + FARO_FIRES:
+		GameState.set_flag(id)
+	await RoomManager.open_realm()
+	_map().choose("faro")
+	var window := get_window().size
+	for size in SCREENS:
+		get_window().size = size
+		await frames(3)
+		var screen := get_viewport().get_visible_rect()
+		var back := _map().back_button.get_global_rect()
+		eq(_entries().size(), 7, "sette fuochi")
+		check(screen.encloses(_map().fire_list.get_global_rect()), "%s: lista fuori dallo schermo" % size)
+		for entry: Button in _entries():
+			var area := entry.get_global_rect()
+			check(screen.encloses(area), "%s: %s fuori dallo schermo, %s" % [size, entry.text, area])
+			check(not area.intersects(back), "%s: %s copre Torna al fuoco" % [size, entry.text])
+			check(area.size.y >= back.size.y, "%s: %s più bassa delle altre voci" % [size, entry.text])
+		for id: String in Places.LIST:
+			check(_map().fire_list.get_index() > _map().button_of(id).get_index(), "la lista sta sopra i luoghi")
+	get_window().size = window
+
+
+func test_stars_under_each_name() -> void:
+	GameState.set_flag("notte")
+	await RoomManager.open_realm()
+	eq(_under("regno"), "0 / 24", "nel regno nessuna")
+	eq(_under("faro"), "un luogo nuovo", "un luogo nuovo lo dice ancora")
+	var mine: Array = StarSky.ids().filter(func(id: String) -> bool: return StarSky.constellation_of(id) in StarSky.PLACES.regno)
+	for id: String in mine.slice(0, 18):
+		GameState.set_flag(id)
+	eq(_under("regno"), "18 / 24", "le stelle del regno")
+	GameState.set_flag("seen/faro")
+	eq(_under("faro"), "0 / 4", "le stelle del faro")
+	GameState.set_flag("faro/acceso")
+	eq(_under("faro"), "acceso  ·  0 / 4", "missione finita")
+
+
+func test_unknown_last_fire() -> void:
+	for id: String in ["notte", "seen/faro", "fuoco/torre"]:
+		GameState.set_flag(id)
+	GameState.set_checkpoint("res://rooms/che_non_esiste.tscn", "checkpoint")
+	await RoomManager.open_realm()
+	eq(_focus(), _map().button_of("regno"), "la mappa si apre")
+	_map().choose("regno")
+	eq(_focused_text(), "Bosco", "dal primo")
+	await _press("ui_accept")
+	await _arrived()
+	eq(RoomManager.current_room.scene_file_path, WOOD, "e si parte")
+
+
+func _entries() -> Array:
+	return _map().fire_list.get_children()
+
+
+func _under(id: String) -> String:
+	return (_map().button_of(id) as RealmMap.PlaceButton).under()
+
+
+func _focus() -> Control:
+	return get_viewport().gui_get_focus_owner()
+
+
+func _focused_text() -> String:
+	return (_focus() as Button).text if _focus() is Button else ""
+
+
+func _arrived() -> void:
+	await _until(func() -> bool: return RoomManager.current_room != null and not RoomManager.transitioning)
+
+
+func _press(action: String) -> void:
+	for down: bool in [true, false]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = down
+		Input.parse_input_event(event)
+	await frames(2)
+
+
+func _tap(at: Vector2, finger: bool) -> void:
+	var window := get_viewport().get_screen_transform() * at
+	for down: bool in [true, false]:
+		var event: InputEvent
+		if finger:
+			event = InputEventScreenTouch.new()
+		else:
+			event = InputEventMouseButton.new()
+			event.button_index = MOUSE_BUTTON_LEFT
+		event.position = window
+		event.pressed = down
+		Input.parse_input_event(event)
+		await frames(2)
 
 
 func _map() -> RealmMap:

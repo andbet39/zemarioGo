@@ -4,10 +4,25 @@ class_name Places
 
 enum State { DARK, OPEN, DONE }
 
-## Dove sta sulla mappa (da 0 a 1), dove si arriva, che progresso serve e quale la conclude.
+## Dove sta sulla mappa (da 0 a 1), dove si arriva, che progresso serve e quale la conclude. I fuochi sono quelli da cui
+## si può ripartire: `flag` è il progresso che li tiene accesi, vuoto per quelli sempre disponibili.
 const LIST := {
-	"regno": {"title": "Il vecchio regno", "at": Vector2(0.24, 0.62), "room": "res://rooms/bosco.tscn", "entry": "checkpoint", "needs": "notte", "done": ""},
-	"faro": {"title": "Il faro spento", "title_done": "Il faro", "at": Vector2(0.62, 0.44), "room": "res://rooms/faro_scogliera.tscn", "entry": "start", "needs": "notte", "done": "faro/acceso"},
+	"regno": {"title": "Il vecchio regno", "at": Vector2(0.24, 0.62), "room": "res://rooms/bosco.tscn", "entry": "checkpoint", "needs": "notte", "done": "", "fires": [
+		{"name": "Bosco", "room": "res://rooms/bosco.tscn", "entry": "checkpoint", "flag": ""},
+		{"name": "Sala del Martello", "room": "res://rooms/d2.tscn", "entry": "checkpoint", "flag": ""},
+		{"name": "Mura", "room": "res://rooms/mura.tscn", "entry": "checkpoint", "flag": "fuoco/mura"},
+		{"name": "Torre", "room": "res://rooms/torre.tscn", "entry": "checkpoint", "flag": "fuoco/torre"},
+		{"name": "Cripta", "room": "res://rooms/cripta.tscn", "entry": "checkpoint", "flag": "fuoco/cripta"},
+	]},
+	"faro": {"title": "Il faro spento", "title_done": "Il faro", "at": Vector2(0.62, 0.44), "room": "res://rooms/faro_scogliera.tscn", "entry": "start", "needs": "notte", "done": "faro/acceso", "fires": [
+		{"name": "Riva", "room": "res://rooms/faro_scogliera.tscn", "entry": "scogliera_a", "flag": ""},
+		{"name": "Scogliera", "room": "res://rooms/faro_scogliera.tscn", "entry": "scogliera_b", "flag": "faro/scogliera_b"},
+		{"name": "Porta della torre", "room": "res://rooms/faro_scogliera.tscn", "entry": "scogliera_c", "flag": "faro/scogliera_c"},
+		{"name": "Scala, in basso", "room": "res://rooms/faro_scala.tscn", "entry": "scala_1", "flag": "faro/scala_1"},
+		{"name": "Scala, a metà", "room": "res://rooms/faro_scala.tscn", "entry": "scala_2", "flag": "faro/scala_2"},
+		{"name": "Scala, in alto", "room": "res://rooms/faro_scala.tscn", "entry": "scala_3", "flag": "faro/scala_3"},
+		{"name": "Lanterna", "room": "res://rooms/faro_lanterna.tscn", "entry": "lanterna", "flag": "faro/lanterna"},
+	]},
 }
 ## Lumi senza nome: le avventure che verranno.
 const FAR_LIGHTS: Array[Vector2] = [Vector2(0.46, 0.16), Vector2(0.87, 0.24), Vector2(0.8, 0.72), Vector2(0.508, 0.82)]
@@ -27,6 +42,15 @@ static func title(id: String) -> String:
 
 static func can_travel(id: String) -> bool:
 	return state(id) != State.DARK
+
+
+## I fuochi accesi di un luogo, nell'ordine in cui si offrono.
+static func fires(id: String) -> Array[Dictionary]:
+	var lit: Array[Dictionary] = []
+	for fire: Dictionary in LIST[id].fires:
+		if fire.flag == "" or GameState.has_flag(fire.flag):
+			lit.append(fire)
+	return lit
 
 
 ## Un'avventura aperta dove non si è mai andati.

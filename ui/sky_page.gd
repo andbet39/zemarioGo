@@ -88,8 +88,8 @@ func where_text() -> String:
 			rooms[room] = rooms.get(room, 0) + 1
 		else:
 			hidden += 1
-	# Una figura tutta sommersa: "mancano sotto il lago" non si direbbe.
-	if hidden == figure.stars.size():
+	# Se mancano solo quelle sommerse, "mancano sotto il lago" non si direbbe.
+	if hidden == missing.size():
 		return "%s:  %s" % [figure.name, UNDER_LAKE]
 	var places: Array[String] = []
 	for room in rooms:

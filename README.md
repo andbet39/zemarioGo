@@ -26,7 +26,7 @@ Si cambia personaggio dal menu di pausa, accanto a un braciere acceso.
 Oppure nella schermata principale, con sinistra e destra, prima di premere Continua.
 
 Dopo il finale con la notte, dal menu di pausa accanto a un braciere si apre la **mappa del regno**: da lì si parte per le
-avventure e si torna nel vecchio regno. La prima è il faro spento: la fiamma ti segue, ma le raffiche la spengono se non sei al riparo.
+avventure e si torna nel vecchio regno, scegliendo da quale dei fuochi accesi ripartire. La prima è il faro spento: la fiamma ti segue, ma le raffiche la spengono se non sei al riparo.
 
 Si può anche saltare in testa ai nemici. Il martello rompe scudi e massi crepati.
 Il pulsante in alto a destra, nel titolo e in pausa, mette il gioco a tutto schermo (su iPhone Safari può non permetterlo: lì non compare).
