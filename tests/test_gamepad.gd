@@ -1,5 +1,6 @@
 extends TestCase
 ## Col gamepad le voci si premono con il tasto in basso (A, o la croce), che è anche quello del salto.
+## Quello a destra (B, o il cerchio) torna indietro.
 
 const WOOD := "res://rooms/bosco.tscn"
 const HALL := "res://rooms/d2.tscn"
@@ -78,6 +79,56 @@ func test_the_first_ending() -> void:
 	check(ending._over, "poi sì")
 
 
+func test_b_closes_the_fire_list_first() -> void:
+	for id: String in ["notte", "fuoco/torre"]:
+		GameState.set_flag(id)
+	GameState.set_checkpoint(HALL, "checkpoint")
+	await RoomManager.open_realm()
+	var map := RoomManager.screen as RealmMap
+	map.choose("regno")
+	await frames(2)
+	check(map.fire_list.visible, "la lista è aperta")
+	await _b()
+	check(not map.fire_list.visible, "B chiude la lista")
+	check(RoomManager.screen == map and not RoomManager.transitioning, "e resta sulla mappa")
+	eq(get_viewport().gui_get_focus_owner(), map.button_of("regno"), "il fuoco torna sul luogo")
+	await _b()
+	await _until(func() -> bool: return RoomManager.current_room != null and not RoomManager.transitioning)
+	eq(RoomManager.current_room.scene_file_path if RoomManager.current_room != null else "", HALL, "il secondo torna al gioco")
+
+
+func test_b_goes_back_from_the_sky_and_from_the_pause() -> void:
+	await _play(WOOD, ["notte"])
+	RoomManager.pause()
+	await frames(2)
+	var menu := RoomManager.pause_menu
+	menu.sky_button.grab_focus()
+	await _a()
+	check(menu.sky_page.visible, "la pagina è aperta")
+	await _b()
+	check(not menu.sky_page.visible and RoomManager.pause_menu == menu and get_tree().paused, "B torna alla pausa")
+	eq(get_viewport().gui_get_focus_owner(), menu.sky_button, "sulla voce da cui si era partiti")
+	await _b()
+	check(RoomManager.pause_menu == null and not get_tree().paused, "B chiude la pausa")
+
+
+func test_b_does_nothing_while_playing() -> void:
+	await _play(WOOD, ["notte"])
+	var at := RoomManager.hero.position
+	await _b()
+	await frames(20)
+	check(RoomManager.pause_menu == null and not get_tree().paused, "non apre la pausa")
+	check(RoomManager.screen == null and not RoomManager.transitioning, "e non porta altrove")
+	check(RoomManager.hero.position.distance_to(at) < 0.01 and RoomManager.hero.is_on_floor(), "l'eroe resta dov'è")
+
+
+func test_the_keyboard_still_goes_back() -> void:
+	var event := InputEventKey.new()
+	event.keycode = KEY_ESCAPE
+	event.pressed = true
+	check(event.is_action("ui_cancel"), "Esc")
+
+
 func test_the_keyboard_still_presses() -> void:
 	for key: Key in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
 		var event := InputEventKey.new()
@@ -93,10 +144,10 @@ func _play(room: String, flags: Array = []) -> void:
 	await frames(30)
 
 
-## Il tasto in basso di un gamepad vero.
-func _pad(down: bool) -> void:
+## Un tasto di un gamepad vero: quello in basso, se non si dice altro.
+func _pad(down: bool, button := JOY_BUTTON_A) -> void:
 	var event := InputEventJoypadButton.new()
-	event.button_index = JOY_BUTTON_A
+	event.button_index = button
 	event.pressed = down
 	Input.parse_input_event(event)
 
@@ -104,6 +155,12 @@ func _pad(down: bool) -> void:
 func _a() -> void:
 	_pad(true)
 	_pad(false)
+	await frames(2)
+
+
+func _b() -> void:
+	_pad(true, JOY_BUTTON_B)
+	_pad(false, JOY_BUTTON_B)
 	await frames(2)
 
 
