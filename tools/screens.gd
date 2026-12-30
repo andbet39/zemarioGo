@@ -1,5 +1,5 @@
 extends Node
-## Immagini delle schermate. Argomenti: prefisso, poi title, options, pause, touch (tasti a schermo), ending, night (con il Re sconfitto), realm e realm_lit (la mappa, prima e dopo il faro).
+## Immagini delle schermate. Argomenti: prefisso, poi title, options, pause, mission (la pausa nel faro), touch (tasti a schermo), ending, night (con il Re sconfitto), realm e realm_lit (la mappa, prima e dopo il faro).
 
 
 func _ready() -> void:
@@ -17,6 +17,16 @@ func _ready() -> void:
 				for id in ["sword", "hammer", "boss", "visited/radura", "visited/bosco", "visited/d1", "visited/d2", "ember/bosco/a", "ember/bosco/b", "ember/d1/a"]:
 					GameState.set_flag(id)
 				await RoomManager.go_to("res://rooms/d2.tscn", "checkpoint", true)
+				await get_tree().create_timer(0.5).timeout
+				RoomManager.pause()
+				await _save(args[0], shot, 0.5)
+			"mission", "mission_end":
+				for id in ["sword", "hammer", "notte", "visited/faro_scogliera", "faro/scogliera_b", "faro/scogliera_c", "faro/scala_1"]:
+					GameState.set_flag(id)
+				if shot == "mission_end":
+					for id in ["mago", "faro/scala_2", "faro/scala_3", "faro/lanterna", "faro/guardiano", "faro/acceso", "visited/faro_scala"]:
+						GameState.set_flag(id)
+				await RoomManager.go_to("res://rooms/faro_%s.tscn" % ("scala" if shot == "mission" else "lanterna"), "scala_1" if shot == "mission" else "lanterna", true)
 				await get_tree().create_timer(0.5).timeout
 				RoomManager.pause()
 				await _save(args[0], shot, 0.5)

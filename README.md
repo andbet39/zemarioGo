@@ -71,7 +71,7 @@ Apri la scena della stanza e premi F6: si parte con tutte le armi e senza toccar
 2. Aggiungi le stanze come sopra. I bracieri sono `s.brazier(nome, x, y, ingresso, progresso)`, il vento è `s.wind(...)`.
 3. In `core/places.gd` aggiungi una voce a `LIST`: titolo, posizione sulla mappa, stanza e ingresso d'arrivo, progresso che serve e progresso che la conclude.
    Chi ha già finito il resto la trova subito aperta, segnata come nuova.
-4. In `ui/realm_map.gd` metti il modello del luogo sull'isola.
+4. In `ui/realm_map.gd` metti il modello del luogo sull'isola, e in `ui/mission_map.gd` la mappa delle stanze che si vede in pausa.
 5. I progressi si chiamano `<missione>/<cosa>`. Quando si pubblica, `tools/published.sh` li aggiunge a quelli da non toccare più.
 
 **I nomi pubblicati non si cambiano.** Progressi, stanze e ingressi stanno nei salvataggi di chi gioca: rinominarne uno cancella un suo

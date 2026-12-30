@@ -55,9 +55,7 @@ func _ready() -> void:
 	_options.closed.connect(_close_options)
 	add_child(_options)
 
-	# La mappa delle stanze e le faville riguardano il vecchio mondo.
-	if mission == "":
-		_add_map()
+	_add_map(mission)
 	_add_controls()
 	add_child(ScreenButton.new())
 
@@ -65,15 +63,19 @@ func _ready() -> void:
 	Sound.play(&"ui_accept", -8.0, 0.0)
 
 
-func _add_map() -> void:
-	var map := WorldMap.new()
+func _add_map(mission: String) -> void:
+	var map: WorldMap = WorldMap.new() if mission == "" else MissionMap.new(mission)
 	map.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
 	map.offset_left = -WorldMap.SIZE.x * WorldMap.CELL - 60
 	map.offset_top = -WorldMap.SIZE.y * WorldMap.CELL / 2.0 - 30
 	add_child(map)
 
 	var found := Label.new()
-	found.text = "Faville  %d / %d        Tempo  %s" % [GameState.count_flags("ember/"), GameState.EMBERS, Ending.clock(GameState.play_time)]
+	# Le faville sono nel vecchio mondo; nelle missioni contano i bracieri.
+	var count := "Faville  %d / %d" % [GameState.count_flags("ember/"), GameState.EMBERS]
+	if map is MissionMap:
+		count = "Bracieri  %d / %d" % [map.lit(), map.total()]
+	found.text = "%s        Tempo  %s" % [count, Ending.clock(GameState.play_time)]
 	found.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
 	found.offset_left = map.offset_left
 	found.offset_top = map.offset_top + WorldMap.SIZE.y * WorldMap.CELL + 26

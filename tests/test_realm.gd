@@ -83,18 +83,55 @@ func test_map_works_with_keys_and_touch() -> void:
 	check(_map().back_button.focus_mode == Control.FOCUS_ALL, "anche Indietro si raggiunge")
 
 
-func test_mission_pause_hides_the_old_map() -> void:
+func test_mission_pause_has_its_own_map() -> void:
 	GameState.set_flag("notte")
-	await RoomManager.go_to("res://tests/fixtures/faro_a.tscn", "", true)
+	await RoomManager.go_to("res://rooms/faro_scala.tscn", "from_scogliera", true)
 	RoomManager.pause()
 	await frames(2)
-	check(RoomManager.pause_menu.find_children("*", "WorldMap", true, false).is_empty(), "la mappa delle stanze qui non serve")
+	var maps := RoomManager.pause_menu.find_children("*", "WorldMap", true, false)
+	check(maps.size() == 1 and maps[0] is MissionMap, "nella missione la mappa della missione")
 	RoomManager.resume()
 	await RoomManager.go_to(WOOD, "checkpoint", true)
 	RoomManager.pause()
 	await frames(2)
-	eq(RoomManager.pause_menu.find_children("*", "WorldMap", true, false).size(), 1, "nel vecchio mondo sì")
+	maps = RoomManager.pause_menu.find_children("*", "WorldMap", true, false)
+	check(maps.size() == 1 and not maps[0] is MissionMap, "nel vecchio mondo la sua")
 	RoomManager.resume()
+
+
+## Ogni missione ha la sua mappa, con tutte le sue stanze e i fuochi dove stanno davvero.
+func test_mission_maps_match_the_rooms() -> void:
+	for mission: String in Places.LIST:
+		if Places.LIST[mission].done == "":
+			continue
+		check(mission in MissionMap.LIST, "manca la mappa di " + mission)
+		var rooms: Dictionary = MissionMap.LIST[mission].rooms
+		for file in DirAccess.get_files_at("res://rooms"):
+			if file.begins_with(mission + "_") and file.ends_with(".tscn"):
+				check(file.get_basename() in rooms, "manca la stanza " + file)
+		for id: String in rooms:
+			var made: Node = load("res://rooms/%s.tscn" % id).instantiate()
+			eq(rooms[id].bounds, made.bounds, "misure di " + id)
+			var fires := {}
+			for fire: MissionBrazier in made.find_children("*", "MissionBrazier", true, false):
+				fires[fire.flag] = Vector2(fire.position.x, fire.position.y)
+			eq(rooms[id].fires, fires, "bracieri di " + id)
+			made.free()
+
+
+func test_mission_map_shows_where_you_are() -> void:
+	var map := MissionMap.new("faro")
+	add_child(map)
+	var area: Rect2 = MissionMap.LIST.faro.rooms.faro_scala.area
+	var low := map.spot("faro_scala", Vector2(2, 0))
+	var high := map.spot("faro_scala", Vector2(17, 30))
+	check(area.has_point(low) and area.has_point(high), "dentro la stanza")
+	check(high.y < low.y and high.x > low.x, "in alto è in alto")
+	check(area.has_point(map.spot("faro_scala", Vector2(2, -90))), "chi cade resta sulla mappa")
+	eq(map.lit(), 1, "il primo braciere è sempre acceso")
+	GameState.set_flag("faro/scala_1")
+	eq(map.lit(), 2, "e poi quelli accesi")
+	eq(map.total(), 7, "su sette")
 
 
 func test_first_night_fire_explains_travel() -> void:
