@@ -275,6 +275,7 @@ func equip_hero() -> void:
 	hero.has_sword = GameState.has_flag("sword")
 	hero.has_hammer = GameState.has_flag("hammer")
 	hero.set_character(GameState.character)
+	StarSky.settle()
 	hero.health.set_max(GameState.max_points())
 	hero.dim(Backdrop.night_in(current_room))
 	hud.kit.refresh()
