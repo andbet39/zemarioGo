@@ -28,10 +28,11 @@
 [ext_resource type="PackedScene" path="res://world/star.tscn" id="r25"]
 [ext_resource type="PackedScene" path="res://world/hidden_slab.tscn" id="r26"]
 [ext_resource type="PackedScene" path="res://world/stele.tscn" id="r27"]
-[ext_resource type="PackedScene" path="res://world/flame/wind_zone.tscn" id="r28"]
-[ext_resource type="PackedScene" path="res://enemies/minion.tscn" id="r29"]
-[ext_resource type="PackedScene" path="res://enemies/rogue.tscn" id="r30"]
-[ext_resource type="Script" path="res://world/room_exit.gd" id="r31"]
+[ext_resource type="Script" path="res://world/shore_only.gd" id="r28"]
+[ext_resource type="PackedScene" path="res://world/flame/wind_zone.tscn" id="r29"]
+[ext_resource type="PackedScene" path="res://enemies/minion.tscn" id="r30"]
+[ext_resource type="PackedScene" path="res://enemies/rogue.tscn" id="r31"]
+[ext_resource type="Script" path="res://world/room_exit.gd" id="r32"]
 
 [node name="Faro_scogliera" type="Node3D"]
 script = ExtResource("r0")
@@ -327,16 +328,27 @@ position = Vector3(5.4, 3.3, 0)
 position = Vector3(3.6, 0, 0)
 text = "Cent'anni ho tenuto acceso un lume sotto il sole.\nNessuno se n'è mai accorto."
 
-[node name="Vento" parent="Actors" instance=ExtResource("r28")]
+[node name="Riva" type="Node3D" parent="."]
+script = ExtResource("r28")
+
+[node name="Affiorata" parent="Riva" instance=ExtResource("r1")]
+position = Vector3(60, -3, 0)
+cells = Vector2i(2, 2)
+grass_density = 0
+
+[node name="riva" parent="Riva" instance=ExtResource("r25")]
+position = Vector3(62, -1.85, 0)
+
+[node name="Vento" parent="Actors" instance=ExtResource("r29")]
 position = Vector3(47, 0, 0)
 size = Vector2(78, 11)
 gust_on_first_entry = true
 
-[node name="Minion0" parent="Actors" instance=ExtResource("r29")]
+[node name="Minion0" parent="Actors" instance=ExtResource("r30")]
 position = Vector3(50, 0.05, 0)
 zone_half_width = 3.0
 
-[node name="Rogue0" parent="Actors" instance=ExtResource("r30")]
+[node name="Rogue0" parent="Actors" instance=ExtResource("r31")]
 position = Vector3(74.5, 0.05, 0)
 zone_half_width = 3.0
 
@@ -352,7 +364,7 @@ facing = -1
 
 [node name="VersoScala" type="Area3D" parent="Ways"]
 position = Vector3(87, 0, 0)
-script = ExtResource("r31")
+script = ExtResource("r32")
 target_room = "res://rooms/faro_scala.tscn"
 target_entry = "from_scogliera"
 height = 12.0

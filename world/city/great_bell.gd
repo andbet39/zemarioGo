@@ -22,7 +22,8 @@ const LIGHT_COLOR := Color(1.0, 0.78, 0.45)
 
 var _time := 100.0
 var _model: Node3D
-var _light := OmniLight3D.new()
+
+@onready var _light := OmniLight3D.new()
 
 
 func _ready() -> void:

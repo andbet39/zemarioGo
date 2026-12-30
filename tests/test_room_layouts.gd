@@ -107,8 +107,8 @@ func test_stars_are_where_the_sky_says() -> void:
 			check(id in at and Vector2(spot.x, spot.y).is_equal_approx(at[id]), "%s in (%.1f, %.1f)" % [id, spot.x, spot.y])
 			placed[id] = true
 	for id in StarSky.ids():
-		if StarSky.is_open(id):
-			check(id in placed, "%s non è in nessuna stanza" % id)
+		check(id in placed, "%s non è in nessuna stanza" % id)
+	eq(placed.size(), 40, "quaranta in tutto")
 
 
 func test_embers_touch_nothing_solid() -> void:

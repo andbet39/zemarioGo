@@ -39,11 +39,13 @@
 [ext_resource type="PackedScene" path="res://assets/crypt/king_fallen.glb" id="r36"]
 [ext_resource type="PackedScene" path="res://assets/crypt/skull_pile.glb" id="r37"]
 [ext_resource type="PackedScene" path="res://world/stele.tscn" id="r38"]
-[ext_resource type="PackedScene" path="res://world/pickup.tscn" id="r39"]
-[ext_resource type="PackedScene" path="res://enemies/minion.tscn" id="r40"]
-[ext_resource type="PackedScene" path="res://world/ember.tscn" id="r41"]
-[ext_resource type="Script" path="res://world/room_entry.gd" id="r42"]
-[ext_resource type="Script" path="res://world/room_exit.gd" id="r43"]
+[ext_resource type="Script" path="res://world/shore_only.gd" id="r39"]
+[ext_resource type="PackedScene" path="res://world/star.tscn" id="r40"]
+[ext_resource type="PackedScene" path="res://world/pickup.tscn" id="r41"]
+[ext_resource type="PackedScene" path="res://enemies/minion.tscn" id="r42"]
+[ext_resource type="PackedScene" path="res://world/ember.tscn" id="r43"]
+[ext_resource type="Script" path="res://world/room_entry.gd" id="r44"]
+[ext_resource type="Script" path="res://world/room_exit.gd" id="r45"]
 
 [node name="Radura" type="Node3D"]
 script = ExtResource("r0")
@@ -252,46 +254,57 @@ scale = Vector3(0.7, 0.7, 0.7)
 position = Vector3(8.6, 0, 0)
 text = "Qui giurarono i cavalieri del regno. Il tempo ha cancellato i loro nomi.\nNe resta uno solo: Arthur."
 
-[node name="Spada" parent="Actors" instance=ExtResource("r39")]
+[node name="Riva" type="Node3D" parent="."]
+script = ExtResource("r39")
+
+[node name="Affiorata" parent="Riva" instance=ExtResource("r1")]
+position = Vector3(34, -3, 0)
+cells = Vector2i(2, 2)
+grass_density = 0
+
+[node name="riva" parent="Riva" instance=ExtResource("r40")]
+position = Vector3(36, -1.85, 0)
+
+[node name="Spada" parent="Actors" instance=ExtResource("r41")]
 position = Vector3(25, 0, 0)
 item = "sword"
 trigger_height = 12.0
 
-[node name="Minion0" parent="Actors" instance=ExtResource("r40")]
+[node name="Minion0" parent="Actors" instance=ExtResource("r42")]
 position = Vector3(49.5, 0.05, 0)
 zone_half_width = 4.0
 
-[node name="sul_vuoto" parent="Actors" instance=ExtResource("r41")]
+[node name="sul_vuoto" parent="Actors" instance=ExtResource("r43")]
 position = Vector3(14, 3.3, 0)
 
-[node name="isola" parent="Actors" instance=ExtResource("r41")]
+[node name="isola" parent="Actors" instance=ExtResource("r43")]
 position = Vector3(50, 6.3, 0)
 
 [node name="start" type="Marker3D" parent="Ways"]
 position = Vector3(2, 0, 0)
-script = ExtResource("r42")
+script = ExtResource("r44")
 facing = 1
 
 [node name="from_bosco" type="Marker3D" parent="Ways"]
 position = Vector3(55, 0, 0)
-script = ExtResource("r42")
+script = ExtResource("r44")
 facing = -1
 
 [node name="from_mura" type="Marker3D" parent="Ways"]
 position = Vector3(56.2, 6, 0)
-script = ExtResource("r42")
+script = ExtResource("r44")
 facing = -1
 
 [node name="VersoBosco" type="Area3D" parent="Ways"]
 position = Vector3(57.5, 0, 0)
-script = ExtResource("r43")
+script = ExtResource("r45")
 target_room = "res://rooms/bosco.tscn"
 target_entry = "from_radura"
 height = 3.8
 
 [node name="VersoMura" type="Area3D" parent="Ways"]
 position = Vector3(58.4, 6, 0)
-script = ExtResource("r43")
+script = ExtResource("r45")
 target_room = "res://rooms/mura.tscn"
 target_entry = "from_radura"
 height = 9.0

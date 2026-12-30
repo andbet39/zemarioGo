@@ -235,8 +235,8 @@ func _burning(map: WorldMap) -> Array:
 	return rooms.filter(map.has_fire)
 
 
-## La riva non ha ancora un posto nella stanza: con la mappa esatta resta in fila, non all'origine.
-func test_star_without_a_place_stays_in_the_row() -> void:
+## Anche la stella della riva, quando il lago si abbassa, ha il suo punto esatto.
+func test_shore_star_has_its_spot() -> void:
 	for id: String in ["notte", StarSky.BELL]:
 		GameState.set_flag(id)
 	var map := _map()
@@ -244,7 +244,7 @@ func test_star_without_a_place_stays_in_the_row() -> void:
 	check(before.is_finite(), "aperta dalla campana")
 	_light(["ember/radura/isola", "ember/radura/sul_vuoto"])
 	_light(StarSky.LIST.torre.stars.map(func(star: Dictionary) -> String: return star.id))
-	eq(_mark(map.marks("radura"), "stella/radura/riva"), before, "in fila")
+	eq(_mark(map.marks("radura"), "stella/radura/riva"), map.spot("radura", Vector2(36.0, -1.85)), "sulla riva")
 
 
 func test_counts() -> void:

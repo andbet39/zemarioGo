@@ -127,6 +127,13 @@ class RoomScene(Scene):
         self.thing("star", name, x, y, group="Notte")
         self.thing("hidden_slab", "Lastra" + name.capitalize(), slab_x, slab_y, group="Notte")
 
+    def riva(self, x0, x1, y, stella_x):
+        """La riva che affiora da x0 a x1 quando il lago si abbassa, con la sua stella."""
+        self.node("Riva", ".", kind="Node3D", script=self.ext("res://world/shore_only.gd", "Script"))
+        self.node("Affiorata", "Riva", self.ext("res://world/terrain_block.tscn"), position=vec(x0, y, 0),
+                  cells="Vector2i(%d, 2)" % ((x1 - x0) // 2), grass_density=0)
+        self.thing("star", "riva", stella_x, y + 1.15, group="Riva")
+
     def night_fire(self, x, y):
         """Fuoco sacro che c'è solo di notte: una volta toccato resta acceso, e da lì si riparte."""
         self.night()

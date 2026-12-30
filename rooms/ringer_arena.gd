@@ -29,9 +29,10 @@ var _over := false
 var _usual_bounds := Rect2()
 var _goblin: Bomber
 var _goblin_left := INF
-var _refuge := Node3D.new()
 ## La sporgenza caduta alla prima delle due suonate.
 var _first_down: FallingLedge
+
+@onready var _refuge := Node3D.new()
 
 
 func _ready() -> void:

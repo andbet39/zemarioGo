@@ -35,7 +35,9 @@ func _ready() -> void:
 	for side in ["Far", "Reflection"]:
 		var far: Node3D = backdrop.get_node(side)
 		for gone in ["FarTrees", "HillsNear", "GiantSword", "Islets"]:
-			far.get_node(gone).free()
+			# Con il lago basso gli isolotti li ha già tolti lo sfondo.
+			if far.has_node(gone):
+				far.get_node(gone).free()
 		(far.get_node("Colossus") as Node3D).position.x = colossus_x
 		for p: Array in AT_SEA:
 			_put(far, p[0], p[1], p[2], p[3])

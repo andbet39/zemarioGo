@@ -73,6 +73,8 @@ func _ready() -> void:
 	$FarBeam.visible = GameState.has_flag("faro/acceso")
 	if get_parent() is Room and night_in(get_parent()):
 		settle_night()
+	if get_parent() is Room and GameState.has_flag(StarSky.BELL):
+		set_lake(LAKE_LOW)
 	_low = position.y
 	set_process(climb.z != 0.0)
 

@@ -19,7 +19,8 @@ var _time := 100.0
 ## Da 0 a 1: il Campanaro sta per colpirla.
 var _warning := 0.0
 var _model: Node3D
-var _light := OmniLight3D.new()
+
+@onready var _light := OmniLight3D.new()
 
 
 func _ready() -> void:

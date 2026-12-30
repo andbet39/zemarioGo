@@ -99,8 +99,7 @@ func marks(room: String) -> Array[Dictionary]:
 			for star in stars:
 				if not star.id.begins_with(family) or GameState.has_flag(star.id) != found:
 					continue
-				# Quelle senza ancora un posto nella stanza restano in fila.
-				var exact: bool = guided and not found and star.at != Vector2.ZERO
+				var exact := guided and not found
 				all.append({"id": star.id, "found": found, "at": spot(room, star.at) if exact else _in_row(room, row), "exact": exact})
 				row += int(not exact)
 	return all
