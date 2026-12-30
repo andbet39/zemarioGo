@@ -32,11 +32,16 @@ func add_level(text: String, value: float, changed: Callable) -> Button:
 
 ## Mette il fuoco sul primo pulsante visibile, senza far rumore.
 func focus_first() -> void:
-	_quiet = true
 	for button in get_children():
 		if button is Button and button.visible:
-			button.grab_focus()
+			focus(button)
 			break
+
+
+## Mette il fuoco su un pulsante, senza far rumore.
+func focus(button: Button) -> void:
+	_quiet = true
+	button.grab_focus()
 	_quiet = false
 
 

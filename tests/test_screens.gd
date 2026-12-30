@@ -196,6 +196,13 @@ func test_map_knows_every_room() -> void:
 	eq(total, GameState.EMBERS, "totale")
 
 
+func test_map_bounds_match_rooms() -> void:
+	for room: String in WorldMap.ROOMS:
+		var made: Node = load("res://rooms/%s.tscn" % room).instantiate()
+		eq(WorldMap.ROOMS[room].get("bounds"), made.bounds, "misure di " + room)
+		made.free()
+
+
 func test_rooms_appear_on_map_once_visited() -> void:
 	await RoomManager.go_to("res://rooms/radura.tscn", "", true)
 	check(WorldMap.is_visited("radura") and not WorldMap.is_visited("bosco"), "solo la Radura")

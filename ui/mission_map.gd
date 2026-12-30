@@ -1,6 +1,6 @@
 class_name MissionMap
 extends WorldMap
-## Mappa di una missione: le stanze già viste in proporzione, i bracieri accesi e spenti, la meta e dove si trova l'eroe.
+## Mappa di una missione: le stanze già viste in proporzione, i bracieri accesi e spenti, le stelle, la meta e dove si trova l'eroe.
 
 ## Per ogni stanza: posto sulla mappa in caselle, misure vere (le stesse della scena), bracieri (progresso -> posto in metri,
 ## senza nome quello sempre acceso) e piani (da x a x, altezza). La meta è ciò che conclude la missione.
@@ -28,8 +28,6 @@ const LIST := {
 		"goal": {"room": "faro_lanterna", "at": Vector2(39, 0), "flag": "faro/acceso"},
 	},
 }
-## L'eroe resta sempre dentro il disegno della stanza, anche mentre cade.
-const MARGIN := 0.12
 
 var _mission: Dictionary
 
@@ -39,14 +37,14 @@ func _init(mission: String) -> void:
 	_mission = LIST.get(mission, {"rooms": {}, "ways": [], "goal": {}})
 
 
-## Dove cade sulla mappa, in caselle, un punto della stanza in metri.
-func spot(room: String, at: Vector2) -> Vector2:
-	var data: Dictionary = _mission.rooms[room]
-	var area: Rect2 = data.area
-	var bounds: Rect2 = data.bounds
-	var part := (at - bounds.position) / bounds.size
-	var point := area.position + Vector2(part.x, 1.0 - part.y) * area.size
-	return point.clamp(area.position + Vector2.ONE * MARGIN, area.end - Vector2.ONE * MARGIN)
+func _data(room: String) -> Dictionary:
+	return _mission.rooms[room]
+
+
+## In alto a destra: in basso ci sono i bracieri.
+func _in_row(room: String, i: int) -> Vector2:
+	var area: Rect2 = _data(room).area
+	return Vector2(area.end.x, area.position.y) + Vector2(-15 - 16 * i, 16) / CELL
 
 
 func total() -> int:
@@ -69,7 +67,6 @@ func _burns(flag: String) -> bool:
 
 
 func _draw() -> void:
-	var font := get_theme_default_font()
 	for way: Array in _mission.ways:
 		if is_visited(way[0]) or is_visited(way[1]):
 			draw_line(way[2] * CELL, way[3] * CELL, Color(INK, 0.9 if is_visited(way[0]) and is_visited(way[1]) else 0.35), 5.0)
@@ -80,10 +77,11 @@ func _draw() -> void:
 		if not is_visited(room):
 			continue
 		var data: Dictionary = _mission.rooms[room]
-		var area := Rect2(data.area.position * CELL, data.area.size * CELL)
+		var area := room_place(room)
+		var signs := marks(room)
 		draw_rect(area, PAPER if room != here else Color(INK, 0.2))
 		draw_rect(area, INK, false, 2.0)
-		draw_string(font, area.position + Vector2(8, 22), data.name, HORIZONTAL_ALIGNMENT_LEFT, area.size.x - 10, 17, Color(1, 0.93, 0.84))
+		_draw_name(room, signs)
 		for floor_line: Vector3 in data.floors:
 			var from := spot(room, Vector2(floor_line.x, floor_line.z))
 			var to := spot(room, Vector2(floor_line.y, floor_line.z))
@@ -96,6 +94,7 @@ func _draw() -> void:
 				_cold(at)
 		if room == _mission.goal.room:
 			_beacon(spot(room, _mission.goal.at) * CELL - Vector2(0, 14), GameState.has_flag(_mission.goal.flag))
+		_draw_marks(signs)
 	if here in _mission.rooms and is_visited(here) and RoomManager.hero != null:
 		var hero := RoomManager.hero.position
 		_you(spot(here, Vector2(hero.x, hero.y)) * CELL - Vector2(0, 9))

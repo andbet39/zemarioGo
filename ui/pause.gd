@@ -1,6 +1,6 @@
 class_name PauseMenu
 extends CanvasLayer
-## Il gioco fermo e scurito: mappa, comandi, opzioni.
+## Il gioco fermo e scurito: mappa, comandi, opzioni e, di notte, il cielo.
 
 const CONTROLS := "A D  muoviti     Spazio  salta     "
 const PAD_CONTROLS := "gamepad:  levetta  ·  A  ·  X  ·  Y"
@@ -11,6 +11,9 @@ var title_button: Button
 var travel_button: Button
 ## Verso la mappa del regno, da dentro una missione.
 var leave_button: Button
+## Verso la pagina delle costellazioni, di notte.
+var sky_button: Button
+var sky_page: SkyPage
 
 ## Passa a un compagno liberato, accanto a un fuoco.
 var character_button: Button
@@ -46,6 +49,8 @@ func _ready() -> void:
 	travel_button.visible = mission == "" and Places.can_travel("regno") and RoomManager.near_fire()
 	leave_button = _menu.add("Lascia la missione", _go_to_realm)
 	leave_button.visible = mission != ""
+	sky_button = _menu.add("Il cielo", _open_sky)
+	sky_button.visible = Backdrop.night_in(RoomManager.current_room)
 	_menu.add("Opzioni", _open_options)
 	title_button = _menu.add("Torna al titolo", _leave)
 
@@ -57,6 +62,10 @@ func _ready() -> void:
 
 	_add_map(mission)
 	_add_controls()
+	sky_page = SkyPage.new()
+	sky_page.visible = false
+	sky_page.closed.connect(_close_sky)
+	add_child(sky_page)
 	add_child(ScreenButton.new())
 
 	_menu.focus_first()
@@ -71,8 +80,10 @@ func _add_map(mission: String) -> void:
 	add_child(map)
 
 	var found := Label.new()
-	# Le faville sono nel vecchio mondo; nelle missioni contano i bracieri.
+	# Nelle missioni contano i bracieri; nel vecchio mondo le faville, che di notte sono stelle.
 	var count := "Faville  %d / %d" % [GameState.count_flags("ember/"), GameState.EMBERS]
+	if Backdrop.is_night():
+		count = "Stelle  %d / %d" % [StarSky.lit(), StarSky.ids().size()]
 	if map is MissionMap:
 		count = "Bracieri  %d / %d" % [map.lit(), map.total()]
 	found.text = "%s        Tempo  %s" % [count, Ending.clock(GameState.play_time)]
@@ -99,6 +110,8 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		if _options.visible:
 			_close_options()
+		elif sky_page.visible:
+			_close_sky()
 		else:
 			_close()
 
@@ -140,3 +153,15 @@ func _close_options() -> void:
 	_options.visible = false
 	_menu.visible = true
 	_menu.focus_first()
+
+
+func _open_sky() -> void:
+	_menu.visible = false
+	sky_page.visible = true
+	sky_page.focus_first()
+
+
+func _close_sky() -> void:
+	sky_page.visible = false
+	_menu.visible = true
+	_menu.focus(sky_button)

@@ -1,18 +1,18 @@
 class_name WorldMap
 extends Control
-## Mappa del mondo: le stanze già viste, i passaggi, i fuochi e le faville trovate.
+## Mappa del mondo: le stanze già viste, i passaggi, i fuochi, le faville e di notte le stelle, trovate e da trovare.
 
-## Posto sulla mappa, in caselle, e faville di ogni stanza.
+## Posto sulla mappa, in caselle, misure vere (le stesse della scena) e faville di ogni stanza.
 const ROOMS := {
-	"radura": {"area": Rect2(0, 0, 3.0, 1), "embers": 2, "fire": false},
-	"bosco": {"area": Rect2(3.5, 0, 2.9, 1.3), "embers": 3, "fire": true},
-	"passo": {"area": Rect2(6.9, 0, 2.3, 1), "embers": 1, "fire": false},
-	"d1": {"area": Rect2(3.9, 2.0, 2.8, 0.9), "embers": 2, "fire": false},
-	"d2": {"area": Rect2(7.2, 2.0, 2.3, 0.9), "embers": 1, "fire": true},
-	"d3": {"area": Rect2(7.9, 3.4, 1.9, 0.9), "embers": 0, "fire": false},
-	"torre": {"area": Rect2(10.0, 0.2, 1.3, 2.7), "embers": 3, "fire": false},
-	"mura": {"area": Rect2(2.2, -1.4, 4.9, 0.9), "embers": 3, "fire": false},
-	"cripta": {"area": Rect2(4.4, 3.4, 2.7, 0.9), "embers": 3, "fire": false},
+	"radura": {"area": Rect2(0, 0, 3.0, 1), "bounds": Rect2(-2, -5, 60, 17), "embers": 2, "fire": false},
+	"bosco": {"area": Rect2(3.5, 0, 2.9, 1.3), "bounds": Rect2(-2, -12, 56, 26), "embers": 3, "fire": true},
+	"passo": {"area": Rect2(6.9, 0, 2.3, 1), "bounds": Rect2(-2, -5, 44, 17), "embers": 1, "fire": false},
+	"d1": {"area": Rect2(3.9, 2.0, 2.8, 0.9), "bounds": Rect2(-2, -5, 56, 17), "embers": 2, "fire": false},
+	"d2": {"area": Rect2(7.2, 2.0, 2.3, 0.9), "bounds": Rect2(-2, -5, 44, 22), "embers": 1, "fire": true},
+	"d3": {"area": Rect2(7.9, 3.4, 1.9, 0.9), "bounds": Rect2(-2, -5, 34, 22), "embers": 0, "fire": false},
+	"torre": {"area": Rect2(10.0, 0.2, 1.3, 2.7), "bounds": Rect2(-3, -5, 28, 61), "embers": 3, "fire": false},
+	"mura": {"area": Rect2(2.2, -1.4, 4.9, 0.9), "bounds": Rect2(-2, -5, 56, 28), "embers": 3, "fire": false},
+	"cripta": {"area": Rect2(4.4, 3.4, 2.7, 0.9), "bounds": Rect2(-2, -5, 66, 24), "embers": 3, "fire": false},
 }
 ## Passaggi fra due stanze: da punto a punto, in caselle.
 const WAYS := [
@@ -34,6 +34,12 @@ const SIZE := Vector2(11.3, 6.2)
 const ORIGIN := Vector2(0, 1.4)
 const INK := Color(1, 0.72, 0.42)
 const PAPER := Color(1, 0.62, 0.38, 0.13)
+const STAR_INK := Color(1, 0.9, 0.68)
+## Ciò che si segna resta sempre dentro il disegno della stanza, anche l'eroe mentre cade.
+const MARGIN := 0.12
+## La costellazione che mostra dove sono di preciso le stelle che mancano.
+const GUIDE := "torre"
+const NAME_SIZE := 17
 const NAMES := {
 	"radura": "Radura", "bosco": "Bosco", "passo": "Passo", "d1": "Catacombe",
 	"d2": "Martello", "d3": "Trono", "torre": "Torre",
@@ -47,6 +53,20 @@ static func is_visited(room: String) -> bool:
 	return GameState.has_flag("visited/" + room)
 
 
+## Il nome breve di una stanza, del vecchio mondo o di una missione.
+static func room_name(room: String) -> String:
+	var mission := Places.of_room(room)
+	return NAMES[room] if mission == "" else MissionMap.LIST[mission].rooms[room].name
+
+
+## Una stella a quattro punte, come quelle del cielo; `waist` è quanto resta larga fra una punta e l'altra.
+static func star_shape(at: Vector2, radius: float, waist := 0.24) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for i in 8:
+		points.append(at + Vector2.UP.rotated(TAU * i / 8.0) * (radius if i % 2 == 0 else radius * waist))
+	return points
+
+
 func _init() -> void:
 	custom_minimum_size = SIZE * CELL
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -57,9 +77,82 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## Dove cade sulla mappa, in caselle, un punto della stanza in metri.
+func spot(room: String, at: Vector2) -> Vector2:
+	var area: Rect2 = _data(room).area
+	var bounds: Rect2 = _data(room).bounds
+	var part := (at - bounds.position) / bounds.size
+	var point := area.position + Vector2(part.x, 1.0 - part.y) * area.size
+	return point.clamp(area.position + Vector2.ONE * MARGIN, area.end - Vector2.ONE * MARGIN)
+
+
+## Le stelle di una stanza che si possono cercare: `id`, `found`, `at` in caselle, ed `exact` se `at` è il punto vero
+## e non un posto nella fila. In fila prima le faville e poi le stelle cadute, e di ognuna prima quelle trovate.
+func marks(room: String) -> Array[Dictionary]:
+	var stars := StarSky.in_room(room)
+	var guided := StarSky.is_complete(GUIDE)
+	var all: Array[Dictionary] = []
+	var row := 0
+	var night := Backdrop.is_night() or Places.of_room(room) != ""
+	for family: String in ["ember/", "stella/"] if night else ["ember/"]:
+		for found: bool in [true, false]:
+			for star in stars:
+				if not star.id.begins_with(family) or GameState.has_flag(star.id) != found:
+					continue
+				# Quelle senza ancora un posto nella stanza restano in fila.
+				var exact: bool = guided and not found and star.at != Vector2.ZERO
+				all.append({"id": star.id, "found": found, "at": spot(room, star.at) if exact else _in_row(room, row), "exact": exact})
+				row += int(not exact)
+	return all
+
+
+## Il riquadro di una stanza, in punti come quelli qui sotto.
+func room_place(room: String) -> Rect2:
+	var area: Rect2 = _data(room).area
+	return Rect2(area.position * CELL, area.size * CELL)
+
+
+static func mark_place(mark: Dictionary) -> Rect2:
+	return Rect2(mark.at * CELL - Vector2(8, 8), Vector2(16, 16))
+
+
+## Il fuoco sta in basso a destra; se lì c'è il punto esatto di una stella, un po' più a sinistra.
+func fire_place(room: String, signs: Array[Dictionary]) -> Rect2:
+	var area := room_place(room)
+	var place := Rect2(area.end - Vector2(23, 29), Vector2(14, 20))
+	while place.position.x > area.position.x and signs.any(func(mark: Dictionary) -> bool: return place.intersects(mark_place(mark))):
+		place.position.x -= 4.0
+	return place
+
+
+## Il nome sta in alto a sinistra; se lì c'è il punto esatto di una stella, nel primo posto libero.
+func name_place(room: String, signs: Array[Dictionary]) -> Rect2:
+	var area := room_place(room)
+	var words := Vector2(get_theme_default_font().get_string_size(room_name(room), HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE).x, 16)
+	var taken := signs.map(func(mark: Dictionary) -> Rect2: return mark_place(mark).grow_side(SIDE_RIGHT, 4.0))
+	if _data(room).get("fire", false):
+		taken.append(fire_place(room, signs))
+	for y: float in [9.0, area.size.y - 22.0]:
+		for x in range(8, int(area.size.x - words.x) - 2, 4):
+			var place := Rect2(area.position + Vector2(x, y), words)
+			if not taken.any(place.intersects):
+				return place
+	return Rect2(area.position + Vector2(8, 9), words)
+
+
+## Posto e misure di una stanza.
+func _data(room: String) -> Dictionary:
+	return ROOMS[room]
+
+
+## Il posto numero `i` della fila dei segni.
+func _in_row(room: String, i: int) -> Vector2:
+	var area: Rect2 = _data(room).area
+	return Vector2(area.position.x, area.end.y) + Vector2(15 + 16 * i, -13) / CELL
+
+
 func _draw() -> void:
 	draw_set_transform(ORIGIN * CELL)
-	var font := get_theme_default_font()
 	for way: Array in WAYS:
 		if is_visited(way[0]) or is_visited(way[1]):
 			var both := is_visited(way[0]) and is_visited(way[1])
@@ -73,16 +166,31 @@ func _draw() -> void:
 	for room: String in ROOMS:
 		if not is_visited(room):
 			continue
-		var data: Dictionary = ROOMS[room]
-		var area := Rect2(data.area.position * CELL, data.area.size * CELL)
+		var area := room_place(room)
+		var signs := marks(room)
 		draw_rect(area, PAPER if room != here else Color(INK, 0.28 + 0.1 * sin(_time * 4.0)))
 		draw_rect(area, INK, false, 2.0)
-		draw_string(font, area.position + Vector2(8, 22), NAMES[room], HORIZONTAL_ALIGNMENT_LEFT, area.size.x - 10, 17, Color(1, 0.93, 0.84))
-		var found := GameState.count_flags("ember/%s/" % room)
-		for i: int in data.embers:
-			_diamond(area.position + Vector2(15 + 16 * i, area.size.y - 13), 6.0, i < found)
-		if data.fire:
-			_flame(area.end - Vector2(16, 9))
+		_draw_name(room, signs)
+		if ROOMS[room].fire:
+			var fire := fire_place(room, signs)
+			_flame(Vector2(fire.get_center().x, fire.end.y))
+		_draw_marks(signs)
+
+
+func _draw_name(room: String, signs: Array[Dictionary]) -> void:
+	var at := name_place(room, signs).position + Vector2(0, 13)
+	draw_string(get_theme_default_font(), at, room_name(room), HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE, Color(1, 0.93, 0.84))
+
+
+func _draw_marks(signs: Array[Dictionary]) -> void:
+	for mark in signs:
+		var at: Vector2 = mark.at * CELL
+		if mark.exact:
+			_ring(at)
+		elif mark.id.begins_with("ember/"):
+			_diamond(at, 6.0, mark.found)
+		else:
+			_star(at, 7.0, mark.found)
 
 
 func _diamond(at: Vector2, size_px: float, full: bool) -> void:
@@ -97,3 +205,21 @@ func _diamond(at: Vector2, size_px: float, full: bool) -> void:
 func _flame(at: Vector2) -> void:
 	draw_colored_polygon(PackedVector2Array([at + Vector2(-6, 0), at + Vector2(-7, -8), at + Vector2(-1, -20), at + Vector2(7, -8), at + Vector2(6, 0)]), Color(1, 0.45, 0.2))
 	draw_colored_polygon(PackedVector2Array([at + Vector2(-3, 0), at + Vector2(-3, -5), at + Vector2(0, -11), at + Vector2(3, -5), at + Vector2(3, 0)]), Color(1, 0.88, 0.5))
+
+
+## Una stella caduta, più piena che in cielo: così piccola, il solo contorno sembrerebbe una stella accesa.
+func _star(at: Vector2, size_px: float, full: bool) -> void:
+	var points := star_shape(at, size_px, 0.45)
+	if full:
+		draw_colored_polygon(points, STAR_INK)
+	else:
+		points.append(points[0])
+		draw_polyline(points, Color(STAR_INK, 0.5), 1.5)
+
+
+## Il punto esatto di una stella che manca.
+func _ring(at: Vector2) -> void:
+	var beat := 0.5 + 0.5 * sin(_time * 4.0)
+	draw_circle(at, 8.0, Color(0.08, 0.04, 0.16, 0.7))
+	draw_circle(at, 1.8, STAR_INK)
+	draw_arc(at, 4.5 + 2.5 * beat, 0.0, TAU, 24, Color(STAR_INK, 1.0 - 0.3 * beat), 1.8, true)
