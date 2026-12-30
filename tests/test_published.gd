@@ -11,6 +11,41 @@ func test_no_published_name_disappears() -> void:
 			check(entry in now.entries.get(room, []), "sparito l'ingresso %s/%s" % [room, entry])
 
 
+## Quando la città si pubblica questi nomi entrano nei salvataggi: l'attrezzo li deve trovare tutti.
+func test_the_city_names_are_all_collected() -> void:
+	var now := PublishedNames.collect()
+	var wanted: Array[String] = ["seen/citta", "citta/ladro", "citta/rossa", "citta/scala", "citta/scorciatoia", "citta/mosaico", "citta/campanaro", "citta/campana",
+		"rock_cisterne", "rock_archivio"]
+	for chain in CityGraph.CHAINS:
+		wanted.append_array([chain, chain + GiantChain.SEEN])
+	for star: Dictionary in StarSky.LIST.campana.stars:
+		wanted.append(star.id)
+	for room in ["radura", "mura", "faro_scogliera"]:
+		wanted.append("stella/%s/riva" % room)
+	for fire: Dictionary in Places.LIST.citta.fires:
+		if fire.flag != "":
+			wanted.append(fire.flag)
+	for room in CityRoutes.rooms():
+		wanted.append("visited/" + room)
+	for id in wanted:
+		check(id in now.flags, "manca " + id)
+	# E nessun progresso della città scritto nel codice resta fuori.
+	for id in _city_flags():
+		check(id in now.flags, "manca %s, che è nel codice" % id)
+
+
+func _city_flags() -> Array[String]:
+	var found: Array[String] = []
+	var quoted := RegEx.create_from_string("\"(citta/[a-z_]+)\"")
+	for folder in ["core", "world/city", "world/water", "world", "rooms", "enemies/raiders", "ui"]:
+		for file in DirAccess.get_files_at("res://" + folder):
+			if file.ends_with(".gd") or file.ends_with(".tscn"):
+				for hit in quoted.search_all(FileAccess.get_file_as_string("res://%s/%s" % [folder, file])):
+					found.append(hit.get_string(1))
+	check(found.size() > 10, "solo %d nomi nel codice" % found.size())
+	return found
+
+
 func test_every_old_save_loads_whole() -> void:
 	var files := DirAccess.get_files_at("res://tests/fixtures/saves")
 	eq(files.size(), 6, "salvataggi della POC e della missione del faro")

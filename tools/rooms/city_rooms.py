@@ -313,6 +313,8 @@ def citta_giardino():
     s.put("column", 57.0, 0, -2.6)
     s.night_fire(48.4, 0)
     s.bell("Azzurra", 1, 55, 0)
+    # Senza, con l'acqua alta qui si arriverebbe solo viaggiando fra i fuochi: e la stella degli anemoni la vuole alta.
+    s.bell("Oro", 0, 46.4, 0)
     s.ledge(23.5, 0.5, "raft")
     s.switch("Argano", "winch", 22.8, 0.5, "citta/catena_giardino")
     s.anemone("Media1", 38.6, -6.2)

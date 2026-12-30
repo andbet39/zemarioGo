@@ -34,6 +34,10 @@ non arriva: il lume di Ambrosius aiuta a raggiungerle. In pausa, la pagina **Il 
 cercare le stelle che mancano e che cosa si vince completando una figura. Di notte ci sono anche bracieri nuovi, nella
 Torre, sulle Mura e nella Cripta: una volta accesi ci si può ripartire.
 
+Acceso il faro, sull'acqua si vede **la città sommersa**, in mano a goblin e orchi. Le sue campane, colpite con qualunque arma,
+muovono l'acqua di tutta la città: quella d'oro la alza, l'azzurra la porta a metà, la rossa la abbassa, e ogni altezza apre strade
+diverse. L'acqua fonda costa mezzo cuore. Spezzate le tre catene si sale al campanile.
+
 Nel titolo, **Arena (prova)** è il primo assaggio delle arene dei boss: vista dall'alto, W A S D per muoversi in ogni
 direzione, gli stessi tasti per i colpi e il salto che diventa schivata. Ciò che fa male è segnato a terra prima che
 arrivi. Non tocca la partita e si può rifare quante volte si vuole.
@@ -59,7 +63,7 @@ di servire quella cartella così com'è: basta importare il repository, senza ca
 
 ## Com'è fatto
 
-- `rooms/` le stanze: nove del vecchio regno, tre del faro (`faro_*`). Si collegano con `RoomExit` e `RoomEntry` (`world/`).
+- `rooms/` le stanze: nove del vecchio regno, tre del faro (`faro_*`), nove della città (`citta_*`). Si collegano con `RoomExit` e `RoomEntry` (`world/`).
 - `core/` partita e salvataggio (`GameState`), cambio stanza (`RoomManager`), suoni (`Sound`), preferenze (`Settings`).
 - `hero/`, `enemies/`, `world/`, `ui/`, `visual/` eroe, mostri, oggetti del mondo, schermate, animazioni ed effetti.
 - `arena/` lo scontro visto dall'alto: ha un eroe, una telecamera e uno schermo suoi, e non usa le stanze.
@@ -76,6 +80,12 @@ Apri la scena della stanza e premi F6: si parte con tutte le armi e senza toccar
 3. `python3 tools/rooms/make_rooms.py nome` crea `rooms/nome.tscn`. **Attenzione:** riscrive da capo, anche i ritocchi fatti a mano nell'editor.
 4. Aggiungi il nome a `ROOMS` in `tests/test_room_layouts.gd` e `ui/world_map.gd`, e a uno dei due `tests/test_room_routes_*.gd`.
 5. `tools/routes.sh nome` fa percorrere le strade all'eroe vero; `tools/test.sh room` controlla le regole.
+
+Nelle stanze della città (`tools/rooms/city_rooms.py`) l'acqua ha tre livelli, 0 alta, 1 media e 2 bassa, a −0,6, −5,6 e −10,6.
+Le campane sono `s.bell(nome, livello, x, y)`, ciò che galleggia `s.float(nome, pezzo, x, fondo)`, il posto sempre asciutto `s.dry(x, y)`.
+Ogni strada in `layouts.json` dice da dove parte e dove arriva (`start`, `end`), a quali `levels` si può fare, se vale anche
+al contrario (`back`), con che progressi (`needs`) e, se serve, con chi (`who`). `tools/test.sh city` le percorre con l'eroe vero e controlla,
+con il grafo di `tests/city_graph.gd`, che da nessuna situazione si resti chiusi e che ogni stella si raggiunga a piedi.
 
 ### Aggiungere una stella
 
@@ -118,14 +128,15 @@ Il percorso di Godot e Blender sta in `tools/env.sh`.
 | Comando | Cosa fa |
 |---|---|
 | `tools/test.sh [filtro]` | prove automatiche |
-| `tools/play.sh [--vedi] [faro]` | gioca da solo la partita intera, faro compreso; con `--vedi` apre la finestra e segnala gli scatti; con `faro` solo la missione |
+| `tools/play.sh [--vedi] [faro \| citta [mago]]` | gioca da solo la partita intera, faro compreso; con `--vedi` apre la finestra e segnala gli scatti; con `faro` o `citta` solo la missione |
+| `tools/try.sh <stanza> [livello] [progressi …]` | apre una stanza da giocare, con l'acqua e i progressi che vuoi, senza toccare i salvataggi; `WHO=mago` per Ambrosius |
 | `tools/arena.sh [riflessi=0.4] [partite=10] [martello]` | un bot gioca l'arena e stampa i conti: dice se c'è sempre un posto sicuro |
 | `tools/published.sh` | da lanciare quando si pubblica: aggiunge i nomi nuovi a quelli da non cambiare mai |
-| `tools/fps.sh res://rooms/x.tscn x,y …` | fotogrammi al secondo in più punti |
+| `tools/fps.sh res://rooms/x.tscn x,y … [acqua]` | fotogrammi al secondo in più punti; con `acqua` anche mentre l'acqua della città si muove |
 | `tools/web.sh [--prova \| --wifi \| --vercel]` | versione per il browser, con controllo dei pezzi mancanti |
 | `tools/look.sh res://rooms/x.tscn prefisso x,y …` | immagini di una stanza |
 | `tools/routes.sh [stanza …]` | percorre le strade delle stanze |
-| `tools/blender/build.sh [pezzo …]` | rigenera i modelli da `make_crypt.py`, `make_world.py` e `make_faro.py` |
+| `tools/blender/build.sh [pezzo …]` | rigenera i modelli dai file `tools/blender/make_*.py` |
 | `tools/audio/build.sh [suono …]` | rigenera suoni e musiche da `make_audio.py` |
 
 ## Crediti

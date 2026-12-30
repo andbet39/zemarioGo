@@ -56,6 +56,26 @@ func reach(place: String, level: int, flags: Array, closed: Array = []) -> Dicti
 	return _spread([[_dry(place, level), level, _settle(mask)]], closed)
 
 
+## Gli stati da attraversare per andare da un posto, con i progressi e l'acqua della partita in corso, a uno che piace a
+## `wanted`. Il primo è dove si sta; vuoto se non ci si arriva.
+func way(place: String, wanted: Callable, closed: Array = []) -> Array[Array]:
+	var mask := 0
+	for flag in _flags:
+		if GameState.has_flag(flag):
+			mask |= _bit(flag)
+	var here := [place, GameState.water, _settle(mask)]
+	var seen := _spread([here], closed)
+	var path: Array[Array] = []
+	for state: Array in seen:
+		if wanted.call(state):
+			var step: Variant = state
+			while step != null:
+				path.push_front(step)
+				step = seen[step]
+			break
+	return path
+
+
 ## Vero se da lì si arriva ancora alla porta del Campanile.
 func can_finish(place: String, level: int, flags: Array) -> bool:
 	return reach(place, level, flags).keys().any(is_goal)
@@ -106,9 +126,12 @@ func _spread(from: Array, closed: Array) -> Dictionary:
 	var seen := {}
 	for state: Array in from:
 		seen[state] = null
+	# In ordine di distanza: risalendo di stato in stato si trova la strada più corta.
 	var open := from.duplicate()
-	while not open.is_empty():
-		var state: Array = open.pop_back()
+	var i := 0
+	while i < open.size():
+		var state: Array = open[i]
+		i += 1
 		for next: Array in _next(state, closed):
 			if next not in seen:
 				seen[next] = state
@@ -176,6 +199,9 @@ func _read(id: String) -> void:
 		var needs := 0
 		for flag: String in route.get("needs", []):
 			needs |= _bit(flag)
+		# A un masso si arriva da due lati: finché è intero, dall'altra parte non si passa.
+		if spots.get(route.start) is BreakableRock:
+			needs |= _bit(spots[route.start].flag)
 		var from: String = id + "/" + route.start
 		if from not in _roads:
 			_roads[from] = []

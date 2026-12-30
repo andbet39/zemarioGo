@@ -314,6 +314,7 @@
 		],
 		"routes": [
 			{"name": "azzurra", "start": "checkpoint", "end": "Azzurra", "from": [48.4, 0], "to": [[55, 0]], "levels": [0, 1, 2], "back": true},
+			{"name": "oro", "start": "checkpoint", "end": "Oro", "from": [48.4, 0], "to": [[46.4, 0]], "levels": [0, 1, 2], "back": true},
 			{"name": "asciutto", "start": "asciutto", "end": "checkpoint", "from": [51.6, 0], "to": [[48.4, 0]], "levels": [0, 1, 2], "back": true},
 			{"name": "Piazza", "start": "checkpoint", "end": "VersoPiazza", "from": [48.4, 0], "to": [[58, -2.5], [62, -5], [75, -5]], "levels": [1, 2], "back": true},
 			{"name": "verso l'Approdo", "start": "checkpoint", "end": "VersoApprodo", "from": [48.4, 0], "to": [[43.9, -3], [36, -10], [19, -10], [1, -10]], "levels": [2]},

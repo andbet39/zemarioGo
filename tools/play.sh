@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Uso: tools/play.sh [--vedi] [faro]   gioca da solo la partita intera, dai tasti; con --vedi mostra la finestra e segnala gli scatti.
-# Con "faro" gioca solo la missione del faro, da una partita già finita.
+# Uso: tools/play.sh [--vedi] [faro | citta [mago]]   gioca da solo la partita intera, dai tasti; con --vedi mostra la finestra e segnala gli scatti.
+# Con "faro" gioca solo la missione del faro, da una partita già finita; con "citta" la città, dal faro acceso alla prima ora.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source tools/env.sh

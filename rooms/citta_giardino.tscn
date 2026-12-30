@@ -496,6 +496,16 @@ position = Vector3(55, 3.72, -1.7)
 level = 1
 gagged_until = ""
 
+[node name="BellFrame1" parent="Scenery" instance=ExtResource("r18")]
+position = Vector3(46.4, 0, -1.7)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Oro" parent="Actors" instance=ExtResource("r19")]
+position = Vector3(46.4, 3.72, -1.7)
+level = 0
+gagged_until = ""
+
 [node name="Appoggio0" type="StaticBody3D" parent="Actors"]
 position = Vector3(23.5, 0.5, 0)
 collision_mask = 0

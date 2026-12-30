@@ -1,7 +1,8 @@
 extends RouteBot
 ## Gioca da solo il giro intero, dai tasti: nuova partita, spada, martello, Re, cuore, Passo, finale.
 ## Poi il faro: fiamma, raffiche, guardiano e lume. Stampa tempo, vita e morti di ogni stanza.
-## Serve a sapere che si può finire e quanto è duro. Con "faro" gioca solo la missione, da una partita finita.
+## Serve a sapere che si può finire e quanto è duro. Con "faro" gioca solo la missione, da una partita finita;
+## con "citta" la città, dal faro acceso alla prima ora: conosce già la strada, e combatte solo il Campanaro.
 
 const SWORD_REACH := 2.0
 const TRIP := [
@@ -26,6 +27,8 @@ var _last := 0
 var _frames := 0
 var _long := 0
 var _lost := 0
+## Secondi passati in ogni stanza della città.
+var _spent := {}
 
 
 func _ready() -> void:
@@ -36,6 +39,10 @@ func _ready() -> void:
 		for id in ["sword", "hammer", "heart", "rock_bosco", "rock_d1", "rock_d2", "passo_armored", "boss", "notte"]:
 			GameState.set_flag(id)
 		await _lighthouse()
+		await _finish()
+		return
+	if "citta" in OS.get_cmdline_user_args():
+		await _city()
 		await _finish()
 		return
 	await RoomManager.start_new_game()
@@ -75,6 +82,37 @@ func _finish() -> void:
 	Sound.silence()
 	await get_tree().create_timer(0.2).timeout
 	get_tree().quit()
+
+
+func _city() -> void:
+	for id in ["sword", "hammer", "heart", "boss", "notte", "mago", "faro/acceso", "seen/cambio"]:
+		GameState.set_flag(id)
+	var tour := CityTour.new()
+	add_child(tour)
+	await tour.start("mago" if "mago" in OS.get_cmdline_user_args() else "arthur")
+	var start := GameState.play_time
+	_spent = {"in corso": true}
+	await tour.reach_the_tower()
+	var story := await tour.win_the_tower()
+	_spent.erase("in corso")
+	for room: String in _spent:
+		print("%-16s %5.1f s  vita persa %d" % [room, _spent[room][0], _spent[room][1]])
+	print("Campanaro: vita %s" % story)
+	print("FINALE della città: %s  tempo %s  morti %d  %s" % [Places.state("citta") == Places.State.DONE, Ending.clock(GameState.play_time - start), GameState.deaths, ", ".join(tour.problems)])
+
+
+var _points_before := 0
+
+
+func _physics_process(delta: float) -> void:
+	if "in corso" not in _spent or RoomManager.current_room == null or RoomManager.hero == null:
+		return
+	var room := RoomManager.current_room.scene_file_path.get_file().get_basename()
+	if room not in _spent:
+		_spent[room] = [0.0, 0]
+	_spent[room][0] += delta
+	_spent[room][1] += maxi(_points_before - _points(), 0)
+	_points_before = _points()
 
 
 ## La missione del faro, dalla mappa del regno fino al faro acceso.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Uso: tools/fps.sh res://rooms/x.tscn x,y [x,y ...]   misura alla risoluzione dello schermo Retina
+# Uso: tools/fps.sh res://rooms/x.tscn x,y [x,y ...] [acqua]   misura alla risoluzione dello schermo Retina
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source tools/env.sh

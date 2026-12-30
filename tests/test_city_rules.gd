@@ -124,6 +124,20 @@ func test_archive_is_optional() -> void:
 		check(graph.can_finish(CityGraph.START, 0, []), "senza Archivio, con " + who)
 
 
+## Ogni stella ha una strada che ci arriva a piedi, dall'inizio, senza viaggiare fra i fuochi.
+func test_every_star_can_be_walked_to() -> void:
+	var graph := CityGraph.build()
+	var seen := graph.reach(CityGraph.START, 0, []).keys()
+	for room in _rooms():
+		var id := room.scene_file_path.get_file().get_basename()
+		for route in CityRoutes.of(id, room):
+			if not route.end in CityRoutes.spots(room) or not CityRoutes.spots(room)[route.end] is Star:
+				continue
+			var needs: Array = route.get("needs", []).filter(func(flag: String) -> bool: return flag != MosaicPuzzle.FLAG)
+			check(seen.any(func(state: Array) -> bool:
+				return state[0] == id + "/" + route.start and float(state[1]) in route.levels and needs.all(func(flag: String) -> bool: return graph.has_flag(state, flag))), "%s/%s: nessuno ci arriva a piedi" % [id, route.end])
+
+
 ## La rossa della Piazza è imbavagliata: finché non se ne suona una altrove, di lì l'acqua bassa non si chiama.
 func test_red_needs_a_red() -> void:
 	var graph := CityGraph.build()
