@@ -49,6 +49,7 @@ func _ready() -> void:
 		var free := Character.available()
 		choice = CharacterChoice.new(knight, free, GameState.character)
 		choice.show_locked(Character.ALL.keys().filter(func(id: String) -> bool: return id not in free))
+		knight.wear_stars(StarSky.is_complete("campana"))
 	else:
 		choice = CharacterChoice.new(knight, [Character.FIRST], Character.FIRST)
 	_build()

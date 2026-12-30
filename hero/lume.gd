@@ -4,6 +4,8 @@ extends Spell
 
 const GROUP := &"lume"
 const HOVER_SECONDS := 1.2
+## La Lanterna completa: quanto più a lungo resta sospeso e rivela.
+const STARLIGHT := 2.0
 const FADE_SECONDS := 0.3
 ## Entro quanto prende un braciere, misurato dal punto dove arde.
 const IGNITE_REACH := 1.5
@@ -13,6 +15,7 @@ const REVEAL_SECONDS := 5.0
 const ENERGY := 4.2
 
 var _left := HOVER_SECONDS
+var _reveal_seconds := REVEAL_SECONDS
 var _time := 0.0
 
 @onready var _wave: MeshInstance3D = $Wave
@@ -26,6 +29,9 @@ func _ready() -> void:
 
 func launch(hero: Hero) -> void:
 	hero.get_tree().call_group(GROUP, "pop")
+	if StarSky.is_complete("lanterna"):
+		_left *= STARLIGHT
+		_reveal_seconds *= STARLIGHT
 	super(hero)
 	add_to_group(GROUP)
 
@@ -73,7 +79,7 @@ func _shine() -> void:
 			cold.ignite()
 	for slab: HiddenSlab in get_tree().get_nodes_in_group(HiddenSlab.GROUP):
 		if global_position.distance_to(slab.global_position) < REVEAL_REACH:
-			slab.reveal(REVEAL_SECONDS)
+			slab.reveal(_reveal_seconds)
 
 
 func _fade() -> void:

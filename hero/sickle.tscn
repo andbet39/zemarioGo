@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://hero/sickle.gd" id="1"]
+[ext_resource type="Shader" path="res://world/flame/halo.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="halo"]
+render_priority = 1
+shader = ExtResource("2")
+shader_parameter/color = Color(1, 0.88, 0.68, 1)
+shader_parameter/strength = 0.6
+shader_parameter/rays = 0.0
+
+[sub_resource type="QuadMesh" id="halo_quad"]
+material = SubResource("halo")
+size = Vector2(2.2, 2.2)
+
+[node name="Sickle" type="Node3D"]
+script = ExtResource("1")
+tip = Vector3(0, -0.2, 0.5)
+speed = 24.0
+reach = 5.0
+damage = 1
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Halo" type="MeshInstance3D" parent="Model"]
+cast_shadow = 0
+mesh = SubResource("halo_quad")
+
+[node name="Crescent" type="Node3D" parent="Model"]
+transform = Transform3D(0.65, 0, 0, 0, 0.65, 0, 0, 0, 0.65, -0.8, 0, 0)
+
+[node name="Upper" type="MeshInstance3D" parent="Model/Crescent"]
+transform = Transform3D(0.819152, 0.573576, 0, 0.573576, -0.819152, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+
+[node name="Lower" type="MeshInstance3D" parent="Model/Crescent"]
+transform = Transform3D(0.819152, 0.573576, 0, -0.573576, 0.819152, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+
+[node name="Light" type="OmniLight3D" parent="."]
+position = Vector3(0, 0.1, 0.7)
+light_color = Color(1, 0.9, 0.74, 1)
+light_energy = 2.4
+omni_range = 5.0

@@ -4,6 +4,7 @@ extends Character
 const SWORD := preload("res://KayKit_Adventurers_2.0_FREE/Assets/gltf/sword_1handed.gltf")
 const HAMMER := preload("res://assets/props/hammer.glb")
 const SLASH := preload("res://visual/fx/slash.tscn")
+const SICKLE := preload("res://hero/sickle.tscn")
 ## Il martello a riposo: di traverso sulla schiena, con la testa in basso.
 const HAMMER_ON_BACK := Transform3D(Basis(Vector3(0, 0, 1), deg_to_rad(145.0)), Vector3(-0.3, 0.52, -0.4))
 
@@ -35,6 +36,8 @@ func strike(hero: Hero, attack: Hero.Attack) -> void:
 		slash.scale.x = hero.facing
 		hero.add_child(slash)
 		Sound.play(&"swing", -5.0, 0.12)
+		if hero.is_unhurt() and StarSky.is_complete("spada"):
+			(SICKLE.instantiate() as Sickle).launch(hero)
 	else:
 		var dust: Node3D = Hero.DUST.instantiate()
 		dust.position = hero.position + Vector3(hero.facing * 1.7, 0.1, 0.2)

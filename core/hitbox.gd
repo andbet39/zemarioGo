@@ -19,7 +19,13 @@ func activate(damage: int, type: Hit.Type, seconds: float) -> void:
 	_damage = damage
 	_type = type
 	_left = seconds
-	_struck.clear()
+	# Un elenco nuovo a ogni colpo: chi tiene quello di prima non se lo vede svuotare.
+	_struck = []
+
+
+## Chi è già stato colpito da questo colpo. È l'elenco vero: aggiungendo qualcuno, la zona lo salta.
+func struck() -> Array[Hurtbox]:
+	return _struck
 
 
 func deactivate() -> void:

@@ -14,7 +14,7 @@ static var look := _look()
 
 
 func _ready() -> void:
-	mesh = _arc()
+	mesh = arc()
 	var material: StandardMaterial3D = look.duplicate()
 	material_override = material
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -35,8 +35,8 @@ static func _look() -> StandardMaterial3D:
 	return material
 
 
-## Falce sottile in coda e larga in testa.
-func _arc() -> ArrayMesh:
+## Falce sottile in coda e larga in testa. La usa anche la falce di luce (Sickle).
+static func arc() -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
 	for i in STEPS + 1:

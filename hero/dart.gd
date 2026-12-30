@@ -2,9 +2,20 @@ class_name Dart
 extends Spell
 ## Il dardo del Mago: ferisce il primo che incontra. Scudi e massi lo fermano.
 
+## Quanti bersagli attraversa prima di fermarsi.
+var piercing := 0
+
+var _passed: Array[Node] = []
+
 
 func _meets(target: Hurtbox) -> bool:
-	if target.receive(_hit()) == Hit.Result.IGNORED:
+	if target.target in _passed:
+		return false
+	var result := target.receive(_hit())
+	if result == Hit.Result.IGNORED:
+		return false
+	if result == Hit.Result.HURT and _passed.size() < piercing:
+		_passed.append(target.target)
 		return false
 	_burst()
 	return true

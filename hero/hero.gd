@@ -182,6 +182,11 @@ func is_alive() -> bool:
 	return health.points > 0
 
 
+## Vero a vita piena.
+func is_unhurt() -> bool:
+	return health.points >= health.max_points
+
+
 func is_invulnerable() -> bool:
 	return _invulnerable_left > 0.0
 

@@ -22,6 +22,7 @@ const UPPER_BODY := [
 const LEFT_ARM := ["upperarm.l", "lowerarm.l", "wrist.l", "hand.l", "handslot.l"]
 const TURN_SPEED := 20.0
 const FLASH_SECONDS := 0.12
+const STAR_CLOAK := preload("res://visual/star_cloak.tres")
 
 @export var model: PackedScene
 ## Livelli di luce del modello e di ciò che ha in mano. Il 2 è quello della luce dell'eroe.
@@ -42,6 +43,7 @@ var _action: AnimationNodeAnimation
 var _shot: AnimationNodeOneShot
 var _slots: Dictionary[StringName, BoneAttachment3D] = {}
 var _guarding := false
+var _starry := false
 var _action_left := 0.0
 var _flash_left := 0.0
 ## Il fotogramma in cui il lampo è cominciato.
@@ -92,6 +94,7 @@ func _build() -> void:
 	add_child(_root)
 	for mesh: MeshInstance3D in _root.find_children("*", "MeshInstance3D", true, false):
 		mesh.layers = layers
+	_dress_cape()
 	_tree = AnimationTree.new()
 	_tree.add_animation_library(&"", library())
 	_tree.tree_root = _build_tree()
@@ -183,6 +186,19 @@ func set_facing(direction: int) -> void:
 ## Ferma o riprende l'animazione, lasciando il modello nella posa in cui si trova.
 func set_paused(paused: bool) -> void:
 	process_mode = Node.PROCESS_MODE_DISABLED if paused else Node.PROCESS_MODE_INHERIT
+
+
+## Il mantello di stelle, o di nuovo il suo. Resta anche cambiando modello.
+func wear_stars(on: bool) -> void:
+	_starry = on
+	if is_node_ready():
+		_dress_cape()
+
+
+func _dress_cape() -> void:
+	# Sopra il materiale del modello, che resta dov'è: basta toglierlo per riaverlo.
+	for cape: MeshInstance3D in _root.find_children("*_Cape", "MeshInstance3D", true, false):
+		cape.material_override = STAR_CLOAK if _starry else null
 
 
 ## Lampo bianco, per i colpi subiti.

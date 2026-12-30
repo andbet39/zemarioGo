@@ -24,6 +24,8 @@ func _owned_actions() -> Array[String]:
 
 func strike(hero: Hero, attack: Hero.Attack) -> void:
 	var spell: Spell = (DART if attack == dart_attack else LUME).instantiate()
+	if spell is Dart and hero.is_unhurt() and StarSky.is_complete("spada"):
+		(spell as Dart).piercing = 1
 	spell.launch(hero)
 	var glint: Node3D = GLINT.instantiate()
 	glint.position = Vector3(Spell.TIP.x * hero.facing, Spell.HEIGHT + Spell.TIP.y, 0.8)

@@ -15,6 +15,8 @@ const SETTLE_SECONDS := 0.14
 @export var speed := 18.0
 @export var reach := 9.0
 @export var damage := 1
+## Da dove parte ciò che si vede, rispetto al centro della traiettoria.
+@export var tip := TIP
 
 var direction := 1
 var flying := false
@@ -41,7 +43,7 @@ func launch(hero: Hero) -> void:
 	flying = true
 	set_physics_process(true)
 	_model.scale.x = direction
-	_model.position = Vector3(TIP.x * direction, TIP.y, TIP.z)
+	_model.position = Vector3(tip.x * direction, tip.y, tip.z)
 	create_tween().tween_property(_model, "position", Vector3.ZERO, SETTLE_SECONDS)
 
 

@@ -11,7 +11,7 @@ const SCENES: Array[PackedScene] = [
 	preload("res://visual/fx/orb_pop.tscn"),
 	preload("res://visual/fx/stars.tscn"),
 ]
-const SPELLS: Array[PackedScene] = [preload("res://hero/dart.tscn"), preload("res://hero/lume.tscn")]
+const SPELLS: Array[PackedScene] = [preload("res://hero/dart.tscn"), preload("res://hero/lume.tscn"), preload("res://hero/sickle.tscn")]
 const SPELL_SECONDS := 0.4
 const STAR_NEAR := preload("res://world/scenery/shaders/star_near.gdshader")
 
@@ -30,6 +30,7 @@ func _ready() -> void:
 	near.shader = STAR_NEAR
 	_show_briefly(_card(QuadMesh.new(), near))
 	_show_briefly(_card(StarField.star_mesh(), StarField.look))
+	_show_briefly(_card(QuadMesh.new(), CharacterVisual.STAR_CLOAK))
 
 
 func _card(mesh: Mesh, material: Material) -> MeshInstance3D:
