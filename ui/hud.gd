@@ -8,6 +8,7 @@ const TITLE_SECONDS := 2.6
 
 var hearts: HeartRow
 var kit: KitIcons
+var gauge: WaterGauge
 
 var _vignette: ShaderMaterial
 var _hint: PanelContainer
@@ -108,9 +109,15 @@ func is_boss_shown() -> bool:
 	return _boss.visible
 
 
+## L'indicatore dell'acqua: solo nelle stanze della città.
+func show_gauge(on: bool) -> void:
+	gauge.visible = on
+
+
 ## Pulisce ciò che riguarda la stanza appena lasciata.
 func clear_room() -> void:
 	show_lore("")
+	show_gauge(false)
 	_boss.visible = false
 
 
@@ -125,6 +132,7 @@ func _process(delta: float) -> void:
 
 func _on_life(points: int, max_points: int) -> void:
 	hearts.show_life(points, max_points)
+	gauge.position.x = hearts.position.x + max_points / 2 * HeartRow.STEP + 16.0
 	_vignette.set_shader_parameter("weak", 1.0 if points in [1, 2] else 0.0)
 
 
@@ -153,6 +161,10 @@ func _build() -> void:
 	kit = KitIcons.new()
 	kit.position = Vector2(32, 78)
 	add_child(kit)
+	gauge = WaterGauge.new()
+	gauge.position = Vector2(0, 26)
+	gauge.visible = false
+	add_child(gauge)
 
 	_hint = PanelContainer.new()
 	_hint.add_theme_stylebox_override("panel", _panel(Color(0.06, 0.03, 0.1, 0.78), 22, 10))

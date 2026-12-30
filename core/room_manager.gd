@@ -239,6 +239,7 @@ func _place(entry: String, refill: bool) -> void:
 		_settle_body()
 	hero.set_invulnerable(ARRIVAL_SAFE_SECONDS)
 	camera.bounds = current_room.bounds
+	camera.set_view(SideCamera.DISTANCE, 0.0)
 	camera.make_current()
 	camera.snap()
 	hud.clear_room()

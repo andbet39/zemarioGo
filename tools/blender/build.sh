@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Uso: tools/blender/build.sh            rigenera tutti i pezzi di make_crypt.py, make_world.py, make_faro.py e make_realm.py e li importa
+# Uso: tools/blender/build.sh            rigenera tutti i pezzi di make_crypt.py, make_world.py, make_faro.py, make_city.py e make_realm.py e li importa
 #      tools/blender/build.sh tower gate solo quelli
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -10,7 +10,7 @@ run() {
 }
 export -f run; export BLENDER
 pieces() { grep -oE '(Piece|new)\("[a-z_]+"' "tools/blender/$1" | cut -d'"' -f2; }
-for script in make_crypt.py make_world.py make_faro.py make_realm.py; do
+for script in make_crypt.py make_world.py make_faro.py make_city.py make_realm.py; do
 	for piece in $(pieces "$script"); do
 		if [ $# -eq 0 ] || [[ " $* " == *" $piece "* ]]; then echo "$script $piece"; fi
 	done
@@ -18,7 +18,7 @@ done | xargs -P 4 -L 6 bash -c 'for ((i=1;i<$#;i+=2)); do j=$((i+1)); run "${!i}
 
 # I pezzi nuovi vanno importati due volte: la prima crea il file .import, dove si indica lo script dei materiali.
 "$GODOT" --headless --path . --import >/dev/null 2>&1 || true
-stale=$(grep -L 'import_script/path="res://world/crypt/crypt_import.gd"' assets/crypt/*.import assets/world/*.import || true)
+stale=$(grep -L 'import_script/path="res://world/crypt/crypt_import.gd"' assets/crypt/*.import assets/world/*.import assets/city/*.import || true)
 if [ -n "$stale" ]; then
 	sed -i '' -e 's#import_script/path=""#import_script/path="res://world/crypt/crypt_import.gd"#' \
 		-e 's#meshes/generate_lods=true#meshes/generate_lods=false#' -e 's#meshes/ensure_tangents=true#meshes/ensure_tangents=false#' $stale

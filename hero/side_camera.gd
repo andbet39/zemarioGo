@@ -10,11 +10,16 @@ const HEIGHT_OFFSET := 3.0
 ## Ritardo massimo: verso l'alto quando si sale, verso il basso quando si cade.
 const MAX_LAG_RISING := 3.5
 const MAX_LAG_FALLING := 1.5
+const GLANCE_OUT_SECONDS := 0.7
+const GLANCE_BACK_SECONDS := 0.9
 
 @export var target: Node3D
 @export var bounds := Rect2(-1000, -1000, 2000, 2000)
 
 var _center := Vector2.ZERO
+## La vista a cui si torna dopo un'occhiata: distanza e alzo.
+var _usual := Vector2(DISTANCE, 0.0)
+var _view_tween: Tween
 ## Quanto è lontana e quanto guarda più in alto del solito: cambia solo nei momenti da guardare.
 var _distance := DISTANCE
 var _lift := 0.0
@@ -53,9 +58,42 @@ func shake(strength: float, seconds: float) -> void:
 
 ## Si allontana e si alza piano, per far guardare qualcosa di grande.
 func pull_back(distance: float, lift: float, seconds: float) -> void:
-	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(self, "_distance", distance, seconds)
-	tween.tween_property(self, "_lift", lift, seconds)
+	_new_view_tween()
+	_move_view(distance, lift, seconds)
+
+
+## Da quanto lontano si guarda questa stanza, e quanto più in alto: subito, e dopo ogni occhiata si torna qui.
+func set_view(distance: float, lift: float) -> void:
+	if _view_tween != null:
+		_view_tween.kill()
+	_usual = Vector2(distance, lift)
+	_distance = distance
+	_lift = lift
+
+
+## Si allontana per `seconds`, poi torna alla vista della stanza. Un'occhiata nuova allunga quella di prima.
+func glance(distance: float, lift: float, seconds: float) -> void:
+	_new_view_tween()
+	_move_view(distance, lift, GLANCE_OUT_SECONDS)
+	_view_tween.chain().tween_interval(seconds - GLANCE_OUT_SECONDS)
+	_view_tween.chain()
+	_move_view(_usual.x, _usual.y, GLANCE_BACK_SECONDS)
+
+
+## Distanza e alzo di adesso.
+func view() -> Vector2:
+	return Vector2(_distance, _lift)
+
+
+func _new_view_tween() -> void:
+	if _view_tween != null:
+		_view_tween.kill()
+	_view_tween = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _move_view(distance: float, lift: float, seconds: float) -> void:
+	_view_tween.tween_property(self, "_distance", distance, seconds)
+	_view_tween.tween_property(self, "_lift", lift, seconds)
 
 
 ## Scuote la telecamera che sta inquadrando `node`, se è una di queste.
