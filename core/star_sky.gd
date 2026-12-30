@@ -4,6 +4,8 @@ class_name StarSky
 
 ## La campana grande: apre le stelle sotto il lago e serve per l'alba.
 const BELL := "citta/campana"
+## Il faro acceso scopre la città, e le sue stelle.
+const LIGHTHOUSE := "faro/acceso"
 const DAWN := "alba"
 const DAWN_STARS := 32
 
@@ -131,8 +133,10 @@ static func is_complete(constellation: String) -> bool:
 
 ## Vero se oggi la stella si può cercare: quelle sotto il lago aspettano la campana, quelle della città la città.
 static func is_open(id: String) -> bool:
-	if not has(id) or id.begins_with("stella/citta_"):
+	if not has(id):
 		return false
+	if id.begins_with("stella/citta_"):
+		return GameState.has_flag(LIGHTHOUSE)
 	return not id.ends_with("/riva") or GameState.has_flag(BELL)
 
 

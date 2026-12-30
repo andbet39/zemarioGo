@@ -5,6 +5,7 @@ const WOOD_STAR := "stella/bosco/ossa"
 const WOOD_STAR_AT := Vector3(21.6, 8.0, 0.0)
 const WOOD_EMBER := "ember/bosco/gradino"
 const WOOD_EMBER_AT := Vector3(34.0, 4.2, 0.0)
+const SCREENS: Array[Vector2i] = [Vector2i(1024, 768), Vector2i(1280, 720), Vector2i(1560, 720)]
 ## Quanto ci mette una stella presa ad accendersi in cielo.
 const RISE_FRAMES := 96
 const PAGE_HINT := "In pausa, la pagina «Il cielo» dice dove cercare le altre"
@@ -169,6 +170,9 @@ func test_lines_join_two_lit_stars() -> void:
 
 
 func test_the_sky_follows_the_camera() -> void:
+	# Senza finestra vera lo schermo è quadrato, e il cielo si stringerebbe.
+	var window := get_window().size
+	get_window().size = Vector2i(1280, 720)
 	GameState.set_flag("notte")
 	GameState.set_flag(WOOD_EMBER)
 	await _enter("bosco")
@@ -179,6 +183,30 @@ func test_the_sky_follows_the_camera() -> void:
 	var spot := StarField.place(StarSky.LIST.spada.sky + StarSky.LIST.spada.stars[2].spot * StarSky.LIST.spada.scale)
 	check(at.distance_to(spot) < 0.1, "al suo posto")
 	check(absf(spot.length() - 240.0) < 0.01, "a 240 metri")
+	get_window().size = window
+
+
+## Su uno schermo stretto il cielo si stringe: nessuna stella resta fuori dai lati.
+func test_every_star_fits_every_screen() -> void:
+	GameState.set_flag("notte")
+	for id in StarSky.ids():
+		GameState.set_flag(id)
+	await _enter("radura")
+	RoomManager.hero.appear(Vector3(28.0, 0.0, 0.0), 1)
+	var window := get_window().size
+	for size in SCREENS:
+		get_window().size = size
+		await frames(3)
+		RoomManager.camera.snap()
+		await frames(2)
+		var screen := get_viewport().get_visible_rect()
+		var faces := _skies()[0].mesh.get_faces()
+		var outside := 0
+		for i in range(0, faces.size(), 3):
+			if not screen.has_point(RoomManager.camera.unproject_position(_skies()[0].global_transform * faces[i].lerp(faces[i + 1], 0.5))):
+				outside += 1
+		eq([faces.size() / 6 > 40, outside], [true, 0], "%s: pezzi di cielo fuori" % size)
+	get_window().size = window
 
 
 ## L'alba gira il cielo e lo spegne: nel lago deve succedere la stessa cosa.

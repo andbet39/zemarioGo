@@ -10,6 +10,9 @@ const BRIGHT := Color(1, 0.94, 0.82)
 const NIGHT := Color(0.015, 0.02, 0.075)
 ## Quelle che ancora non si possono cercare: aspettano che il lago si abbassi.
 const UNDER_LAKE := "sotto il lago"
+const IN_CITY := "nella città"
+## Oltre, i nomi delle stanze non stanno in una riga.
+const MOST_ROOMS := 4
 const MARGIN := 84.0
 ## Dove stanno le figure: bordo, e in basso lo spazio delle scritte.
 const EDGE := 40.0
@@ -80,6 +83,12 @@ func where_text() -> String:
 	var missing: Array = figure.stars.filter(func(star: Dictionary) -> bool: return not GameState.has_flag(star.id))
 	if missing.is_empty():
 		return "%s:  completa" % figure.name
+	var in_city := missing.map(func(star: Dictionary) -> String: return star.id.get_slice("/", 1)).filter(func(room: String) -> bool: return room.begins_with("citta_"))
+	var different := {}
+	for room: String in in_city:
+		different[room] = true
+	if different.size() > MOST_ROOMS and StarSky.is_open(missing[0].id):
+		return "%s:  %d %s" % [figure.name, missing.size(), IN_CITY]
 	var rooms: Dictionary[String, int] = {}
 	var hidden := 0
 	for star: Dictionary in missing:

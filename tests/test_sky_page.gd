@@ -94,6 +94,21 @@ func test_says_where_to_look() -> void:
 	eq(_where(page, "corona"), "La Corona:  completa", "tutte")
 
 
+## Nove stanze non stanno in una riga: finché sono tante si dice solo dove.
+func test_where_stays_short() -> void:
+	GameState.set_flag("faro/acceso")
+	var page := await _open_page()
+	eq(_where(page, "campana"), "La Campana:  12 nella città", "tutte")
+	eq(_where(page, "corona"), "La Corona:  mancano  Catacombe (3)  ·  Martello  ·  Cripta (3)  ·  Trono", "quattro stanze si dicono")
+	for size in SCREENS:
+		await _resize(size)
+		for constellation: String in page.patches:
+			_where(page, constellation)
+			await frames(1)
+			check(get_viewport().get_visible_rect().encloses(page._where.get_global_rect()), "%s, %s: riga fuori dallo schermo" % [size, constellation])
+	_restore_window()
+
+
 func test_lake_stars_after_the_bell() -> void:
 	GameState.set_flag(StarSky.BELL)
 	var page := await _open_page()

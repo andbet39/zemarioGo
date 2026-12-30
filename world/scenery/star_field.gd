@@ -9,6 +9,8 @@ const AFTER_LAKE := 140.0
 ## Il perno del cielo che gira: così alto che le stelle scorrono di lato, senza tramontare né uscire subito in cima.
 const POLE := Vector2(0.0, 60.0)
 const STAR_SIZE := 3.4
+## Le figure sono disegnate per 16:9: su uno schermo più stretto si avvicinano, altrimenti quelle ai lati non si vedrebbero.
+const FULL_ASPECT := 16.0 / 9.0
 ## Le linee si fermano prima di toccare le stelle.
 const LINE_GAP := 2.2
 const LINE_WIDTH := 0.09
@@ -39,16 +41,17 @@ var turn := 0.0:
 		_mirror.basis = Basis.FLIP_Y * _sky.basis
 
 var _lit: Array[String] = []
+var _squeeze := 1.0
 var _material: ShaderMaterial = look.duplicate()
 var _sky := MeshInstance3D.new()
 var _mirror := MeshInstance3D.new()
 
 
-## Da gradi (destra, alto) al posto in cielo, a partire dalla telecamera.
-static func place(sky: Vector2) -> Vector3:
+## Da gradi (destra, alto) al posto in cielo, a partire dalla telecamera. `squeeze` stringe verso il centro.
+static func place(sky: Vector2, squeeze := 1.0) -> Vector3:
 	var side := deg_to_rad(sky.x)
 	var height := deg_to_rad(sky.y)
-	return Vector3(sin(side) * cos(height), sin(height), -cos(side) * cos(height)) * FAR
+	return Vector3(sin(side) * cos(height) * squeeze, sin(height), -cos(side) * cos(height)).normalized() * FAR
 
 
 ## Una stella sola, larga due metri: quella che sale, e quella che prepara la scheda grafica.
@@ -77,12 +80,21 @@ func _init() -> void:
 
 func _ready() -> void:
 	_lit.assign(StarSky.ids().filter(GameState.has_flag))
+	_squeeze = _screen_squeeze()
 	_build()
 	_follow()
 
 
 func _process(_delta: float) -> void:
 	_follow()
+	if _squeeze != _screen_squeeze():
+		_squeeze = _screen_squeeze()
+		_build()
+
+
+func _screen_squeeze() -> float:
+	var size := get_viewport().get_visible_rect().size
+	return minf(size.x / size.y / FULL_ASPECT, 1.0)
 
 
 ## Le stelle disegnate adesso.
@@ -132,7 +144,7 @@ func _place_of(id: String) -> Vector3:
 	var constellation: Dictionary = StarSky.LIST[StarSky.constellation_of(id)]
 	for star: Dictionary in constellation.stars:
 		if star.id == id:
-			return place(constellation.sky + star.spot * constellation.scale)
+			return place(constellation.sky + star.spot * constellation.scale, _squeeze)
 	return Vector3.ZERO
 
 

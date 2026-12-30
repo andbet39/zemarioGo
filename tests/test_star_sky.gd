@@ -41,6 +41,13 @@ func test_the_sum_of_the_design() -> void:
 	eq(_in_room("faro_scogliera"), ["stella/faro_scogliera/scoglio", "stella/faro_scogliera/riva"], "anche quella sotto il lago")
 
 
+func test_the_city_opens_with_the_lighthouse() -> void:
+	eq(_in_room("citta_tetti"), [], "faro spento")
+	GameState.set_flag("faro/acceso")
+	eq(_in_room("citta_tetti"), ["stella/citta_tetti/cupola", "stella/citta_tetti/gronda"], "faro acceso")
+	eq(StarSky.ids().filter(StarSky.is_open).size(), 37, "tutte meno le tre del lago")
+
+
 func test_dawn_needs_stars_and_bell() -> void:
 	var ids := StarSky.ids()
 	_light(ids.slice(0, 31))
