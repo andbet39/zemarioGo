@@ -7,7 +7,67 @@
 			"from_passo",
 			"from_radura"
 		],
+		"citta_approdo": [
+			"asciutto",
+			"checkpoint",
+			"from_giardino",
+			"from_mercato",
+			"start"
+		],
+		"citta_archivio": [
+			"asciutto",
+			"from_cisterne",
+			"from_giardino"
+		],
+		"citta_campanile": [
+			"asciutto",
+			"checkpoint",
+			"from_piazza"
+		],
+		"citta_cantiere": [
+			"asciutto",
+			"checkpoint",
+			"from_cisterne",
+			"from_piazza"
+		],
+		"citta_cisterne": [
+			"asciutto",
+			"checkpoint",
+			"from_archivio",
+			"from_cantiere",
+			"from_piazza"
+		],
+		"citta_giardino": [
+			"asciutto",
+			"checkpoint",
+			"from_approdo",
+			"from_archivio",
+			"from_piazza"
+		],
+		"citta_mercato": [
+			"asciutto",
+			"from_approdo",
+			"from_piazza",
+			"from_tetti"
+		],
+		"citta_piazza": [
+			"asciutto",
+			"checkpoint",
+			"from_campanile",
+			"from_cantiere",
+			"from_cisterne",
+			"from_giardino",
+			"from_mercato",
+			"from_tetti"
+		],
+		"citta_tetti": [
+			"asciutto",
+			"checkpoint",
+			"from_mercato",
+			"from_piazza"
+		],
 		"cripta": [
+			"checkpoint",
 			"from_d1"
 		],
 		"d1": [
@@ -43,6 +103,7 @@
 			"start"
 		],
 		"mura": [
+			"checkpoint",
 			"from_passo",
 			"from_radura"
 		],
@@ -56,11 +117,27 @@
 			"start"
 		],
 		"torre": [
+			"checkpoint",
 			"from_d2"
 		]
 	},
 	"flags": [
+		"alba",
 		"boss",
+		"citta/campana",
+		"citta/campanaro",
+		"citta/cancello",
+		"citta/catena_cisterne",
+		"citta/catena_cisterne_vista",
+		"citta/catena_giardino",
+		"citta/catena_giardino_vista",
+		"citta/catena_tetti",
+		"citta/catena_tetti_vista",
+		"citta/ladro",
+		"citta/mosaico",
+		"citta/rossa",
+		"citta/scala",
+		"citta/scorciatoia",
 		"ember/bosco/gradino",
 		"ember/bosco/grotta",
 		"ember/bosco/mensola",
@@ -88,20 +165,64 @@
 		"faro/scala_3",
 		"faro/scogliera_b",
 		"faro/scogliera_c",
+		"fuoco/citta_campanile",
+		"fuoco/citta_cantiere",
+		"fuoco/citta_cisterne",
+		"fuoco/citta_giardino",
+		"fuoco/citta_piazza",
+		"fuoco/citta_tetti",
+		"fuoco/cripta",
+		"fuoco/mura",
+		"fuoco/torre",
 		"hammer",
 		"heart",
+		"heart_corona",
 		"heart_cripta",
 		"heart_lume",
 		"mago",
 		"notte",
 		"passo_armored",
+		"rock_archivio",
 		"rock_bosco",
+		"rock_cisterne",
 		"rock_d1",
 		"rock_d2",
 		"seen/cambio",
+		"seen/citta",
 		"seen/faro",
+		"stella/bosco/ossa",
+		"stella/citta_approdo/molo",
+		"stella/citta_archivio/mosaico",
+		"stella/citta_archivio/scaffale",
+		"stella/citta_campanile/salita",
+		"stella/citta_cantiere/rubata",
+		"stella/citta_cisterne/masso",
+		"stella/citta_giardino/anemone",
+		"stella/citta_giardino/lume",
+		"stella/citta_mercato/rubata",
+		"stella/citta_piazza/vasca",
+		"stella/citta_tetti/cupola",
+		"stella/citta_tetti/gronda",
+		"stella/d1/volta",
+		"stella/d3/trono",
+		"stella/faro_lanterna/cima",
+		"stella/faro_scala/ruota",
+		"stella/faro_scogliera/riva",
+		"stella/faro_scogliera/scoglio",
+		"stella/mura/riva",
+		"stella/radura/riva",
+		"stella/torre/tetto",
 		"sword",
 		"visited/bosco",
+		"visited/citta_approdo",
+		"visited/citta_archivio",
+		"visited/citta_campanile",
+		"visited/citta_cantiere",
+		"visited/citta_cisterne",
+		"visited/citta_giardino",
+		"visited/citta_mercato",
+		"visited/citta_piazza",
+		"visited/citta_tetti",
 		"visited/cripta",
 		"visited/d1",
 		"visited/d2",
