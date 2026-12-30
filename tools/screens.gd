@@ -89,6 +89,8 @@ func _ready() -> void:
 					GameState.set_flag(id)
 				await RoomManager.wait_for_dawn()
 				var sunrise := RoomManager.screen as Sunrise
+				while not sunrise._story.is_running():
+					await get_tree().process_frame
 				# La scena si porta a mano al momento voluto: non dipende da quanto va veloce il computer.
 				sunrise._story.pause()
 				sunrise._story.custom_step(SUNRISE_MOMENT)

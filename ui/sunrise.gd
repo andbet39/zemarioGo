@@ -12,6 +12,8 @@ const NIGHT_VIEW := Vector3(12.0, 4.0, 27.0)
 const NIGHT_TILT := 6.5
 const DAWN_VIEW := Vector3(4.0, 4.9, 24.0)
 const DAWN_TILT := 1.5
+## Per quanti fotogrammi si guarda, al buio, da dove si finirà.
+const UNSEEN_FRAMES := 2
 
 var _sky: StarField
 
@@ -60,8 +62,6 @@ func _play() -> void:
 	add_child(_sky)
 	_backdrop.night = 1.0
 	_backdrop.put_colossus_to_sleep(0.0)
-	_camera.position = NIGHT_VIEW
-	_camera.rotation_degrees.x = NIGHT_TILT
 
 	var words := lines()
 	_story = create_tween()
@@ -78,6 +78,39 @@ func _play() -> void:
 	for text: String in words.slice(1):
 		_say(text)
 	_story.tween_callback(_show_panel)
+	_story.pause()
+	_prepare_then_start()
+
+
+## L'erba lontana dalle luci entra in campo solo a metà scena, e nel browser la prima volta ferma l'immagine:
+## la si disegna subito, sotto il nero. Le scritte e i conti stanno sopra, così si può saltare anche adesso.
+func _prepare_then_start() -> void:
+	var tree := get_tree()
+	var dark := CanvasLayer.new()
+	dark.layer = 0
+	add_child(dark)
+	var cover := ColorRect.new()
+	cover.color = Color(0.02, 0.01, 0.04)
+	cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cover.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dark.add_child(cover)
+	_look_from(DAWN_VIEW, DAWN_TILT)
+	for i in UNSEEN_FRAMES:
+		await tree.process_frame
+	if not _over:
+		_look_from(NIGHT_VIEW, NIGHT_TILT)
+	# L'erba in primo piano segue la telecamera al passo fisico; poi anche questa vista si disegna una volta al buio.
+	await tree.physics_frame
+	for i in 2:
+		await tree.process_frame
+	dark.queue_free()
+	if not _over:
+		_story.play()
+
+
+func _look_from(view: Vector3, tilt: float) -> void:
+	_camera.position = view
+	_camera.rotation_degrees.x = tilt
 
 
 func _settle() -> void:
@@ -86,8 +119,7 @@ func _settle() -> void:
 	_backdrop.night = 0.0
 	_backdrop.dawn = 1.0
 	_backdrop.wake_colossus(0.5)
-	_camera.position = DAWN_VIEW
-	_camera.rotation_degrees.x = DAWN_TILT
+	_look_from(DAWN_VIEW, DAWN_TILT)
 
 
 ## L'alba è vista quando compaiono i conti: chi esce prima la può rifare. Aperta da sola non segna niente.

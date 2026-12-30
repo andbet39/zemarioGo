@@ -265,6 +265,69 @@ func _press_chosen(path: String) -> void:
 	await _until_playing()
 
 
+## Nel browser il primo pezzo d'erba lontano dalle luci ferma il gioco, ed entra in campo a metà scena:
+## lo si disegna subito, ma da lì non si deve vedere niente.
+func test_the_end_of_the_scene_is_drawn_first_in_the_dark() -> void:
+	for alone: bool in [false, true]:
+		var how := "da sola" if alone else "dal gioco"
+		_prepare(32)
+		var sunrise := await _just_opened(alone)
+		var from_the_end := 0
+		var from_the_start := 0
+		for i in 60:
+			var at_the_start := _looks_from(sunrise, Sunrise.NIGHT_VIEW, Sunrise.NIGHT_TILT)
+			if not _is_dark(sunrise):
+				check(at_the_start, "%s: al fotogramma %d si vede da %s" % [how, i, sunrise._camera.position])
+			elif at_the_start:
+				from_the_start += 1
+			elif _looks_from(sunrise, Sunrise.DAWN_VIEW, Sunrise.DAWN_TILT):
+				from_the_end += 1
+			await get_tree().process_frame
+		check(from_the_end >= 2, "%s: al buio si guarda da dove si finirà, %d fotogrammi" % [how, from_the_end])
+		check(from_the_start >= 1, "%s: e da dove si comincia, %d" % [how, from_the_start])
+		check(not _is_dark(sunrise), how + ": poi si vede")
+		check(sunrise._story.is_running(), how + ": e la scena va")
+		if alone:
+			sunrise.free()
+
+
+func test_skipping_in_the_first_frames() -> void:
+	for wait in 8:
+		_prepare(32)
+		var sunrise := await _just_opened(false)
+		for i in wait:
+			await get_tree().process_frame
+		sunrise.skip()
+		check(sunrise._panel.visible and sunrise.back_button.has_focus(), "al fotogramma %d: i conti" % wait)
+		check(GameState.has_flag(StarSky.DAWN), "al fotogramma %d: segnata" % wait)
+		await frames(60)
+		check(not _is_dark(sunrise), "al fotogramma %d: si vede" % wait)
+		check(_looks_from(sunrise, Sunrise.DAWN_VIEW, Sunrise.DAWN_TILT), "al fotogramma %d: da %s" % [wait, sunrise._camera.position])
+		_check_morning("al fotogramma %d" % wait)
+
+
+## L'alba appena messa in scena, senza aspettare che finisca di comparire.
+func _just_opened(alone: bool) -> Sunrise:
+	if alone:
+		var sunrise: Sunrise = load("res://ui/sunrise.tscn").instantiate()
+		add_child(sunrise)
+		return sunrise
+	RoomManager.wait_for_dawn()
+	while not RoomManager.screen is Sunrise:
+		await get_tree().process_frame
+	return _sunrise()
+
+
+func _looks_from(sunrise: Sunrise, view: Vector3, tilt: float) -> bool:
+	return sunrise._camera.position.is_equal_approx(view) and is_equal_approx(sunrise._camera.rotation_degrees.x, tilt)
+
+
+## Vero se la scena è tutta coperta di nero. Il velo di chi cambia schermata non conta: comincia subito ad andarsene.
+func _is_dark(sunrise: Sunrise) -> bool:
+	return sunrise.find_children("*", "ColorRect", true, false).any(func(cover: ColorRect) -> bool:
+		return cover.is_visible_in_tree() and cover.color.a == 1.0 and cover.get_global_rect().encloses(get_viewport().get_visible_rect()))
+
+
 func test_numbers() -> void:
 	_prepare(32)
 	GameState.play_time = 125.0
