@@ -44,7 +44,9 @@ func _ready() -> void:
 	# La partita si legge subito, per sapere chi c'è, ma riparte solo con "Continua".
 	# Senza una partita quello che è rimasto in memoria non conta.
 	if GameState.load_game():
-		choice = CharacterChoice.new(knight, Character.available(), GameState.character)
+		var free := Character.available()
+		choice = CharacterChoice.new(knight, free, GameState.character)
+		choice.show_locked(Character.ALL.keys().filter(func(id: String) -> bool: return id not in free))
 	else:
 		choice = CharacterChoice.new(knight, [Character.FIRST], Character.FIRST)
 	_build()

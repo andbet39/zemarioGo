@@ -9,11 +9,18 @@ signal changed
 const ARROW_SIDE := 1.62
 const ARROW_HEIGHT := 1.1
 const WORDS_HEIGHT := 2.75
+## Dove sta la prima sagoma, e di quanto si spostano a sinistra le altre. Accanto al fuoco una figura nera stona.
+const SHADE_PLACE := Vector3(10.75, 0, -1.3)
+const SHADE_STEP := 1.7
+const SHADE_YAW := PI * 0.92
+const SHADE_COLOR := Color(0.035, 0.02, 0.07)
 
 ## Chi si vede. Può essere un nome che questa versione non conosce: allora la figura è Arthur.
 var chosen: String
 ## Sinistra e destra. Vuoto se non c'è niente da scegliere.
 var arrows: Array[Button] = []
+## Chi non è ancora libero: si vede solo la forma.
+var shades: Array[CharacterVisual] = []
 
 var _figure: CharacterVisual
 var _ids: Array[String]
@@ -45,6 +52,23 @@ func step(way: int) -> void:
 	_dress()
 	Sound.play(&"ui_move", -6.0, 0.0)
 	changed.emit()
+
+
+## Mette sulla riva le sagome di `ids`, accanto alla figura.
+func show_locked(ids: Array[String]) -> void:
+	var ink := StandardMaterial3D.new()
+	ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ink.albedo_color = SHADE_COLOR
+	for id in ids:
+		var shade := CharacterVisual.new()
+		shade.model = Character.make(id).model
+		shade.position = SHADE_PLACE + Vector3.LEFT * SHADE_STEP * shades.size()
+		_figure.add_sibling(shade)
+		shade.rotation.y = SHADE_YAW
+		shade.turn_to(SHADE_YAW)
+		for mesh: MeshInstance3D in shade.find_children("*", "MeshInstance3D", true, false):
+			mesh.material_override = ink
+		shades.append(shade)
 
 
 func _dress() -> void:

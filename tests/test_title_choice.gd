@@ -131,6 +131,50 @@ func test_first_step_from_an_unknown_character_shows() -> void:
 	eq(title.choice.chosen, "mago", "destra")
 
 
+## Chi non è ancora libero si intravede e basta: né nome né scelta.
+func test_locked_friend_is_a_dark_shape() -> void:
+	var title := await _start("arthur", ["sword"])
+	eq(title.choice.shades.size(), 1, "una sagoma")
+	for shade: CharacterVisual in title.choice.shades:
+		eq(shade.model, Character.make("mago").model, "di Ambrosius")
+		check(shade.is_visible_in_tree(), "si vede")
+		var meshes := shade.find_children("*", "MeshInstance3D", true, false)
+		check(not meshes.is_empty(), "ha un corpo")
+		for mesh: MeshInstance3D in meshes:
+			var ink := mesh.material_override as StandardMaterial3D
+			check(ink != null and ink.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED, "tutta scura: " + mesh.name)
+	check(title.choice.arrows.is_empty(), "niente frecce")
+	eq(title.continue_button.text, "Continua", "voce")
+	for label: Label in title.find_children("*", "Label", true, false):
+		check("Ambrosius" not in label.text, "il nome non si dice")
+
+
+func test_nothing_to_choose_when_alone() -> void:
+	var title := await _start("arthur", ["sword"])
+	await _key(KEY_RIGHT)
+	eq(title.choice.chosen, "arthur", "scelto")
+
+
+func test_no_shapes_once_free() -> void:
+	var title := await _start()
+	eq(title.choice.shades.size(), 0, "sagome")
+
+
+## Quello che è rimasto in memoria da prima non vale se non c'è una partita da riprendere.
+func test_without_a_save_only_arthur() -> void:
+	for text: String in ["", "{rotto"]:
+		GameState.save_enabled = false
+		GameState.set_flag("mago")
+		GameState.character = "mago"
+		if text != "":
+			write_save(text)
+		await RoomManager.show_title()
+		var title := RoomManager.screen as TitleScreen
+		eq(_shown(title), Character.make("arthur").model, "figura")
+		check(title.choice.shades.is_empty() and title.choice.arrows.is_empty(), "nessun altro")
+		check(not title.continue_button.visible, "non si continua")
+
+
 ## Una partita salvata, poi il gioco riaperto da capo sul titolo.
 func _start(who := "arthur", flags: Array[String] = ["sword", "hammer", "mago"]) -> TitleScreen:
 	for id in flags:
