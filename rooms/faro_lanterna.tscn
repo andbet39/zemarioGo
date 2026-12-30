@@ -20,7 +20,10 @@
 [ext_resource type="PackedScene" path="res://enemies/keeper.tscn" id="r17"]
 [ext_resource type="Script" path="res://rooms/keeper_arena.gd" id="r18"]
 [ext_resource type="PackedScene" path="res://world/flame/beacon.tscn" id="r19"]
-[ext_resource type="Script" path="res://world/room_exit.gd" id="r20"]
+[ext_resource type="Script" path="res://world/night_only.gd" id="r20"]
+[ext_resource type="PackedScene" path="res://world/star.tscn" id="r21"]
+[ext_resource type="PackedScene" path="res://world/hidden_slab.tscn" id="r22"]
+[ext_resource type="Script" path="res://world/room_exit.gd" id="r23"]
 
 [sub_resource type="BoxShape3D" id="arena"]
 size = Vector3(2, 12, 4)
@@ -223,6 +226,15 @@ shape = SubResource("arena")
 [node name="Faro" parent="Actors" instance=ExtResource("r19")]
 position = Vector3(39, 0, 0)
 
+[node name="Notte" type="Node3D" parent="."]
+script = ExtResource("r20")
+
+[node name="cima" parent="Notte" instance=ExtResource("r21")]
+position = Vector3(0.6, 7.8, 0)
+
+[node name="LastraCima" parent="Notte" instance=ExtResource("r22")]
+position = Vector3(3.6, 3.3, 0)
+
 [node name="from_scala" type="Marker3D" parent="Ways"]
 position = Vector3(2, 0, 0)
 script = ExtResource("r13")
@@ -230,7 +242,7 @@ facing = 1
 
 [node name="VersoScala" type="Area3D" parent="Ways"]
 position = Vector3(-1.5, 0, 0)
-script = ExtResource("r20")
+script = ExtResource("r23")
 target_room = "res://rooms/faro_scala.tscn"
 target_entry = "from_lanterna"
 height = 6.0

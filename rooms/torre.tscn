@@ -25,9 +25,13 @@
 [ext_resource type="PackedScene" path="res://world/crumbling_slab.tscn" id="r22"]
 [ext_resource type="PackedScene" path="res://world/lift.tscn" id="r23"]
 [ext_resource type="PackedScene" path="res://world/ember.tscn" id="r24"]
-[ext_resource type="PackedScene" path="res://world/stele.tscn" id="r25"]
-[ext_resource type="Script" path="res://world/room_entry.gd" id="r26"]
-[ext_resource type="Script" path="res://world/room_exit.gd" id="r27"]
+[ext_resource type="Script" path="res://world/night_only.gd" id="r25"]
+[ext_resource type="PackedScene" path="res://world/star.tscn" id="r26"]
+[ext_resource type="PackedScene" path="res://world/hidden_slab.tscn" id="r27"]
+[ext_resource type="PackedScene" path="res://world/stele.tscn" id="r28"]
+[ext_resource type="Script" path="res://world/room_entry.gd" id="r29"]
+[ext_resource type="PackedScene" path="res://world/checkpoint.tscn" id="r30"]
+[ext_resource type="Script" path="res://world/room_exit.gd" id="r31"]
 
 [sub_resource type="BoxShape3D" id="air"]
 size = Vector3(34, 46, 6)
@@ -393,18 +397,36 @@ position = Vector3(6.4, 25.4, 0)
 [node name="cima" parent="Actors" instance=ExtResource("r24")]
 position = Vector3(20.4, 43.4, 0)
 
-[node name="Stele0" parent="Actors" instance=ExtResource("r25")]
+[node name="Notte" type="Node3D" parent="."]
+script = ExtResource("r25")
+
+[node name="tetto" parent="Notte" instance=ExtResource("r26")]
+position = Vector3(1.4, 49.8, 0)
+
+[node name="LastraTetto" parent="Notte" instance=ExtResource("r27")]
+position = Vector3(4.4, 45.3, 0)
+
+[node name="Stele0" parent="Actors" instance=ExtResource("r28")]
 position = Vector3(19, 42, 0)
 text = "Da quassù l'ho visto piangere.\nIl colosso non fa la guardia al Re: aspetta la notte, come noi."
 
 [node name="from_d2" type="Marker3D" parent="Ways"]
 position = Vector3(2.4, 0, 0)
-script = ExtResource("r26")
+script = ExtResource("r29")
+facing = 1
+
+[node name="Fuoco" parent="Notte" instance=ExtResource("r30")]
+position = Vector3(4.6, 42, 0)
+flag = "fuoco/torre"
+
+[node name="checkpoint" type="Marker3D" parent="Ways"]
+position = Vector3(4.6, 42, 0)
+script = ExtResource("r29")
 facing = 1
 
 [node name="VersoD2" type="Area3D" parent="Ways"]
 position = Vector3(0.4, 0, 0)
-script = ExtResource("r27")
+script = ExtResource("r31")
 target_room = "res://rooms/d2.tscn"
 target_entry = "from_torre"
 height = 5.0

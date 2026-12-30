@@ -27,7 +27,10 @@
 [ext_resource type="PackedScene" path="res://enemies/mage.tscn" id="r24"]
 [ext_resource type="PackedScene" path="res://world/gate.tscn" id="r25"]
 [ext_resource type="Script" path="res://world/flame/brazier_lock.gd" id="r26"]
-[ext_resource type="Script" path="res://world/room_exit.gd" id="r27"]
+[ext_resource type="Script" path="res://world/night_only.gd" id="r27"]
+[ext_resource type="PackedScene" path="res://world/star.tscn" id="r28"]
+[ext_resource type="PackedScene" path="res://world/hidden_slab.tscn" id="r29"]
+[ext_resource type="Script" path="res://world/room_exit.gd" id="r30"]
 
 [sub_resource type="BoxShape3D" id="air"]
 size = Vector3(60, 70, 6)
@@ -501,16 +504,25 @@ position = Vector3(17, 30, 0)
 script = ExtResource("r8")
 facing = 1
 
+[node name="Notte" type="Node3D" parent="."]
+script = ExtResource("r27")
+
+[node name="ruota" parent="Notte" instance=ExtResource("r28")]
+position = Vector3(14.2, 37.8, 0)
+
+[node name="LastraRuota" parent="Notte" instance=ExtResource("r29")]
+position = Vector3(17.4, 33.3, 0)
+
 [node name="VersoLanterna" type="Area3D" parent="Ways"]
 position = Vector3(12.6, 30, 0)
-script = ExtResource("r27")
+script = ExtResource("r30")
 target_room = "res://rooms/faro_lanterna.tscn"
 target_entry = "from_scala"
 height = 5.0
 
 [node name="VersoScogliera" type="Area3D" parent="Ways"]
 position = Vector3(-1.5, 0, 0)
-script = ExtResource("r27")
+script = ExtResource("r30")
 target_room = "res://rooms/faro_scogliera.tscn"
 target_entry = "from_scala"
 height = 4.0

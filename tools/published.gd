@@ -6,7 +6,7 @@ extends Node
 const FILE := "res://tests/fixtures/published.json"
 const ROOMS := "res://rooms/"
 ## Progressi che non stanno in una stanza ma nel codice.
-const IN_CODE: Array[String] = ["notte", "mago", "seen/cambio"]
+const IN_CODE: Array[String] = ["notte", "mago", "seen/cambio", "heart_corona", "alba"]
 
 
 ## {"flags": [String], "entries": {"<stanza>": [String]}}, letti dalle stanze come sono adesso.
@@ -27,12 +27,14 @@ static func collect() -> Dictionary:
 		flags["visited/" + name_of_room] = true
 		for ember: Ember in room.find_children("*", "Ember", true, false):
 			flags[ember.flag()] = true
+		for star: Star in room.find_children("*", "Star", true, false):
+			flags[star.flag()] = true
 		for pickup: Pickup in room.find_children("*", "Pickup", true, false):
 			flags[pickup.flag if pickup.flag != "" else pickup.item] = true
 		for rock: BreakableRock in room.find_children("*", "BreakableRock", true, false):
 			if rock.flag != "":
 				flags[rock.flag] = true
-		for fire: MissionBrazier in room.find_children("*", "MissionBrazier", true, false):
+		for fire: Checkpoint in room.find_children("*", "Checkpoint", true, false):
 			if fire.flag != "":
 				flags[fire.flag] = true
 		for gate: Gate in room.find_children("*", "Gate", true, false):

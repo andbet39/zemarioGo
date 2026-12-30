@@ -58,7 +58,7 @@ func test_room_covers_camera() -> void:
 
 func test_everything_on_plane() -> void:
 	for room in _rooms():
-		for kind in ["Enemy", "Pickup", "RoomEntry", "Checkpoint", "Gate", "Ember", "Lift", "CrumblingSlab"]:
+		for kind in ["Enemy", "Pickup", "RoomEntry", "Checkpoint", "Gate", "Ember", "Star", "Lift", "CrumblingSlab"]:
 			for node: Node3D in _all(room, kind):
 				check(absf(node.position.z) < 0.001, "%s/%s ha z = %.1f" % [room.name, node.name, node.position.z])
 
@@ -88,6 +88,23 @@ func test_embers_and_names() -> void:
 			check(rock.flag.begins_with("rock_") and rock.flag not in flags, "flag del masso %s" % rock.flag)
 			flags[rock.flag] = true
 	eq(embers, GameState.EMBERS, "faville nel mondo")
+
+
+func test_stars_are_where_the_sky_says() -> void:
+	var at := {}
+	for constellation: String in StarSky.LIST:
+		for star: Dictionary in StarSky.LIST[constellation].stars:
+			at[star.id] = star.at
+	var placed := {}
+	for room in _rooms():
+		for piece: Node in _all(room, "Ember") + _all(room, "Star"):
+			var id: String = piece.flag()
+			var spot: Vector3 = (piece as Node3D).position
+			check(id in at and Vector2(spot.x, spot.y).is_equal_approx(at[id]), "%s in (%.1f, %.1f)" % [id, spot.x, spot.y])
+			placed[id] = true
+	for id in StarSky.ids():
+		if StarSky.is_open(id):
+			check(id in placed, "%s non è in nessuna stanza" % id)
 
 
 func test_embers_touch_nothing_solid() -> void:

@@ -1,6 +1,6 @@
 class_name Checkpoint
 extends Area3D
-## Braciere sacro: toccarlo cura, salva e fa ripartire da qui.
+## Braciere sacro: toccarlo cura, salva e fa ripartire da qui. Con un `flag`, una volta acceso resta acceso.
 
 const GATHER := preload("res://visual/fx/gather.tscn")
 const LIT_ENERGY := 3.6
@@ -10,6 +10,8 @@ const HINT_CHANGE := "In pausa, accanto al fuoco, puoi cambiare personaggio"
 const KNOWS_CHANGE := "seen/cambio"
 
 @export var entry_id := "checkpoint"
+## Il progresso che lo ricorda acceso. Vuoto: arde solo finché si riparte da qui.
+@export var flag := ""
 
 var is_lit := false
 
@@ -29,6 +31,8 @@ func _on_body_entered(body: Node3D) -> void:
 
 
 func _begins_lit() -> bool:
+	if flag != "" and GameState.has_flag(flag):
+		return true
 	return GameState.checkpoint_entry == entry_id and GameState.checkpoint_room == _room()
 
 
@@ -64,6 +68,8 @@ func _kindle() -> void:
 	burst.position = Vector3(0, 2.2, 0.3)
 	add_child(burst)
 	Sound.play(&"checkpoint")
+	if flag != "":
+		GameState.set_flag(flag)
 
 
 func _show_fire(on: bool) -> void:

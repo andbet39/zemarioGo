@@ -39,6 +39,8 @@
 [ext_resource type="PackedScene" path="res://assets/world/sea_lantern.glb" id="r36"]
 [ext_resource type="Script" path="res://world/room_entry.gd" id="r37"]
 [ext_resource type="Script" path="res://world/room_exit.gd" id="r38"]
+[ext_resource type="Script" path="res://world/night_only.gd" id="r39"]
+[ext_resource type="PackedScene" path="res://world/checkpoint.tscn" id="r40"]
 
 [sub_resource type="BoxShape3D" id="air"]
 size = Vector3(76, 34, 6)
@@ -604,3 +606,15 @@ script = ExtResource("r38")
 target_room = "res://rooms/d1.tscn"
 target_entry = "from_cripta"
 height = 12.0
+
+[node name="Notte" type="Node3D" parent="."]
+script = ExtResource("r39")
+
+[node name="Fuoco" parent="Notte" instance=ExtResource("r40")]
+position = Vector3(37.6, 0, 0)
+flag = "fuoco/cripta"
+
+[node name="checkpoint" type="Marker3D" parent="Ways"]
+position = Vector3(37.6, 0, 0)
+script = ExtResource("r37")
+facing = 1

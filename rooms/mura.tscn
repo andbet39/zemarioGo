@@ -38,7 +38,9 @@
 [ext_resource type="PackedScene" path="res://world/crumbling_slab.tscn" id="r35"]
 [ext_resource type="PackedScene" path="res://world/ember.tscn" id="r36"]
 [ext_resource type="Script" path="res://world/room_entry.gd" id="r37"]
-[ext_resource type="Script" path="res://world/room_exit.gd" id="r38"]
+[ext_resource type="Script" path="res://world/night_only.gd" id="r38"]
+[ext_resource type="PackedScene" path="res://world/checkpoint.tscn" id="r39"]
+[ext_resource type="Script" path="res://world/room_exit.gd" id="r40"]
 
 [node name="Mura" type="Node3D"]
 script = ExtResource("r0")
@@ -273,16 +275,28 @@ position = Vector3(50.6, 10, 0)
 script = ExtResource("r37")
 facing = -1
 
+[node name="Notte" type="Node3D" parent="."]
+script = ExtResource("r38")
+
+[node name="Fuoco" parent="Notte" instance=ExtResource("r39")]
+position = Vector3(35.1, 8, 0)
+flag = "fuoco/mura"
+
+[node name="checkpoint" type="Marker3D" parent="Ways"]
+position = Vector3(35.1, 8, 0)
+script = ExtResource("r37")
+facing = 1
+
 [node name="VersoRadura" type="Area3D" parent="Ways"]
 position = Vector3(-1.5, 0, 0)
-script = ExtResource("r38")
+script = ExtResource("r40")
 target_room = "res://rooms/radura.tscn"
 target_entry = "from_mura"
 height = 12.0
 
 [node name="VersoPasso" type="Area3D" parent="Ways"]
 position = Vector3(53.5, 10, 0)
-script = ExtResource("r38")
+script = ExtResource("r40")
 target_room = "res://rooms/passo.tscn"
 target_entry = "from_mura"
 height = 12.0

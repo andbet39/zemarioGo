@@ -24,7 +24,10 @@
 [ext_resource type="PackedScene" path="res://enemies/boss.tscn" id="r21"]
 [ext_resource type="Script" path="res://rooms/boss_arena.gd" id="r22"]
 [ext_resource type="Script" path="res://world/room_entry.gd" id="r23"]
-[ext_resource type="Script" path="res://world/room_exit.gd" id="r24"]
+[ext_resource type="Script" path="res://world/night_only.gd" id="r24"]
+[ext_resource type="PackedScene" path="res://world/star.tscn" id="r25"]
+[ext_resource type="PackedScene" path="res://world/hidden_slab.tscn" id="r26"]
+[ext_resource type="Script" path="res://world/room_exit.gd" id="r27"]
 
 [sub_resource type="BoxShape3D" id="air"]
 size = Vector3(44, 34, 6)
@@ -268,16 +271,25 @@ position = Vector3(1.5, 0, 0)
 script = ExtResource("r23")
 facing = 1
 
+[node name="Notte" type="Node3D" parent="."]
+script = ExtResource("r24")
+
+[node name="trono" parent="Notte" instance=ExtResource("r25")]
+position = Vector3(22, 8, 0)
+
+[node name="LastraTrono" parent="Notte" instance=ExtResource("r26")]
+position = Vector3(18.8, 3.3, 0)
+
 [node name="VersoD2" type="Area3D" parent="Ways"]
 position = Vector3(-1.5, 0, 0)
-script = ExtResource("r24")
+script = ExtResource("r27")
 target_room = "res://rooms/d2.tscn"
 target_entry = "from_d3"
 height = 12.0
 
 [node name="VersoBosco" type="Area3D" parent="Ways"]
 position = Vector3(31.5, 0, 0)
-script = ExtResource("r24")
+script = ExtResource("r27")
 target_room = "res://rooms/bosco.tscn"
 target_entry = "from_d3"
 height = 12.0

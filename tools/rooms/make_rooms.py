@@ -113,8 +113,26 @@ class RoomScene(Scene):
     def enemy(self, kind, x, y, name=None, **more):
         self.node(name or self.label(kind), "Actors", self.ext(f"res://enemies/{kind}.tscn"), position=vec(x, y + 0.05, 0), **more)
 
-    def thing(self, kind, name, x, y, **more):
-        self.node(name, "Actors", self.ext(f"res://world/{kind}.tscn"), position=vec(x, y, 0), **more)
+    def thing(self, kind, name, x, y, group="Actors", **more):
+        self.node(name, group, self.ext(f"res://world/{kind}.tscn"), position=vec(x, y, 0), **more)
+
+    def night(self):
+        """Il nodo di ciò che c'è solo di notte: si crea una volta sola."""
+        if "notte" not in self.count:
+            self.count["notte"] = 0
+            self.node("Notte", ".", kind="Node3D", script=self.ext("res://world/night_only.gd", "Script"))
+
+    def star(self, name, x, y, slab_x, slab_y):
+        """Stella caduta, con la pietra del lume da cui la si raggiunge."""
+        self.night()
+        self.thing("star", name, x, y, group="Notte")
+        self.thing("hidden_slab", "Lastra" + name.capitalize(), slab_x, slab_y, group="Notte")
+
+    def night_fire(self, x, y):
+        """Fuoco sacro che c'è solo di notte: una volta toccato resta acceso, e da lì si riparte."""
+        self.night()
+        self.thing("checkpoint", "Fuoco", x, y, group="Notte", flag=json.dumps("fuoco/" + self.id))
+        self.entry("checkpoint", x, y)
 
     def stele(self, x, y, text):
         self.thing("stele", self.label("stele"), x, y, text=json.dumps(text, ensure_ascii=False))
@@ -247,6 +265,7 @@ def bosco():
     s.ember("grotta", 29, -3.6)
     s.ember("gradino", 34, 4.2)
     s.ember("mensola", 38.9, 7.2)
+    s.star("ossa", 21.6, 8.0, 24.6, 3.3)
     s.entry("from_radura", 2, 0)
     s.entry("checkpoint", 8, 0)
     s.entry("from_d3", 5, 0)
@@ -334,6 +353,7 @@ def d1():
     s.thing("crumbling_slab", "Lastra", 44, 3)
     s.ember("lastra", 44, 4.4)
     s.ember("nicchia", 48.6, 7.4)
+    s.star("volta", 15.4, 7.8, 18.4, 3.3)
     s.thing("breakable_rock", "Masso", 50, 10, flag='"rock_d1"', cells="Vector2i(1, 2)")
     s.entry("from_bosco", 2, 0)
     s.entry("from_d2", 50.5, 0, -1)
@@ -438,6 +458,7 @@ def d3():
            script=s.ext("res://rooms/boss_arena.gd", "Script"), boss='NodePath("../Re")', entrance='NodePath("../Ingresso")')
     s.node("Zona", "Actors/Arena", kind="CollisionShape3D", shape=s.box_shape("arena", 2, 12, 4))
     s.entry("from_d2", 1.5, 0)
+    s.star("trono", 22.0, 8.0, 18.8, 3.3)
     s.exit("VersoD2", -1.5, 0, "d2", "from_d3")
     s.exit("VersoBosco", 31.5, 0, "bosco", "from_d3")
     s.done()
@@ -490,8 +511,10 @@ def torre():
     s.ember("balza", 1.4, 10.0)
     s.ember("meta", 6.4, 25.4)
     s.ember("cima", 20.4, 43.4)
+    s.star("tetto", 1.4, 49.8, 4.4, 45.3)
     s.stele(19.0, 42, "Da quassù l'ho visto piangere.\nIl colosso non fa la guardia al Re: aspetta la notte, come noi.")
     s.entry("from_d2", 2.4, 0)
+    s.night_fire(4.6, 42)
     s.exit("VersoD2", 0.4, 0, "d2", "from_torre", 5)
     s.done()
 
@@ -533,6 +556,7 @@ def mura():
     s.ember("guglia", 27.6, 15.3)
     s.entry("from_radura", 2, 0)
     s.entry("from_passo", 50.6, 10, -1)
+    s.night_fire(35.1, 8)
     s.exit("VersoRadura", -1.5, 0, "radura", "from_mura")
     s.exit("VersoPasso", 53.5, 10, "passo", "from_mura")
     s.done()
@@ -598,6 +622,7 @@ def cripta():
     s.put("sea_lantern", 64.4, 7, -1.2, 180, 0.62)
     s.entry("from_d1", 2, 0)
     s.exit("VersoD1", -1.5, 0, "d1", "from_cripta")
+    s.night_fire(37.6, 0)
     s.done()
 
 
@@ -628,6 +653,7 @@ def faro_scogliera():
     s.brazier("BraciereA", 6, 0, "scogliera_a", lit=True)
     s.brazier("BraciereB", 44, 0, "scogliera_b", "faro/scogliera_b")
     s.brazier("BraciereC", 80, 0, "scogliera_c", "faro/scogliera_c")
+    s.star("scoglio", 2.4, 7.8, 5.4, 3.3)
     s.stele(3.6, 0, "Cent'anni ho tenuto acceso un lume sotto il sole.\nNessuno se n'è mai accorto.")
     s.wind("Vento", 8, 86, 0, 11, gust_on_first_entry="true")
     s.enemy("minion", 50, 0, zone_half_width=3.0)
@@ -679,6 +705,7 @@ def faro_scala():
            needs='Array[String](["faro/scala_1", "faro/scala_2", "faro/scala_3"])', opens='"faro/cancello"')
     s.entry("from_scogliera", 2, 0)
     s.entry("from_lanterna", 17, 30)
+    s.star("ruota", 14.2, 37.8, 17.4, 33.3)
     s.exit("VersoLanterna", 12.6, 30, "faro_lanterna", "from_scala", 5)
     s.exit("VersoScogliera", -1.5, 0, "faro_scogliera", "from_scala", 4)
     s.done()
@@ -713,6 +740,7 @@ def faro_lanterna():
            script=s.ext("res://rooms/keeper_arena.gd", "Script"), keeper='NodePath("../Guardiano")', entrance='NodePath("../Ingresso")')
     s.node("Zona", "Actors/Arena", kind="CollisionShape3D", shape=s.box_shape("arena", 2, 12, 4))
     s.node("Faro", "Actors", s.ext("res://world/flame/beacon.tscn"), position=vec(39.0, 0, 0))
+    s.star("cima", 0.6, 7.8, 3.6, 3.3)
     s.entry("from_scala", 2, 0)
     s.exit("VersoScala", -1.5, 0, "faro_scala", "from_lanterna", 6)
     s.done()

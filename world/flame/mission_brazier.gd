@@ -9,8 +9,6 @@ const GIVE_BACK_SECONDS := 0.5
 const FIRE_ENERGY := 3.4
 const CATCH_SECONDS := 0.7
 
-## Il progresso che lo ricorda acceso.
-@export var flag := ""
 ## Acceso da sempre: da qui si prende la prima fiamma.
 @export var starts_lit := false
 
@@ -38,8 +36,6 @@ func ignite() -> void:
 	if is_lit:
 		return
 	_kindle()
-	if flag != "":
-		GameState.set_flag(flag)
 	for part: Node3D in [_flame, _halo]:
 		part.scale = Vector3.ONE * 0.05
 		create_tween().tween_property(part, "scale", Vector3.ONE, CATCH_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

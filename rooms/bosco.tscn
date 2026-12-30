@@ -46,8 +46,11 @@
 [ext_resource type="PackedScene" path="res://enemies/rogue.tscn" id="r43"]
 [ext_resource type="PackedScene" path="res://enemies/mage.tscn" id="r44"]
 [ext_resource type="PackedScene" path="res://world/ember.tscn" id="r45"]
-[ext_resource type="Script" path="res://world/room_entry.gd" id="r46"]
-[ext_resource type="Script" path="res://world/room_exit.gd" id="r47"]
+[ext_resource type="Script" path="res://world/night_only.gd" id="r46"]
+[ext_resource type="PackedScene" path="res://world/star.tscn" id="r47"]
+[ext_resource type="PackedScene" path="res://world/hidden_slab.tscn" id="r48"]
+[ext_resource type="Script" path="res://world/room_entry.gd" id="r49"]
+[ext_resource type="Script" path="res://world/room_exit.gd" id="r50"]
 
 [node name="Bosco" type="Node3D"]
 script = ExtResource("r0")
@@ -340,48 +343,57 @@ position = Vector3(34, 4.2, 0)
 [node name="mensola" parent="Actors" instance=ExtResource("r45")]
 position = Vector3(38.9, 7.2, 0)
 
+[node name="Notte" type="Node3D" parent="."]
+script = ExtResource("r46")
+
+[node name="ossa" parent="Notte" instance=ExtResource("r47")]
+position = Vector3(21.6, 8, 0)
+
+[node name="LastraOssa" parent="Notte" instance=ExtResource("r48")]
+position = Vector3(24.6, 3.3, 0)
+
 [node name="from_radura" type="Marker3D" parent="Ways"]
 position = Vector3(2, 0, 0)
-script = ExtResource("r46")
+script = ExtResource("r49")
 facing = 1
 
 [node name="checkpoint" type="Marker3D" parent="Ways"]
 position = Vector3(8, 0, 0)
-script = ExtResource("r46")
+script = ExtResource("r49")
 facing = 1
 
 [node name="from_d3" type="Marker3D" parent="Ways"]
 position = Vector3(5, 0, 0)
-script = ExtResource("r46")
+script = ExtResource("r49")
 facing = 1
 
 [node name="from_passo" type="Marker3D" parent="Ways"]
 position = Vector3(50.5, 0, 0)
-script = ExtResource("r46")
+script = ExtResource("r49")
 facing = -1
 
 [node name="from_d1" type="Marker3D" parent="Ways"]
 position = Vector3(33, -8, 0)
-script = ExtResource("r46")
+script = ExtResource("r49")
 facing = -1
 
 [node name="VersoRadura" type="Area3D" parent="Ways"]
 position = Vector3(-1.5, 0, 0)
-script = ExtResource("r47")
+script = ExtResource("r50")
 target_room = "res://rooms/radura.tscn"
 target_entry = "from_bosco"
 height = 12.0
 
 [node name="VersoPasso" type="Area3D" parent="Ways"]
 position = Vector3(53.5, 0, 0)
-script = ExtResource("r47")
+script = ExtResource("r50")
 target_room = "res://rooms/passo.tscn"
 target_entry = "from_bosco"
 height = 8.0
 
 [node name="VersoD1" type="Area3D" parent="Ways"]
 position = Vector3(36.5, -8, 0)
-script = ExtResource("r47")
+script = ExtResource("r50")
 target_room = "res://rooms/d1.tscn"
 target_entry = "from_bosco"
 height = 5.5
