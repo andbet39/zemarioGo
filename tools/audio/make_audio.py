@@ -255,6 +255,70 @@ def reveal():
     return peak(reverb(np.vstack([wave, wave]), 0.45, 1.6, 7000), 0.42)
 
 
+def _toll(note, seconds, weight, wet, level):
+    """Una campana della città: due bronzi appena scordati, il colpo del batacchio e il fondo."""
+    wave = mix((0, 1.0, bell(hz(note), seconds)), (0, 0.5, bell(hz(note) * 1.003, seconds)), (0, weight, sub(hz(note) / 2, 1.2, 0.01, 0.9)),
+               (0, 0.25, band(noise(0.08), 900, 5200) * decay(0.08, 40)))
+    return peak(reverb(np.vstack([wave, wave]), wet, 2.6, 5000), level)
+
+
+@sound
+def bell_gold():
+    return _toll("A4", 4.0, 0.25, 0.35, 0.7)
+
+
+@sound
+def bell_azure():
+    return _toll("E4", 4.4, 0.35, 0.35, 0.75)
+
+
+@sound
+def bell_red():
+    return _toll("A3", 5.0, 0.5, 0.4, 0.8)
+
+
+@sound
+def bell_dull():
+    """La campana imbavagliata: un tonfo di stoffa su bronzo, che muore subito."""
+    return peak(mix((0, 1, bell(hz("A3"), 0.5) * decay(0.5, 14)), (0, 0.9, band(noise(0.2), 80, 600) * decay(0.2, 26))), 0.5)
+
+
+def _flow(rising):
+    """L'acqua che si muove: un soffio basso che si apre salendo e si chiude scendendo, con i gorgoglii."""
+    seconds = 3.4
+    way = time_axis(seconds) / seconds
+    way = way if rising else 1 - way
+    low, high = band(noise(seconds), 60, 420), band(noise(seconds), 380, 1900)
+    parts = [(0, 1.0, (low * 1.2 + high * (0.15 + 0.6 * way)) * env(seconds, 0.35, 0.9))]
+    for _ in range(26):
+        at, f = rng.uniform(0.1, seconds - 0.35), rng.uniform(180, 520)
+        parts.append((at, rng.uniform(0.1, 0.35), np.sin(sweep(f, f * rng.uniform(1.5, 2.2), 0.09)) * env(0.09, 0.01, 0.05)))
+    return peak(mix(*parts), 0.55)
+
+
+@sound
+def water_up():
+    return _flow(True)
+
+
+@sound
+def water_down():
+    return _flow(False)
+
+
+@sound
+def splash():
+    wave = mix((0, 1, band(noise(0.7), 250, 3200) * decay(0.7, 7)), (0, 0.8, np.sin(sweep(300, 90, 0.25)) * decay(0.25, 10)),
+               (0.12, 0.5, band(noise(0.5), 700, 5000) * decay(0.5, 9)))
+    return peak(reverb(np.vstack([wave, wave]), 0.15, 1.2, 5000), 0.6)
+
+
+@sound
+def bubbles():
+    wave = mix(*[(0.05 * k, 0.6, np.sin(sweep(260 + 60 * (k % 5), 620 + 90 * (k % 4), 0.08)) * env(0.08, 0.01, 0.05)) for k in range(16)])
+    return peak(reverb(np.vstack([wave, wave]), 0.15, 1.2, 5000), 0.5)
+
+
 @sound
 def orb():
     wave = np.sin(sweep(260, 620, 0.45) + 2.2 * np.sin(sweep(90, 40, 0.45))) * env(0.45, 0.06, 0.3)

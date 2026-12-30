@@ -1,7 +1,13 @@
 extends TestCase
 
-const FOLDERS := ["core", "hero", "enemies", "world", "ui", "rooms"]
+const FOLDERS := ["core", "hero", "enemies", "world", "world/water", "ui", "rooms"]
 const TRACKS: Array[StringName] = [&"title", &"surface", &"dungeon", &"boss", &"ending"]
+const CITY: Array[StringName] = [&"bell_gold", &"bell_azure", &"bell_red", &"bell_dull", &"water_up", &"water_down", &"splash", &"bubbles"]
+
+
+func test_the_city_has_its_sounds() -> void:
+	for id in CITY:
+		check(Sound.has(id), "manca %s" % id)
 
 
 func test_every_sound_named_in_code_exists() -> void:
