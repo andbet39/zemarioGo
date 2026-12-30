@@ -78,9 +78,9 @@ Apri la scena della stanza e premi F6: si parte con tutte le armi e senza toccar
    la si prende. Poi rigenera la stanza.
 2. In `core/star_sky.gd`, nella sua costellazione, aggiungi la voce con `id` (`stella/<stanza>/<nome>`), il posto nella
    figura (`spot`) e nella stanza (`at`, gli stessi `x, y`), e collegala in `lines`. Aggiorna i conti di `tests/test_star_sky.gd`.
-3. In `tools/rooms/layouts.json`, fra le `stars` della stanza, scrivi il lancio: `from` (dove sta l'eroe), `cast` (da che
-   parte lancia, -1 o 1) e `slab` (la pietra). La stanza deve essere in `tests/test_stars_a.gd` o `tests/test_stars_b.gd`,
-   che provano che la stella si prende con il lume e non senza.
+3. In `tools/rooms/layouts.json`, fra le `stars` della stanza, scrivi il lancio: `name` (lo stesso nome di `s.star`),
+   `from` (dove sta l'eroe), `cast` (da che parte lancia, -1 o 1) e `slab` (la pietra). La stanza deve essere in
+   `tests/test_stars_a.gd` o `tests/test_stars_b.gd`, che provano che la stella si prende con il lume e non senza.
 
 ### Aggiungere una missione
 
