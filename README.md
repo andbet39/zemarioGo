@@ -26,12 +26,18 @@ Si cambia personaggio dal menu di pausa, accanto a un braciere acceso.
 Oppure nella schermata principale, con sinistra e destra, prima di premere Continua.
 
 Dopo il finale con la notte, dal menu di pausa accanto a un braciere si apre la **mappa del regno**: da lì si parte per le
-avventure e si torna nel vecchio regno, scegliendo da quale dei fuochi accesi ripartire. La prima è il faro spento: la fiamma ti segue, ma le raffiche la spengono se non sei al riparo.
+avventure e si torna nel vecchio regno, scegliendo da quale dei fuochi accesi ripartire. La prima è il faro spento: la
+fiamma ti segue, ma le raffiche la spengono se non sei al riparo.
+
+Di notte le faville sono stelle, e ognuna che prendi si accende in cielo. Altre stelle sono cadute dove il salto da solo
+non arriva: il lume di Ambrosius aiuta a raggiungerle. In pausa, la pagina **Il cielo** mostra le costellazioni, dove
+cercare le stelle che mancano e che cosa si vince completando una figura. Di notte ci sono anche bracieri nuovi, nella
+Torre, sulle Mura e nella Cripta: una volta accesi ci si può ripartire.
 
 Si può anche saltare in testa ai nemici. Il martello rompe scudi e massi crepati.
 Il pulsante in alto a destra, nel titolo e in pausa, mette il gioco a tutto schermo (su iPhone Safari può non permetterlo: lì non compare).
 Con lo schermo tattile compaiono i tasti semitrasparenti in basso; toccando tastiera o gamepad spariscono.
-Il gioco salva da solo ai bracieri e a ogni oggetto trovato. Ci sono due finali.
+Il gioco salva da solo ai bracieri e a ogni oggetto trovato. I finali sono più di quanti se ne vedano alla prima partita.
 
 ### Nel browser
 
@@ -65,6 +71,16 @@ Apri la scena della stanza e premi F6: si parte con tutte le armi e senza toccar
 3. `python3 tools/rooms/make_rooms.py nome` crea `rooms/nome.tscn`. **Attenzione:** riscrive da capo, anche i ritocchi fatti a mano nell'editor.
 4. Aggiungi il nome a `ROOMS` in `tests/test_room_layouts.gd` e `ui/world_map.gd`, e a uno dei due `tests/test_room_routes_*.gd`.
 5. `tools/routes.sh nome` fa percorrere le strade all'eroe vero; `tools/test.sh room` controlla le regole.
+
+### Aggiungere una stella
+
+1. Nel generatore della stanza metti `s.star(nome, x, y, lastra_x, lastra_y)`: la stella, e la pietra del lume da cui
+   la si prende. Poi rigenera la stanza.
+2. In `core/star_sky.gd`, nella sua costellazione, aggiungi la voce con `id` (`stella/<stanza>/<nome>`), il posto nella
+   figura (`spot`) e nella stanza (`at`, gli stessi `x, y`), e collegala in `lines`. Aggiorna i conti di `tests/test_star_sky.gd`.
+3. In `tools/rooms/layouts.json`, fra le `stars` della stanza, scrivi il lancio: `from` (dove sta l'eroe), `cast` (da che
+   parte lancia, -1 o 1) e `slab` (la pietra). La stanza deve essere in `tests/test_stars_a.gd` o `tests/test_stars_b.gd`,
+   che provano che la stella si prende con il lume e non senza.
 
 ### Aggiungere una missione
 

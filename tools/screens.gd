@@ -1,5 +1,8 @@
 extends Node
-## Immagini delle schermate. Argomenti: prefisso, poi title, title_mago (con Ambrosius scelto), title_dark (prima di liberarlo), options, pause, mission (la pausa nel faro), touch (tasti a schermo), ending, night (con il Re sconfitto), realm e realm_lit (la mappa, prima e dopo il faro).
+## Immagini delle schermate. Argomenti: prefisso, poi title, title_mago (con Ambrosius scelto), title_dark (prima di liberarlo), title_dawn (dopo l'alba), options, pause, mission (la pausa nel faro), sky (la pagina del cielo con 21 stelle), fires (i fuochi fra cui scegliere), cloak (la corsa col mantello di stelle), sunrise (l'alba: la scena e i conti), touch (tasti a schermo), ending, night (con il Re sconfitto), realm e realm_lit (la mappa, prima e dopo il faro).
+
+## A che punto della scena si fotografa l'alba: il cielo è ancora pieno di stelle e schiarisce.
+const SUNRISE_MOMENT := 11.0
 
 
 func _ready() -> void:
@@ -15,9 +18,9 @@ func _ready() -> void:
 				if shot == "options":
 					(RoomManager.screen as TitleScreen)._open(true)
 				await _save(args[0], shot, 0.6)
-			"title_mago", "title_dark":
+			"title_mago", "title_dark", "title_dawn":
 				GameState.new_game()
-				for id in ["sword", "hammer"] + (["mago"] if shot == "title_mago" else []):
+				for id in ["sword", "hammer"] + (["mago"] if shot == "title_mago" else []) + (["notte", StarSky.DAWN] if shot == "title_dawn" else []):
 					GameState.set_flag(id)
 				if shot == "title_mago":
 					GameState.character = "mago"
@@ -45,6 +48,53 @@ func _ready() -> void:
 				await get_tree().create_timer(0.5).timeout
 				RoomManager.pause()
 				await _save(args[0], shot, 0.5)
+			"sky":
+				GameState.new_game()
+				# Figure complete, a metà e vuote, tutte con stelle che oggi si possono davvero avere.
+				var taken := {"spada": 6, "corona": 8, "torre": 5, "lanterna": 2}
+				var ids: Array = ["sword", "hammer", "boss", "notte"]
+				for constellation: String in taken:
+					var open: Array = StarSky.LIST[constellation].stars.map(func(star: Dictionary) -> String: return star.id).filter(StarSky.is_open)
+					ids += open.slice(0, taken[constellation])
+				for id: String in ids:
+					GameState.set_flag(id)
+				await RoomManager.go_to("res://rooms/d2.tscn", "checkpoint", true)
+				await get_tree().create_timer(0.5).timeout
+				RoomManager.pause()
+				RoomManager.pause_menu.sky_button.pressed.emit()
+				await _save(args[0], shot, 0.5)
+			"fires":
+				GameState.new_game()
+				for id in ["sword", "hammer", "boss", "notte", "fuoco/torre", "fuoco/mura", "fuoco/cripta"]:
+					GameState.set_flag(id)
+				GameState.set_checkpoint("res://rooms/d2.tscn", "checkpoint")
+				await RoomManager.open_realm()
+				(RoomManager.screen as RealmMap).choose("regno")
+				await _save(args[0], shot, 1.0)
+			"cloak":
+				GameState.new_game()
+				for id: String in ["sword", "hammer", "boss", "notte", StarSky.BELL] + StarSky.LIST.campana.stars.map(func(star: Dictionary) -> String: return star.id):
+					GameState.set_flag(id)
+				await RoomManager.go_to("res://rooms/mura.tscn", "checkpoint", true)
+				for enemy in RoomManager.current_room.find_children("*", "Enemy", true, false):
+					enemy.queue_free()
+				# Il nome del luogo e l'avviso se ne vanno da soli, e coprirebbero la corsa.
+				await get_tree().create_timer(6.0).timeout
+				Input.action_press("move_left")
+				await _save(args[0], shot, 0.35)
+				Input.action_release("move_left")
+			"sunrise":
+				GameState.new_game()
+				for id: String in ["sword", "hammer", "boss", "notte", StarSky.BELL] + StarSky.ids():
+					GameState.set_flag(id)
+				await RoomManager.wait_for_dawn()
+				var sunrise := RoomManager.screen as Sunrise
+				# La scena si porta a mano al momento voluto: non dipende da quanto va veloce il computer.
+				sunrise._story.pause()
+				sunrise._story.custom_step(SUNRISE_MOMENT)
+				await _save(args[0], shot, 0.5)
+				sunrise.skip()
+				await _save(args[0], "sunrise_end", 1.5)
 			"realm", "realm_lit":
 				for id in ["sword", "hammer", "boss", "notte"] + (["seen/faro", "faro/acceso"] if shot == "realm_lit" else []):
 					GameState.set_flag(id)
