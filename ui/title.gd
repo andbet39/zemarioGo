@@ -4,6 +4,8 @@ extends Node3D
 
 const DRIFT := 2.6
 const DRIFT_SECONDS := 70.0
+## Metri da lasciare a destra della figura: la freccia e un po' d'aria.
+const RIGHT_SPACE := 2.4
 
 var continue_button: Button
 var new_button: Button
@@ -54,7 +56,15 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	_camera.position = _start + Vector3(sin(_time * TAU / DRIFT_SECONDS) * DRIFT, sin(_time * 0.23) * 0.12, 0.0)
+	_camera.position = _start + Vector3(sin(_time * TAU / DRIFT_SECONDS) * _drift(), sin(_time * 0.23) * 0.12, 0.0)
+
+
+## Quanto può oscillare la telecamera senza portare la figura e la sua freccia contro il bordo destro.
+func _drift() -> float:
+	var knight: Node3D = $Knight
+	var screen := get_viewport().get_visible_rect().size
+	var half_width := tan(deg_to_rad(_camera.fov / 2.0)) * screen.aspect() * (_start.z - knight.position.z)
+	return clampf(half_width - (knight.position.x - _start.x) - RIGHT_SPACE, 0.0, DRIFT)
 
 
 func _build() -> void:

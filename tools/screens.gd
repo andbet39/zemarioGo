@@ -1,9 +1,11 @@
 extends Node
-## Immagini delle schermate. Argomenti: prefisso, poi title, options, pause, mission (la pausa nel faro), touch (tasti a schermo), ending, night (con il Re sconfitto), realm e realm_lit (la mappa, prima e dopo il faro).
+## Immagini delle schermate. Argomenti: prefisso, poi title, title_mago (con Ambrosius scelto), title_dark (prima di liberarlo), options, pause, mission (la pausa nel faro), touch (tasti a schermo), ending, night (con il Re sconfitto), realm e realm_lit (la mappa, prima e dopo il faro).
 
 
 func _ready() -> void:
 	GameState.save_enabled = false
+	# Il titolo legge la partita appena si apre: qui non deve essere quella vera.
+	GameState.save_path = "user://screens_%d.json" % OS.get_process_id()
 	var args := OS.get_cmdline_user_args().slice(1)
 	for shot in args.slice(1):
 		RoomManager.reset()
@@ -13,6 +15,19 @@ func _ready() -> void:
 				if shot == "options":
 					(RoomManager.screen as TitleScreen)._open(true)
 				await _save(args[0], shot, 0.6)
+			"title_mago", "title_dark":
+				GameState.new_game()
+				for id in ["sword", "hammer"] + (["mago"] if shot == "title_mago" else []):
+					GameState.set_flag(id)
+				if shot == "title_mago":
+					GameState.character = "mago"
+				GameState.save_enabled = true
+				GameState.save_game()
+				GameState.save_enabled = false
+				await RoomManager.show_title()
+				await _save(args[0], shot, 0.6)
+				for suffix: String in ["", ".bak"]:
+					DirAccess.remove_absolute(GameState.save_path + suffix)
 			"pause":
 				for id in ["sword", "hammer", "boss", "visited/radura", "visited/bosco", "visited/d1", "visited/d2", "ember/bosco/a", "ember/bosco/b", "ember/d1/a"]:
 					GameState.set_flag(id)

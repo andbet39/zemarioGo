@@ -46,6 +46,21 @@ func test_words_and_arrows_never_leave_the_screen() -> void:
 			check(screen.encloses(piece.get_global_rect()), "%s a %s del giro: %s" % [piece.get_class(), part, piece.get_global_rect()])
 
 
+## Su un tablet la telecamera oscilla meno, così la freccia di destra non finisce addosso alla figura.
+func test_arrows_stay_beside_the_figure_on_a_tablet() -> void:
+	var before := get_window().size
+	get_window().size = Vector2i(1024, 768)
+	var title := await _start()
+	eq(title.get_viewport().get_visible_rect().size, Vector2(1280, 960), "schermo 4:3")
+	for part: float in [0.25, 0.75]:
+		title._time = TitleScreen.DRIFT_SECONDS * part
+		await frames(2)
+		var figure := title.get_viewport().get_camera_3d().unproject_position(title.get_node("Knight").global_position).x
+		var sides := title.choice.arrows.map(func(arrow: Button) -> float: return absf(arrow.get_global_rect().get_center().x - figure))
+		check(absf(sides[0] - sides[1]) < 8.0, "a %s del giro, alla stessa distanza: %s" % [part, sides])
+	get_window().size = before
+
+
 func test_continue_uses_and_saves_the_choice() -> void:
 	var title := await _start()
 	await _key(KEY_RIGHT)

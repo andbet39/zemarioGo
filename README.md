@@ -23,6 +23,7 @@ godot --path .
 Ogni personaggio usa gli stessi tasti a modo suo. **Arthur** ha spada e martello. **Ambrosius**, il Mago, si trova nel faro:
 lancia un dardo (tasto della spada) e il lume (tasto del martello), che accende i fuochi lontani e rivela pietre nascoste.
 Si cambia personaggio dal menu di pausa, accanto a un braciere acceso.
+Oppure nella schermata principale, con sinistra e destra, prima di premere Continua.
 
 Dopo il finale con la notte, dal menu di pausa accanto a un braciere si apre la **mappa del regno**: da lì si parte per le
 avventure e si torna nel vecchio regno. La prima è il faro spento: la fiamma ti segue, ma le raffiche la spengono se non sei al riparo.
@@ -82,6 +83,7 @@ progresso. `tests/fixtures/published.json` li elenca e le prove se ne accorgono.
 
 Estendi `Character` (`hero/characters/character.gd`), come `hero/characters/ambrosius.gd`: modello, clip, che cosa fanno i due tasti, icone. Corsa e salto
 sono uguali per tutti, così ogni stanza resta percorribile da chiunque.
+Chi è in `Character.ALL` compare da solo nella schermata principale: come sagoma scura finché non è libero, poi tra le scelte.
 
 ### Aggiungere un mostro
 
