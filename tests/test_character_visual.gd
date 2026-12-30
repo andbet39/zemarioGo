@@ -155,6 +155,17 @@ func _setup() -> void:
 	add_child(visual)
 
 
+## Il primo fotogramma dopo un caricamento è lungo e contiene molti passi di fisica: il lampo invisibile
+## che prepara la scheda grafica deve arrivare fino a quando viene disegnato, o lo scatto si vede dopo.
+func test_first_flash_waits_to_be_drawn() -> void:
+	_setup()
+	for i in 10:
+		visual._physics_process(1.0 / 60.0)
+	check(_overlays() > 0, "nessun fotogramma è ancora stato disegnato")
+	await frames(20)
+	eq(_overlays(), 0, "poi sparisce")
+
+
 ## Il lampo e la scia della spada usano sempre lo stesso materiale: quando l'ultimo sparisce, il browser
 ## ributta via il programma grafico e al colpo dopo lo rifà, con uno scatto.
 func test_flash_keeps_its_material() -> void:

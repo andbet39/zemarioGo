@@ -14,7 +14,6 @@ const SHADE_PLACE := Vector3(10.75, 0, -1.3)
 const SHADE_STEP := 1.7
 const SHADE_YAW := PI * 0.92
 const SHADE_COLOR := Color(0.035, 0.02, 0.07)
-const PREPARE_SECONDS := 0.4
 
 ## Chi si vede. Può essere un nome che questa versione non conosce: allora la figura è Arthur.
 var chosen: String
@@ -43,18 +42,10 @@ func _init(figure: CharacterVisual, ids: Array[String], current: String) -> void
 			arrows.append(arrow)
 		_name = _label(34)
 		_controls = _label(21)
-	_dress()
-
-
-## Disegna per un istante gli altri, minuscoli e dentro la figura, mentre lo schermo è ancora nero.
-## Così il browser li prepara adesso e il primo cambio non fa scatti (come FxWarmup per i colpi).
-func _ready() -> void:
+	# Si caricano tutti adesso, mentre lo schermo è nero, e non al primo cambio.
 	for id in _ids:
-		if _ids.size() > 1 and id != Character.make(chosen).id:
-			var other: Node3D = Character.make(id).model.instantiate()
-			other.scale = Vector3.ONE * 0.001
-			_figure.add_child(other)
-			get_tree().create_timer(PREPARE_SECONDS).timeout.connect(other.queue_free)
+		Character.make(id)
+	_dress()
 
 
 ## Passa al personaggio accanto: -1 a sinistra, 1 a destra. In fondo all'elenco si ricomincia.

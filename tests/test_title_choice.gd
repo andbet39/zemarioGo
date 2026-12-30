@@ -130,19 +130,11 @@ func test_no_keys_for_who_plays_with_fingers() -> void:
 	Input.emulate_touch_from_mouse = false
 
 
-## Il browser prepara i materiali di un personaggio la prima volta che lo disegna: meglio mentre il titolo si apre.
-func test_the_others_are_drawn_once_while_opening() -> void:
+## Nel browser i modelli non sono già in memoria: si caricano mentre il titolo si apre, non al primo cambio.
+func test_the_others_are_loaded_while_opening() -> void:
+	Character._made.clear()
 	await _start()
-	var title: TitleScreen = load("res://ui/title.tscn").instantiate()
-	add_child(title)
-	eq(_hidden_mages(title), 1, "Ambrosius, minuscolo dentro Arthur")
-	await frames(60)
-	eq(_hidden_mages(title), 0, "poi sparisce")
-
-
-func _hidden_mages(title: TitleScreen) -> int:
-	return title.get_node("Knight").get_children().filter(func(node: Node) -> bool:
-		return node.scene_file_path == Character.make("mago").model.resource_path and (node as Node3D).scale.x < 0.01).size()
+	check("mago" in Character._made, "Ambrosius è pronto prima di sceglierlo")
 
 
 ## Copiare il codice rilegge la partita dal file.

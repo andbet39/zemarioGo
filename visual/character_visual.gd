@@ -44,6 +44,8 @@ var _slots: Dictionary[StringName, BoneAttachment3D] = {}
 var _guarding := false
 var _action_left := 0.0
 var _flash_left := 0.0
+## Il fotogramma in cui il lampo è cominciato.
+var _flash_frame := 0
 var _target_yaw := PI / 2.0
 
 
@@ -98,14 +100,14 @@ func _build() -> void:
 	_tree.active = true
 	set_base(base)
 	# Un lampo invisibile all'avvio: prepara la scheda grafica, così il primo colpo non fa scatti.
-	_set_overlay(_unseen)
-	_flash_left = FLASH_SECONDS
+	_start_flash(_unseen)
 
 
 func _physics_process(delta: float) -> void:
 	rotation.y = move_toward(rotation.y, _target_yaw, TURN_SPEED * delta)
 	_action_left = maxf(_action_left - delta, 0.0)
-	if _flash_left > 0.0:
+	# Dopo un caricamento un solo fotogramma contiene molti passi: il lampo deve almeno essere disegnato.
+	if _flash_left > 0.0 and Engine.get_process_frames() > _flash_frame:
 		_flash_left -= delta
 		if _flash_left <= 0.0:
 			_set_overlay(null)
@@ -185,8 +187,13 @@ func set_paused(paused: bool) -> void:
 
 ## Lampo bianco, per i colpi subiti.
 func flash() -> void:
-	_set_overlay(_flash)
+	_start_flash(_flash)
+
+
+func _start_flash(material: Material) -> void:
+	_set_overlay(material)
 	_flash_left = FLASH_SECONDS
+	_flash_frame = Engine.get_process_frames()
 
 
 static func _white(alpha: float) -> StandardMaterial3D:
