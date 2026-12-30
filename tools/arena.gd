@@ -1,30 +1,37 @@
 extends Node
-## Gioca l'arena da solo, dai tasti veri: esce dai segni che ha visto da almeno `reflex` secondi, altrimenti va a colpire.
-## Argomenti: riflessi=<secondi> partite=<quante> martello colonne foto=<cartella>
-## Serve a sapere se c'è sempre un posto sicuro: chi esce dai segni non deve subire quasi nulla, chi abusa del martello sì.
+## Gioca l'arena da solo, dai tasti veri: esce dai segni che ha visto da almeno `riflessi` secondi, altrimenti va a colpire il più vicino.
+## Argomenti: riflessi=<secondi> partite=<quante> fase=<1-3> entrata vince perde foto=<cartella> ogni=<secondi> per=<secondi>
+## Serve a sapere se lo scontro è giusto: chi ha riflessi buoni vince, chi li ha lenti fatica, e nessuna mossa è inevitabile.
 
 const ARENA := "res://arena/arena.tscn"
 const KEYS: Array[StringName] = [&"move_left", &"move_right", &"arena_up", &"arena_down", &"jump", &"sword", &"hammer"]
-const RUN := 8.5
+const RUN := 9.0
 
 var played := 0
 var wins := 0
 var hits := 0
 var seconds := 0.0
+var scores: Array[int] = []
+var most_mobs := 0
 var by_kind := {}
-var shots := {}
-var stuns := 0
 
-var reflex := 0.25
+var reflex := 0.3
 var rounds := 1
-var hammer := false
-## Si mette dietro una colonna, perché la carica ci finisca contro.
-var lure := false
+var from_phase := 1
+var intro := false
+var quick_win := false
+var quick_loss := false
 var folder := ""
+var every := 0.5
+var until := 0.0
 var arena: Node
 
 var _names: Array[String] = ["cerchio", "cono", "striscia", "anello"]
 var _press := 0
+var _clock := 0.0
+var _next_shot := 0.0
+var _shots := 0
+var _swing := 0
 
 
 func _ready() -> void:
@@ -33,10 +40,16 @@ func _ready() -> void:
 		match parts[0]:
 			"riflessi": reflex = float(parts[1])
 			"partite": rounds = int(parts[1])
-			"martello": hammer = true
-			"colonne": lure = true
+			"fase": from_phase = int(parts[1])
+			"entrata": intro = true
+			"vince": quick_win = true
+			"perde": quick_loss = true
 			"foto": folder = parts[1]
+			"ogni": every = float(parts[1])
+			"per": until = float(parts[1])
+	process_priority = -10
 	RoomManager.screen = load(ARENA).instantiate()
+	RoomManager.screen.intro = intro
 	RoomManager.add_child(RoomManager.screen)
 
 
@@ -46,24 +59,34 @@ func _join() -> void:
 	arena.keep_record = false
 	arena.ended.connect(_on_ended)
 	arena.hero.hurt.connect(_on_hurt)
-	arena.placed.connect(_on_placed)
-	arena.boss.stunned.connect(func(on: bool) -> void:
-		if on:
-			stuns += 1
-			_shoot("stordito", 0.9))
+	var most: int = arena.boss.POINTS
+	if from_phase > 1:
+		arena.boss.health.damage(roundi(most * (from_phase - 1) / 3.0) + 5)
+	if quick_win:
+		arena.boss.health.damage(arena.boss.health.points - 60)
 
 
-func _physics_process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	for key in KEYS:
 		Input.action_release(key)
 	if arena != RoomManager.screen:
 		_join()
+	_clock += delta / maxf(Engine.time_scale, 0.001)
+	if folder != "" and _clock >= _next_shot:
+		_next_shot += every
+		_shoot("%03d_%05.1f" % [_shots, _clock])
+		_shots += 1
+	if until > 0.0 and _clock > until:
+		_quit()
+		return
 	if not arena.fighting:
 		return
+	if quick_loss and arena.time > 4.0:
+		arena.hero.take_hit(arena.boss.position, 99)
+		return
+	most_mobs = maxi(most_mobs, arena.mobs.size())
 	var hero: Node3D = arena.hero
-	var marks: Array[Node] = get_tree().get_nodes_in_group("marks").filter(func(m: Node) -> bool: return m.time >= reflex and _is_live(m))
-	var boss_gap: Vector3 = arena.boss.position - hero.position
-	boss_gap.y = 0.0
+	var marks: Array[Node] = get_tree().get_nodes_in_group("marks").filter(func(m: Node) -> bool: return m.time >= reflex and not m.done and m.damage > 0 or m.damage == 0 and m.time >= reflex)
 	if _is_bad(hero.position, marks, 0.35):
 		var goal := _nearest_safe(hero.position, marks)
 		_walk(goal - hero.position)
@@ -74,39 +97,26 @@ func _physics_process(_delta: float) -> void:
 		if hero.position.distance_to(goal) / RUN > soonest - 0.05:
 			Input.action_press("jump")
 		return
-	if lure and not arena.boss.open and boss_gap.length() > 3.0:
-		var spot := _behind_pillar(hero.position)
-		if spot.distance_to(hero.position) > 0.4 and not _is_bad(hero.position + (spot - hero.position).normalized() * 0.7, marks, 0.35):
-			_walk(spot - hero.position)
+	var goal := Vector3.ZERO
+	var close := 99.0
+	for one: Dictionary in arena.targets():
+		var gap: Vector3 = one.at - hero.position
+		gap.y = 0.0
+		# Il boss vale più dei mostri: ci si torna appena si può.
+		var far: float = gap.length() - one.radius - (2.5 if one.radius > 1.0 else 0.0)
+		if far < close:
+			close = far
+			goal = gap
+	if goal == Vector3.ZERO:
 		return
-	var close: float = boss_gap.length() - arena.boss.RADIUS
-	if close > 1.3:
-		var next: Vector3 = hero.position + boss_gap.normalized() * 0.7
-		if not _is_bad(next, marks, 0.35):
-			_walk(boss_gap)
-	if close < 1.8:
-		_press += 1
-		if _press % 3 == 0:
-			Input.action_press("hammer" if hammer or arena.boss.open else "sword")
-
-
-func _behind_pillar(from: Vector3) -> Vector3:
-	var best := from
-	var least := 99.0
-	for pillar: Node3D in arena.pillars:
-		if not pillar.visible:
-			continue
-		var spot: Vector3 = pillar.position + (pillar.position - arena.boss.position).normalized() * 2.4
-		spot = arena.keep_inside(Vector3(spot.x, 0.0, spot.z), 0.45, true)
-		if spot.distance_to(from) < least:
-			least = spot.distance_to(from)
-			best = spot
-	return best
-
-
-## Una carica resta pericolosa finché il boss non è passato.
-func _is_live(mark: Node) -> bool:
-	return not mark.done
+	if goal.length() > (3.0 if arena.boss.position.distance_to(hero.position + goal) < 0.6 else 1.8) and not _is_bad(hero.position + goal.normalized() * 0.7, marks, 0.35):
+		_walk(goal)
+	if goal.length() < 3.6:
+		_swing += 1
+		if hero.is_fury_ready() or _swing % 240 < 12:
+			Input.action_press("hammer") if _swing % 3 == 0 else null
+		else:
+			Input.action_press("sword")
 
 
 func _is_bad(at: Vector3, marks: Array[Node], margin: float) -> bool:
@@ -138,23 +148,15 @@ func _walk(way: Vector3) -> void:
 func _on_hurt() -> void:
 	for mark in get_tree().get_nodes_in_group("marks"):
 		if mark.full and mark.contains(arena.hero.position, 1.0):
-			var id := _names[mark.kind]
+			var id: String = _names[mark.kind] + str(mark.damage)
 			by_kind[id] = by_kind.get(id, 0) + 1
 			return
+	by_kind["altro"] = by_kind.get("altro", 0) + 1
 
 
-func _on_placed(mark: Node3D) -> void:
-	var id := _names[mark.kind]
-	_shoot(id if arena.boss.phase < 3 else id + "_fase3", mark.seconds * 0.6)
-
-
-func _shoot(id: String, wait: float) -> void:
-	if folder == "" or shots.has(id):
-		return
-	shots[id] = true
-	await get_tree().create_timer(wait).timeout
+func _shoot(id: String) -> void:
 	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [folder, id])
+	get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [folder, id], 0.85)
 
 
 func _on_ended(won: bool) -> void:
@@ -162,17 +164,27 @@ func _on_ended(won: bool) -> void:
 	wins += int(won)
 	hits += arena.hero.hits_taken
 	seconds += arena.time
-	print("%s  %5.1f s  colpi %d  fase %d  boss %d" % ["vinta" if won else "persa", arena.time, arena.hero.hits_taken, arena.boss.phase, arena.boss.health.points])
+	scores.append(arena.score)
+	print("%s  %5.1f s  colpi %d  fase %d  boss %d  punti %d  uccisi %d  serie %d  perfette %d" % ["vinta" if won else "persa", arena.time, arena.hero.hits_taken, arena.boss.phase, arena.boss.health.points, arena.score, arena.kills, arena.best_combo, arena.perfects])
 	if folder != "":
-		await get_tree().create_timer(1.8).timeout
-		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png("%s/risultato.png" % folder)
-	if played >= rounds:
-		print("riflessi %.2f: vinte %d su %d, colpi a partita %.1f, durata media %.0f s, presi da %s, stordimenti %d" % [reflex, wins, played, float(hits) / played, seconds / played, by_kind, stuns])
-		set_physics_process(false)
-		RoomManager.reset.call_deferred()
-		await get_tree().process_frame
-		Sound.silence()
-		get_tree().quit()
+		until = _clock + 13.0
 		return
-	arena.again.call_deferred()
+	if played >= rounds:
+		print("riflessi %.2f: vinte %d su %d, colpi a partita %.1f, durata media %.0f s, mostri insieme %d, presi da %s" % [reflex, wins, played, float(hits) / played, seconds / played, most_mobs, by_kind])
+		_quit()
+		return
+	await get_tree().create_timer(0.3, false).timeout
+	_again.call_deferred()
+
+
+func _again() -> void:
+	arena.again()
+	RoomManager.screen.intro = false
+
+
+func _quit() -> void:
+	set_process(false)
+	RoomManager.reset.call_deferred()
+	await get_tree().process_frame
+	Sound.silence()
+	get_tree().quit()

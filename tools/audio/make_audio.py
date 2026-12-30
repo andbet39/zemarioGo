@@ -428,6 +428,114 @@ def victory():
     return peak(reverb(np.vstack([wave, wave]), 0.6, 2.6, 5000), 0.85)
 
 
+# ---------------------------------------------------------------- l'arena
+
+def _wide(wave, wet, seconds=1.8, bright=4000):
+    return reverb(np.vstack([wave, wave]), wet, seconds, bright)
+
+
+def _dirty(x, drive=3.0):
+    """Una voce che graffia."""
+    return np.tanh(x / (np.abs(x).max() + 1e-9) * drive)
+
+
+def _beast(seconds, f0, f1, rough, attack, release):
+    """La gola del Divoratore: due corde basse che battono fra loro, aria e ghiaia."""
+    x = time_axis(seconds)
+    wobble = 1 + 0.05 * np.sin(2 * np.pi * 5.3 * x) + 0.03 * np.sin(2 * np.pi * 11 * x)
+    a = np.cumsum(np.gradient(sweep(f0, f1, seconds, 0.8)) * wobble)
+    throat = sum(np.sin(a * k + 0.6 * k) / k ** 0.7 for k in range(1, 22)) + sum(np.sin(a * 0.503 * k) / k ** 0.8 for k in range(1, 26))
+    gravel = band(noise(seconds), 90, 2600) * (0.5 + 0.5 * np.sin(2 * np.pi * rough * x)) ** 2
+    shape = band(throat, 60, 420) + 1.3 * band(throat, 420, 780) + 0.8 * band(throat, 1100, 1700)
+    return _dirty(shape / np.abs(shape).max() + 0.55 * gravel / np.abs(gravel).max(), 2.6) * env(seconds, attack, release)
+
+
+@sound
+def arena_roar():
+    s = 2.4
+    wave = mix((0, 1.0, _beast(s, 78, 41, 29, 0.10, 1.5)), (0, 0.55, _beast(s, 156, 70, 37, 0.16, 1.3)), (0, 0.5, sub(38, s, 0.1, 1.4)))
+    return peak(_wide(wave, 0.5, 2.6, 2600), 0.95)
+
+
+@sound
+def arena_growl():
+    s = 0.8
+    return peak(_wide(mix((0, 1, _beast(s, 62, 92, 24, 0.12, 0.35)), (0, 0.4, sub(44, s, 0.1, 0.4))), 0.25, 1.4, 2400), 0.7)
+
+
+@sound
+def arena_quake():
+    s = 1.5
+    boom = np.sin(sweep(120, 27, s, 0.35)) * decay(s, 3.2)
+    crash = band(noise(s), 40, 2600) * decay(s, 5.5)
+    rocks = mix(*[(0.05 + 0.7 * rng.uniform(0, 1) ** 1.5, rng.uniform(0.15, 0.6), band(noise(0.16), 200, 2400) * decay(0.16, 32)) for _ in range(20)])
+    return peak(_wide(_dirty(mix((0, 1.5, boom), (0, 0.9, crash), (0, 0.7, band(noise(0.1), 900, 7000) * decay(0.1, 34)), (0, 0.8, rocks)), 2.2), 0.3, 2.0, 3200), 0.95)
+
+
+@sound
+def arena_slash():
+    s = 0.26
+    x = noise(s)
+    air = band(x, 900, 6500) * np.sin(np.pi * np.linspace(0, 1, len(x)) ** 0.55) ** 3
+    ring = modes([2150, 3240, 4710], [16, 20, 26], [1, 0.7, 0.4], s) * env(s, 0.03, 0.18)
+    return peak(mix((0, 1, air), (0.03, 0.22, ring)), 0.5)
+
+
+@sound
+def arena_scythe():
+    s = 0.6
+    x = noise(s)
+    shape = np.sin(np.pi * np.linspace(0, 1, len(x)) ** 1.1) ** 2.5
+    return peak(_wide(mix((0, 1.2, band(x, 110, 1300) * shape), (0, 0.5, band(x, 1800, 5200) * shape ** 2), (0, 0.5, np.sin(sweep(90, 190, s)) * shape)), 0.2, 1.2), 0.75)
+
+
+@sound
+def arena_dash():
+    s = 0.26
+    x = noise(s)
+    return peak(mix((0, 1, band(x, 500, 5200) * env(s, 0.02, 0.22)), (0, 0.35, np.sin(sweep(900, 260, s)) * env(s, 0.01, 0.2))), 0.42)
+
+
+@sound
+def arena_perfect():
+    notes = [(0, "A5"), (0.05, "D6"), (0.10, "F6")]
+    wave = mix((0, 0.5, np.sin(sweep(300, 1500, 0.22)) * env(0.22, 0.08, 0.1)), *[(d, 0.7, bell(hz(n), 1.4)) for d, n in notes], (0, 0.6, band(noise(0.4), 3000, 9000) * env(0.4, 0.15, 0.2)))
+    return peak(_wide(wave, 0.45, 2.0, 7000), 0.6)
+
+
+@sound
+def arena_ready():
+    wave = mix(*[(0.055 * k, 0.6, pluck(hz(n), 1.0, 0.8)) for k, n in enumerate(("D4", "A4", "D5", "F5", "A5"))], (0, 0.5, np.sin(sweep(110, 440, 0.4)) * env(0.4, 0.2, 0.2)), (0.2, 0.7, bell(hz("D5"), 1.6)))
+    return peak(_wide(wave, 0.4, 1.8, 6500), 0.7)
+
+
+@sound
+def arena_fury():
+    s = 1.0
+    x = noise(s)
+    rise = np.linspace(0, 1, len(x)) ** 2
+    wave = mix((0, 1.0, _dirty(sum(np.sin(sweep(55 * k, 220 * k, s, 1.4)) / k for k in range(1, 9)), 2) * rise), (0, 0.9, band(x, 400, 6000) * rise), (0, 0.8, choir(hz("D4"), s, 0.4, 0.2)), (0, 0.8, choir(hz("A4"), s, 0.5, 0.2)), (0, 0.9, taiko(1, 50)))
+    return peak(_wide(wave, 0.35, 1.8, 5500), 0.85)
+
+
+@sound
+def arena_raise():
+    s = 1.2
+    dig = mix(*[(rng.uniform(0, 0.8), rng.uniform(0.3, 0.8), band(noise(0.2), 120, 1500) * decay(0.2, 22)) for _ in range(16)])
+    moan = choir(hz("D3"), s, 0.3, 0.6) + choir(hz("D#3"), s, 0.4, 0.6)
+    return peak(_wide(mix((0, 1, dig), (0, 1.3, moan), (0, 0.8, sub(48, s, 0.2, 0.6))), 0.5, 2.2, 2600), 0.75)
+
+
+@sound
+def arena_rise():
+    s = 1.9
+    x = noise(s)
+    rise = np.linspace(0, 1, len(x)) ** 1.6
+    voices = mix(*[(0, 0.9, choir(hz(n), s, 1.0, 0.15)) for n in ("D3", "A3", "D4", "F#4", "A4")])
+    wave = mix((0, 1.1, voices * rise[:len(voices)] if len(voices) <= len(rise) else voices[:len(rise)] * rise), (0, 0.8, band(x, 300, 7000) * rise ** 1.5), (0, 0.7, np.sin(sweep(60, 720, s, 1.3)) * rise))
+    return peak(_wide(wave, 0.4, 2.0, 6000), 0.85)
+
+
 # ---------------------------------------------------------------- musiche
 
 #: Il tema: (battito, nota, durata). Otto battute di 4/4.
@@ -561,6 +669,59 @@ def ringer():
         tr.add(at + 32, brass(hz(n), long * tr.beat), 0.46, 0.1)
         tr.add(at + 32, brass(hz(up(n, -1)), long * tr.beat), 0.32, -0.1)
     return tr.finish(0.36, 2.4, 4800, 0.15)
+
+
+@sound
+def arena():
+    """Il Divoratore: corde sporche che galoppano, tamburi doppi, coro che martella e il tema del regno rovesciato in battaglia."""
+    tr = Track(158, 96)
+    roots = ["D", "D", "D#", "D", "A#", "A", "D", "D", "G", "G", "D", "D", "D#", "D#", "A", "A", "D", "F", "G", "A#", "D", "C", "A#", "A"]
+    fifth = {"D": "A2", "D#": "A#2", "A#": "F3", "A": "E3", "G": "D3", "F": "C3", "C": "G2"}
+
+    def chug(note, long, open_string=False):
+        f = hz(note)
+        x = time_axis(long)
+        saw = sum(np.sin(2 * np.pi * f * k * x * (1 + d)) / k for k in range(1, 16) for d in (-0.003, 0.003))
+        return band(_dirty(saw * (1 if open_string else np.exp(-x * 16)), 5.0), 70, 2600 if open_string else 1500) * env(long, 0.004, 0.06) * 0.5
+
+    for bar in range(24):
+        at, root = bar * 4, roots[bar]
+        low = root + "2" if root in ("D", "D#", "C", "F") else root + "1"
+        low = low if hz(low) > 50 else up(low)
+        gallop = (0, 0.5, 0.75, 1, 1.5, 1.75, 2, 2.5, 2.75, 3, 3.25, 3.5, 3.75)
+        for k, b in enumerate(gallop):
+            tr.add(at + b, chug(low, 0.5 * tr.beat if b in (0, 1, 2, 3) else 0.24 * tr.beat), 0.62 if b in (0, 2) else 0.48, -0.3 if k % 2 else 0.3)
+        for n in (low, fifth[root]):
+            tr.add(at, chug(n, 1.6 * tr.beat, True), 0.24, -0.45 if n == low else 0.45)
+        tr.add(at, sub(hz(low), 3.7 * tr.beat, 0.01, 0.3), 0.38)
+        for b, g in ((0, 1.15), (0.5, 0.5), (0.75, 0.55), (1, 0.9), (1.75, 0.55), (2, 1.05), (2.5, 0.55), (3, 0.95), (3.5, 0.6), (3.75, 0.65)):
+            tr.add(at + b, taiko(g, 48 if b in (0, 2) else 66), 0.58, 0.25 if b % 1 else -0.1)
+        for b in (1, 3):
+            tr.add(at + b, band(noise(0.22), 350, 6500) * decay(0.22, 20), 0.34, 0.05)
+        for k in range(8):
+            tr.add(at + k * 0.5, tick(), 0.13 if k % 2 else 0.07, 0.55)
+        if bar % 4 == 3:
+            for k in range(8):
+                tr.add(at + 2 + k * 0.25, taiko(0.45 + 0.08 * k, 92 - 5 * k), 0.5, 0.5 - 0.14 * k)
+        # Il coro grida sui tempi forti.
+        chant = (0, 1.5, 3) if bar % 2 == 0 else (0, 1, 2, 3)
+        for b in chant:
+            for n in (up(low, 2), up(fifth[root], 1)):
+                tr.add(at + b, choir(hz(n), 0.62 * tr.beat, 0.02, 0.12), 0.26, 0.3 if b % 2 else -0.3)
+        if bar % 8 == 0:
+            tr.add(at, bell(hz(up(low, 1)), 3.0), 0.30, 0.4)
+    # Archi acuti che corrono nella parte centrale, poi il tema negli ottoni.
+    runs = {"G": ("G4", "A#4", "D5", "A#4"), "D": ("D5", "A4", "F4", "A4"), "D#": ("D#5", "A#4", "G4", "A#4"), "A": ("E5", "C#5", "A4", "C#5")}
+    for bar in range(8, 16):
+        for k in range(16):
+            tr.add(bar * 4 + k * 0.25, strings(hz(runs[roots[bar]][k % 4]), 0.13, 0.005, 0.05, 4200), 0.42 if k % 4 == 0 else 0.30, 0.35)
+    for at, n, long in THEME:
+        for d, g in ((0, 0.46), (-1, 0.40)):
+            tr.add(at + 64, brass(hz(up(n, d)), long * tr.beat), g, 0.15)
+        tr.add(at + 64, choir(hz(up(n)), long * tr.beat, 0.06, 0.3), 0.26, -0.2)
+    for at, n in ((0, "D3"), (3, "F3"), (4, "D#3"), (8, "D#3"), (11, "D3"), (16, "A#3"), (20, "A3"), (24, "D4"), (27, "C4"), (28, "A3")):
+        tr.add(at, brass(hz(n), 1.4 * tr.beat), 0.46, 0.1)
+    return tr.finish(0.24, 1.9, 5600, 0.16)
 
 
 @sound

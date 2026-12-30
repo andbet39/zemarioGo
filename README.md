@@ -38,9 +38,12 @@ Acceso il faro, sull'acqua si vede **la città sommersa**, in mano a goblin e or
 muovono l'acqua di tutta la città: quella d'oro la alza, l'azzurra la porta a metà, la rossa la abbassa, e ogni altezza apre strade
 diverse. L'acqua fonda costa mezzo cuore. Spezzate le tre catene si sale al campanile.
 
-Nel titolo, **Arena (prova)** è il primo assaggio delle arene dei boss: vista dall'alto, W A S D per muoversi in ogni
-direzione, gli stessi tasti per i colpi e il salto che diventa schivata. Ciò che fa male è segnato a terra prima che
-arrivi. Non tocca la partita e si può rifare quante volte si vuole.
+Nel titolo, **Arena (prova)** apre lo scontro con il Divoratore di Soli, visto dall'alto. W A S D per muoversi in ogni
+direzione, J tenuto premuto per la serie di fendenti, K per il martello, Spazio per la schivata. Gli scheletri dell'orda
+cadono con un colpo; il martello li lancia, e addosso al boss fanno danno. Quelli di brace scoppiano. Uccidere, colpire e
+schivare all'ultimo riempiono la barra azzurra: piena, il martello diventa la Furia, che svuota l'arena. I colpi al boss
+consumano la sua guardia: rotta quella, crolla e tutto vale doppio. Il rosso a terra è ciò che sta per fare male, il freddo
+non ferisce mai. Non tocca la partita e si può rifare quante volte si vuole.
 
 Si può anche saltare in testa ai nemici. Il martello rompe scudi e massi crepati.
 Il pulsante in alto a destra, nel titolo e in pausa, mette il gioco a tutto schermo (su iPhone Safari può non permetterlo: lì non compare).
@@ -66,7 +69,8 @@ di servire quella cartella così com'è: basta importare il repository, senza ca
 - `rooms/` le stanze: nove del vecchio regno, tre del faro (`faro_*`), nove della città (`citta_*`). Si collegano con `RoomExit` e `RoomEntry` (`world/`).
 - `core/` partita e salvataggio (`GameState`), cambio stanza (`RoomManager`), suoni (`Sound`), preferenze (`Settings`).
 - `hero/`, `enemies/`, `world/`, `ui/`, `visual/` eroe, mostri, oggetti del mondo, schermate, animazioni ed effetti.
-- `arena/` lo scontro visto dall'alto: ha un eroe, una telecamera e uno schermo suoi, e non usa le stanze.
+- `arena/` lo scontro visto dall'alto: ha un eroe, un'orda, una telecamera e uno schermo suoi, e non usa le stanze. Gli effetti stanno in
+  `arena/fx/`; boss, mosse, pavimento e frattura nascono da `tools/blender/make_arena_*.py`.
 - `assets/` tutto ciò che è stato creato per questo gioco; le cartelle `KayKit_*` sono i pacchetti originali, mai modificati.
 
 ### Provare una stanza
@@ -130,7 +134,7 @@ Il percorso di Godot e Blender sta in `tools/env.sh`.
 | `tools/test.sh [filtro]` | prove automatiche |
 | `tools/play.sh [--vedi] [faro \| citta [mago]]` | gioca da solo la partita intera, faro compreso; con `--vedi` apre la finestra e segnala gli scatti; con `faro` o `citta` solo la missione |
 | `tools/try.sh <stanza> [livello] [progressi …]` | apre una stanza da giocare, con l'acqua e i progressi che vuoi, senza toccare i salvataggi; `WHO=mago` per Ambrosius |
-| `tools/arena.sh [riflessi=0.4] [partite=10] [martello]` | un bot gioca l'arena e stampa i conti: dice se c'è sempre un posto sicuro |
+| `tools/arena.sh [riflessi=0.4] [partite=10] [fase=2] [foto=<cartella>]` | un bot gioca l'arena e stampa i conti; con `foto=` salva le immagini, con `WEB=1` come le disegna il browser |
 | `tools/published.sh` | da lanciare quando si pubblica: aggiunge i nomi nuovi a quelli da non cambiare mai |
 | `tools/fps.sh res://rooms/x.tscn x,y … [acqua]` | fotogrammi al secondo in più punti; con `acqua` anche mentre l'acqua della città si muove |
 | `tools/web.sh [--prova \| --wifi \| --vercel]` | versione per il browser, con controllo dei pezzi mancanti |

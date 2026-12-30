@@ -9,7 +9,7 @@ printf '%s\n' $names | xargs -P 4 -n 6 sh -c '"$BLENDER" -b --factory-startup --
 "$GODOT" --headless --path . --import >/dev/null 2>&1 || true
 # Le musiche ricominciano da sole.
 again=0
-for name in surface dungeon boss title ending city ringer; do
+for name in surface dungeon boss title ending city ringer arena; do
 	file=assets/audio/$name.ogg.import
 	if [ -f "$file" ] && grep -q '^loop=false' "$file"; then sed -i '' 's/^loop=false/loop=true/' "$file"; again=1; fi
 done

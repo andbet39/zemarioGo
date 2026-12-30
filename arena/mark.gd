@@ -7,6 +7,7 @@ signal burst
 enum Kind { CERCHIO, CONO, STRISCIA, ANELLO }
 
 const SHADER := preload("res://arena/mark.gdshader")
+const NOISE := preload("res://assets/arena/noise.png")
 const FADE_SECONDS := 0.22
 const HEIGHT := 0.07
 
@@ -24,6 +25,12 @@ var damage := 2
 var time := 0.0
 var done := false
 var full := false
+## Chi si porta dietro il segno mentre si muove, e per quanto tempo.
+var follow: Node3D
+var follow_seconds := 0.0
+## Travolge anche i mostri del boss.
+var smash := true
+var spent := false
 
 var _look := ShaderMaterial.new()
 
@@ -35,16 +42,27 @@ func _ready() -> void:
 	mesh = plane
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_look.shader = SHADER
+	_look.set_shader_parameter("noise", NOISE)
+	_look.render_priority = -5
 	_look.set_shader_parameter("kind", kind)
 	_look.set_shader_parameter("reach", reach)
 	_look.set_shader_parameter("width", width)
 	material_override = _look
+	_settle()
+
+
+func _settle() -> void:
 	position = Vector3(at.x, HEIGHT + 0.004 * (get_index() % 5), at.z)
 	rotation.y = atan2(way.x, way.z)
 
 
-func _physics_process(delta: float) -> void:
+func _process(delta: float) -> void:
 	time += delta
+	_look.set_shader_parameter("now", time)
+	if is_instance_valid(follow) and time < follow_seconds and not done:
+		at = follow.position
+		way = follow.facing
+		_settle()
 	if done:
 		var left := 1.0 - (time - seconds - linger) / FADE_SECONDS
 		_look.set_shader_parameter("flash", maxf(left, 0.0))

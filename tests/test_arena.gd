@@ -84,15 +84,90 @@ func test_marks_cover_what_they_draw() -> void:
 		mark.free()
 
 
-func test_charge_stops_at_the_pillar() -> void:
+## Un colpo e va in pezzi; il martello invece lo fa volare, e se incontra il boss lo ferisce.
+func test_hammer_throws_skeletons_at_the_boss() -> void:
 	await _play()
-	var pillar: Node3D = _arena().pillars[0]
-	var way := pillar.position.normalized()
-	var stop: Dictionary = _arena().charge_end(Vector3.ZERO, way, 1.1)
-	check(stop.pillar == pillar and stop.length < pillar.position.length(), "contro la colonna")
-	_arena().break_pillar(pillar)
-	stop = _arena().charge_end(Vector3.ZERO, way, 1.1)
-	check(stop.pillar == null and stop.length > 12.0, "caduta la colonna, fino al bordo")
+	var arena := _arena()
+	var near := _skeleton(arena.hero.position + Vector3(0.0, 0.0, -1.6))
+	arena.strike(arena.hero.position, Vector3.FORWARD, arena.hero.COMBO[0])
+	check(near not in arena.mobs, "un fendente basta")
+	eq(arena.kills, 1, "contato")
+	var bowl := _skeleton(arena.boss.position + Vector3(0.0, 0.0, 5.0))
+	var life: int = arena.boss.health.points
+	arena.strike(bowl.position + Vector3(0.0, 0.0, 1.5), Vector3.FORWARD, arena.hero.HAMMER)
+	await _until(func() -> bool: return arena.mobs.is_empty() or arena.boss.health.points < life)
+	check(arena.boss.health.points < life, "lanciato contro il boss")
+
+
+## La guardia rotta lo mette in ginocchio, e lì ogni colpo vale il doppio.
+func test_broken_guard_opens_the_boss() -> void:
+	await _play()
+	var arena := _arena()
+	arena.boss.take_hit(10, 999.0)
+	await _until(func() -> bool: return arena.boss.open)
+	check(arena.boss.open, "in ginocchio")
+	var life: int = arena.boss.health.points
+	arena.hit_boss(100, 0.0, Vector3.UP, true)
+	check(life - arena.boss.health.points > 180, "danni doppi")
+
+
+## I colpi del boss travolgono anche i suoi.
+func test_boss_blows_smash_his_own() -> void:
+	await _play()
+	var arena := _arena()
+	var fool := _skeleton(Vector3(8.0, 0.0, 0.0))
+	arena.mark(Mark.Kind.CERCHIO, fool.position, Vector3.BACK, 2.0, 0.0, 0.05, 2)
+	await frames(8)
+	check(not is_instance_valid(fool) or not fool.is_up(), "travolto")
+
+
+func test_fury_clears_the_arena_and_hurts_nobody_twice() -> void:
+	await _play()
+	var arena := _arena()
+	arena.hero.gain(999.0)
+	check(arena.hero.is_fury_ready(), "furia piena")
+	for i in 4:
+		_skeleton(arena.hero.position + Vector3(3.0, 0.0, 0.0).rotated(Vector3.UP, i))
+	arena.strike(arena.hero.position, Vector3.FORWARD, arena.hero.FURY)
+	check(arena.mobs.all(func(m: Node3D) -> bool: return not m.is_up() or m.position.distance_to(arena.hero.position) > 8.0), "nessuno in piedi")
+	eq(arena.kills, 4, "ognuno una volta sola")
+
+
+## Il rallentatore non deve restare addosso al resto del gioco.
+func test_slow_motion_never_leaks_out() -> void:
+	await _play()
+	_arena().slow(0.2, 5.0)
+	await frames(3)
+	check(Engine.time_scale < 0.9, "rallenta")
+	await RoomManager.reset()
+	eq(Engine.time_scale, 1.0, "fuori dall'arena il tempo è normale")
+
+
+## Il record nuovo non cancella quello della prova vecchia.
+func test_record_keeps_the_others() -> void:
+	await _play()
+	var arena := _arena()
+	arena.record_path = "user://arene_prova.json"
+	var file := FileAccess.open(arena.record_path, FileAccess.WRITE)
+	file.store_string(JSON.stringify({"scheletro": 61.5}))
+	file.close()
+	arena._write_record({"score": 5, "time": 9.0})
+	eq(arena._records().get("scheletro"), 61.5, "quello vecchio")
+	eq(int(arena._record().score), 5, "quello nuovo")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(arena.record_path))
+
+
+## Uno scheletro già in piedi.
+func _skeleton(at: Vector3) -> Node3D:
+	var arena := _arena()
+	var mob: Node3D = arena.Mob.new()
+	mob.arena = arena
+	mob.position = at
+	mob.fallen.connect(func(gone: Node3D) -> void: arena.mobs.erase(gone))
+	arena.mobs.append(mob)
+	arena.add_child(mob)
+	mob._go(mob.State.INSEGUE)
+	return mob
 
 
 func _mark(kind: Mark.Kind, reach: float, width: float) -> Mark:
@@ -105,6 +180,7 @@ func _mark(kind: Mark.Kind, reach: float, width: float) -> Mark:
 
 func _play() -> void:
 	RoomManager.screen = load(PATH).instantiate()
+	RoomManager.screen.intro = false
 	RoomManager.add_child(RoomManager.screen)
 	await _until(func() -> bool: return _arena().fighting)
 

@@ -1,13 +1,15 @@
 shader_type spatial;
-// Un segno a terra: contorno netto e riempimento che cresce. Le misure sono in metri, le stesse usate per colpire.
+// Un segno a terra: contorno netto e brace che cresce fino al bordo. Le misure sono in metri, le stesse usate per colpire.
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 
+uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform int kind = 0; // 0 cerchio, 1 cono, 2 striscia, 3 anello
 uniform float reach = 4.0;
 uniform float width = 1.0;
 uniform float fill = 0.0;
 uniform float flash = 0.0;
 uniform float fade = 1.0;
+uniform float now = 0.0;
 // Fuori dall'arena non c'è niente da leggere.
 uniform float arena = 14.0;
 varying vec2 at;
@@ -40,12 +42,15 @@ void fragment() {
 	float soft = fwidth(r) + 0.001;
 	edge = min(edge, arena - length(place));
 	float inside = smoothstep(0.0, soft, edge);
-	float line = 1.0 - smoothstep(0.10, 0.10 + soft * 2.0, edge);
+	float line = 1.0 - smoothstep(0.11, 0.11 + soft * 2.0, edge);
+	float rim = exp(-edge * 1.9);
 	float full = 1.0 - smoothstep(fill - 0.01, fill + 0.01, way);
-	float front = full * smoothstep(fill - 0.12, fill, way);
-	vec3 color = mix(vec3(0.80, 0.03, 0.02), vec3(1.0, 0.20, 0.02), full);
-	color = mix(color, vec3(1.0, 0.62, 0.22), max(line, front * 0.7));
-	color = mix(color, vec3(1.0, 0.95, 0.85), flash);
+	float front = full * smoothstep(fill - 0.16, fill, way);
+	float n = texture(noise, place * 0.16 + vec2(0.0, now * 0.10)).g;
+	float hurry = smoothstep(0.65, 1.0, fill) * (0.5 + 0.5 * sin(now * 34.0));
+	vec3 color = mix(vec3(0.62, 0.02, 0.02), vec3(1.0, 0.16, 0.02), full * (0.45 + n));
+	color = mix(color, vec3(1.0, 0.55, 0.14), clamp(max(line, front * 0.8) + rim * 0.35, 0.0, 1.0));
+	color = mix(color, vec3(1.0, 0.93, 0.75), max(flash, hurry * line * 0.8)) * (1.0 + 0.7 * max(line, front));
 	ALBEDO = color;
-	ALPHA = inside * fade * max(max(mix(0.42, 0.74, full), line * 0.95), max(front * 0.8, flash * 0.9));
+	ALPHA = inside * fade * clamp(max(max(mix(0.30, 0.56, full) + n * 0.18 * full + rim * 0.2, line), max(front * 0.85, flash * 0.9)), 0.0, 1.0);
 }
