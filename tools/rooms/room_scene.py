@@ -80,9 +80,9 @@ class RoomScene(Scene):
         self.node(self.label("abisso"), "Scenery", self.ext("res://world/scenery/abyss.tscn"),
                   position=vec((left + right) / 2, 0.3, -2.95), scale=vec(right - left + 1, 7, 1))
 
-    def outside(self, offset=0, fireflies=None, leaves=None, below=0):
+    def outside(self, offset=0, fireflies=None, leaves=None, below=0, **values):
         """`below`: quanto il lago sta più in basso del solito."""
-        self.node("Backdrop", ".", self.ext("res://world/scenery/backdrop.tscn"), position=vec(offset, -below, 0))
+        self.node("Backdrop", ".", self.ext("res://world/scenery/backdrop.tscn"), position=vec(offset, -below, 0), **values)
         if fireflies:
             self.node("Fireflies", ".", self.ext("res://world/scenery/fireflies.tscn"), position=vec(*fireflies))
         if leaves:

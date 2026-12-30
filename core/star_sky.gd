@@ -89,7 +89,7 @@ const LIST := {
 			{"id": "stella/citta_cisterne/masso", "spot": Vector2(0.95, -0.72), "at": Vector2(80.0, -8.85)},
 			{"id": "stella/citta_archivio/mosaico", "spot": Vector2(0.32, -0.74), "at": Vector2(18.2, -3.85)},
 			{"id": "stella/citta_archivio/scaffale", "spot": Vector2(-0.32, -0.74), "at": Vector2(4.6, 8.55)},
-			{"id": "stella/citta_campanile/salita", "spot": Vector2(0.0, -1.08), "at": Vector2.ZERO},
+			{"id": "stella/citta_campanile/salita", "spot": Vector2(0.0, -1.08), "at": Vector2(17.0, 13.55)},
 		],
 		"lines": [[0, 1], [0, 2], [1, 3], [2, 4], [3, 5], [4, 6], [5, 7], [6, 8], [7, 10], [10, 9], [9, 8], [10, 11], [11, 9]],
 	},

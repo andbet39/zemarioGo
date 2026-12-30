@@ -37,6 +37,11 @@ func fires() -> Array[String]:
 	return _fires
 
 
+## Ciò che ha già fatto chi si trova lì: al Campanile si arriva solo con le tre catene spezzate.
+func given(place: String) -> Array[String]:
+	return CHAINS if place.begins_with("citta_campanile") else [] as Array[String]
+
+
 func bells() -> Array[String]:
 	var all: Array[String] = []
 	all.assign(_bells.keys())
@@ -57,7 +62,7 @@ func can_finish(place: String, level: int, flags: Array) -> bool:
 
 
 func is_goal(state: Array) -> bool:
-	return state[0] in ["citta_piazza/VersoCampanile", "citta_piazza/Rossa"] and state[2] & _bit(GATE) != 0
+	return state[0] == "citta_piazza/VersoCampanile" and state[2] & _bit(GATE) != 0
 
 
 func has_flag(state: Array, flag: String) -> bool:

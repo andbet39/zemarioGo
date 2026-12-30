@@ -17,6 +17,12 @@ var peek := 0.0:
 		peek = value
 		_light()
 
+## Quanto alza la testa verso le stelle.
+var gaze_up := 0.0:
+	set(value):
+		gaze_up = value
+		_light()
+
 @onready var _visual: CharacterVisual = $Visual
 
 var _eyes: StandardMaterial3D
@@ -44,6 +50,13 @@ func wink(seconds: float) -> void:
 	tween.tween_property(self, "peek", 0.0, 0.5)
 
 
+## Apre gli occhi, alza la testa e resta a guardare le stelle.
+func gaze(seconds: float) -> void:
+	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	tween.tween_property(self, "sleep", 0.0, seconds * 0.5)
+	tween.tween_property(self, "gaze_up", 1.0, seconds)
+
+
 func _light() -> void:
 	if _eyes == null:
 		# Una copia: gli altri occhi del gioco restano accesi.
@@ -53,13 +66,14 @@ func _light() -> void:
 	var closed := minf(sleep, 1.0 - peek)
 	_eyes.emission_energy_multiplier = lerpf((EYES as StandardMaterial3D).emission_energy_multiplier, 0.0, closed)
 	_eyes.albedo_color = (EYES as StandardMaterial3D).albedo_color.lerp(Color(0.02, 0.02, 0.05), closed)
-	_tracker.bow = lerpf(HeadTracker.BOW, HeadTracker.SLEEPING_BOW, sleep)
+	_tracker.bow = lerpf(lerpf(HeadTracker.BOW, HeadTracker.SLEEPING_BOW, sleep), HeadTracker.STARS_BOW, gaze_up)
 
 
 ## Aggiunge all'animazione la rotazione della testa verso l'eroe.
 class HeadTracker extends SkeletonModifier3D:
 	const BOW := 0.30
 	const SLEEPING_BOW := 0.62
+	const STARS_BOW := -0.22
 	const MAX_YAW := 0.7
 
 	var bow := BOW

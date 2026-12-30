@@ -22,20 +22,20 @@
 [ext_resource type="Script" path="res://world/city/chain.gd" id="r19"]
 [ext_resource type="Script" path="res://world/flame/brazier_lock.gd" id="r20"]
 [ext_resource type="PackedScene" path="res://world/gate.tscn" id="r21"]
-[ext_resource type="PackedScene" path="res://world/stele.tscn" id="r22"]
-[ext_resource type="Script" path="res://world/night_only.gd" id="r23"]
-[ext_resource type="PackedScene" path="res://world/checkpoint.tscn" id="r24"]
-[ext_resource type="Script" path="res://world/room_entry.gd" id="r25"]
-[ext_resource type="PackedScene" path="res://assets/city/bell_frame.glb" id="r26"]
-[ext_resource type="PackedScene" path="res://world/water/water_bell.tscn" id="r27"]
-[ext_resource type="Script" path="res://world/water/floater.gd" id="r28"]
-[ext_resource type="PackedScene" path="res://assets/city/boat.glb" id="r29"]
-[ext_resource type="Script" path="res://world/city/ledge.gd" id="r30"]
-[ext_resource type="PackedScene" path="res://assets/city/ladder_plank.glb" id="r31"]
-[ext_resource type="PackedScene" path="res://world/star.tscn" id="r32"]
-[ext_resource type="PackedScene" path="res://enemies/raiders/bomber.tscn" id="r33"]
-[ext_resource type="PackedScene" path="res://enemies/raiders/thief.tscn" id="r34"]
-[ext_resource type="Script" path="res://world/room_exit.gd" id="r35"]
+[ext_resource type="Script" path="res://world/room_entry.gd" id="r22"]
+[ext_resource type="Script" path="res://world/room_exit.gd" id="r23"]
+[ext_resource type="PackedScene" path="res://world/stele.tscn" id="r24"]
+[ext_resource type="Script" path="res://world/night_only.gd" id="r25"]
+[ext_resource type="PackedScene" path="res://world/checkpoint.tscn" id="r26"]
+[ext_resource type="PackedScene" path="res://assets/city/bell_frame.glb" id="r27"]
+[ext_resource type="PackedScene" path="res://world/water/water_bell.tscn" id="r28"]
+[ext_resource type="Script" path="res://world/water/floater.gd" id="r29"]
+[ext_resource type="PackedScene" path="res://assets/city/boat.glb" id="r30"]
+[ext_resource type="Script" path="res://world/city/ledge.gd" id="r31"]
+[ext_resource type="PackedScene" path="res://assets/city/ladder_plank.glb" id="r32"]
+[ext_resource type="PackedScene" path="res://world/star.tscn" id="r33"]
+[ext_resource type="PackedScene" path="res://enemies/raiders/bomber.tscn" id="r34"]
+[ext_resource type="PackedScene" path="res://enemies/raiders/thief.tscn" id="r35"]
 
 [node name="Citta_piazza" type="Node3D"]
 script = ExtResource("r0")
@@ -519,52 +519,64 @@ opens = "citta/cancello"
 position = Vector3(74, 0, 0)
 open_flag = "citta/cancello"
 
+[node name="from_campanile" type="Marker3D" parent="Ways"]
+position = Vector3(80, 0, 0)
+script = ExtResource("r22")
+facing = -1
+
+[node name="VersoCampanile" type="Area3D" parent="Ways"]
+position = Vector3(83.5, 0, 0)
+script = ExtResource("r23")
+target_room = "res://rooms/citta_campanile.tscn"
+target_entry = "from_piazza"
+height = 12.0
+
 [node name="Grata" parent="Actors" instance=ExtResource("r21")]
 position = Vector3(74, -10, 0)
 open_flag = "citta/scorciatoia"
 
-[node name="Stele0" parent="Actors" instance=ExtResource("r22")]
+[node name="Stele0" parent="Actors" instance=ExtResource("r24")]
 position = Vector3(27, 0, 0)
 text = "Il Re ordinò il silenzio. Suonammo più forte.\nAllora mandò l'acqua."
 
 [node name="Notte" type="Node3D" parent="."]
-script = ExtResource("r23")
+script = ExtResource("r25")
 
-[node name="Fuoco" parent="Notte" instance=ExtResource("r24")]
+[node name="Fuoco" parent="Notte" instance=ExtResource("r26")]
 position = Vector3(23.6, 0, 0)
 flag = "fuoco/citta_piazza"
 
 [node name="checkpoint" type="Marker3D" parent="Ways"]
 position = Vector3(23.6, 0, 0)
-script = ExtResource("r25")
+script = ExtResource("r22")
 facing = 1
 
-[node name="BellFrame0" parent="Scenery" instance=ExtResource("r26")]
+[node name="BellFrame0" parent="Scenery" instance=ExtResource("r27")]
 position = Vector3(19.4, 0, -1.7)
 rotation_degrees = Vector3(0, 0, 0)
 scale = Vector3(1, 1, 1)
 
-[node name="Oro" parent="Actors" instance=ExtResource("r27")]
+[node name="Oro" parent="Actors" instance=ExtResource("r28")]
 position = Vector3(19.4, 3.72, -1.7)
 level = 0
 gagged_until = ""
 
-[node name="BellFrame1" parent="Scenery" instance=ExtResource("r26")]
+[node name="BellFrame1" parent="Scenery" instance=ExtResource("r27")]
 position = Vector3(42, 0, -1.7)
 rotation_degrees = Vector3(0, 0, 0)
 scale = Vector3(1, 1, 1)
 
-[node name="Azzurra" parent="Actors" instance=ExtResource("r27")]
+[node name="Azzurra" parent="Actors" instance=ExtResource("r28")]
 position = Vector3(42, 3.72, -1.7)
 level = 1
 gagged_until = ""
 
-[node name="BellFrame2" parent="Scenery" instance=ExtResource("r26")]
+[node name="BellFrame2" parent="Scenery" instance=ExtResource("r27")]
 position = Vector3(60.4, 0, -1.7)
 rotation_degrees = Vector3(0, 0, 0)
 scale = Vector3(1, 1, 1)
 
-[node name="Rossa" parent="Actors" instance=ExtResource("r27")]
+[node name="Rossa" parent="Actors" instance=ExtResource("r28")]
 position = Vector3(60.4, 3.72, -1.7)
 level = 2
 gagged_until = "citta/rossa"
@@ -572,8 +584,8 @@ gagged_until = "citta/rossa"
 [node name="Zattera" type="AnimatableBody3D" parent="Actors"]
 position = Vector3(11.4, -3.7, 0)
 collision_mask = 0
-script = ExtResource("r28")
-model = ExtResource("r29")
+script = ExtResource("r29")
+model = ExtResource("r30")
 size = Vector2(5, 1.3)
 above = 0.55
 rest_y = -3.7
@@ -581,51 +593,51 @@ rest_y = -3.7
 [node name="Appoggio0" type="StaticBody3D" parent="Actors"]
 position = Vector3(6.4, 1.4, 0)
 collision_mask = 0
-script = ExtResource("r30")
-model = ExtResource("r31")
+script = ExtResource("r31")
+model = ExtResource("r32")
 size = Vector2(2.4, 0.15)
 pieces = 1
 
 [node name="Appoggio1" type="StaticBody3D" parent="Actors"]
 position = Vector3(29.8, 1, 0)
 collision_mask = 0
-script = ExtResource("r30")
-model = ExtResource("r31")
+script = ExtResource("r31")
+model = ExtResource("r32")
 size = Vector2(2.4, 0.15)
 pieces = 1
 
 [node name="Appoggio2" type="StaticBody3D" parent="Actors"]
 position = Vector3(34.4, -2.5, 0)
 collision_mask = 0
-script = ExtResource("r30")
-model = ExtResource("r31")
+script = ExtResource("r31")
+model = ExtResource("r32")
 size = Vector2(2.4, 0.15)
 pieces = 1
 
 [node name="Appoggio3" type="StaticBody3D" parent="Actors"]
 position = Vector3(53.8, 1, 0)
 collision_mask = 0
-script = ExtResource("r30")
-model = ExtResource("r31")
+script = ExtResource("r31")
+model = ExtResource("r32")
 size = Vector2(2.4, 0.15)
 pieces = 1
 
 [node name="Appoggio4" type="StaticBody3D" parent="Actors"]
 position = Vector3(49.4, -2.5, 0)
 collision_mask = 0
-script = ExtResource("r30")
-model = ExtResource("r31")
+script = ExtResource("r31")
+model = ExtResource("r32")
 size = Vector2(2.4, 0.15)
 pieces = 1
 
-[node name="vasca" parent="Actors" instance=ExtResource("r32")]
+[node name="vasca" parent="Actors" instance=ExtResource("r33")]
 position = Vector3(40, -8.85, 0)
 
-[node name="Raiders/Bomber0" parent="Actors" instance=ExtResource("r33")]
+[node name="Raiders/Bomber0" parent="Actors" instance=ExtResource("r34")]
 position = Vector3(67, 0.05, 0)
 zone_half_width = 3.0
 
-[node name="Ladro0" parent="Actors" instance=ExtResource("r34")]
+[node name="Ladro0" parent="Actors" instance=ExtResource("r35")]
 position = Vector3(62, -5, 0)
 spots = Dictionary[String, Vector2]({"portico": Vector2(62, -5), "porta": Vector2(72, -5), "cornice": Vector2(54, -5), "asse": Vector2(49.4, -2.5), "ponte": Vector2(46.8, 0), "vasca": Vector2(45, -10), "gradino": Vector2(49, -7.5)})
 ways = [["portico", "porta"], ["portico", "cornice"], ["cornice", "asse"], ["asse", "ponte"], ["cornice", "gradino"], ["gradino", "vasca"], ["gradino", "asse"]]
@@ -633,65 +645,65 @@ hideouts = Array[String](["porta", "ponte", "vasca", "cornice"])
 
 [node name="from_mercato" type="Marker3D" parent="Ways"]
 position = Vector3(3.5, -5, 0)
-script = ExtResource("r25")
+script = ExtResource("r22")
 facing = 1
 
 [node name="from_tetti" type="Marker3D" parent="Ways"]
 position = Vector3(3.2, 3, 0)
-script = ExtResource("r25")
+script = ExtResource("r22")
 facing = 1
 
 [node name="from_giardino" type="Marker3D" parent="Ways"]
 position = Vector3(26, -5, 0)
-script = ExtResource("r25")
+script = ExtResource("r22")
 facing = 1
 
 [node name="from_cantiere" type="Marker3D" parent="Ways"]
 position = Vector3(80, -5, 0)
-script = ExtResource("r25")
+script = ExtResource("r22")
 facing = -1
 
 [node name="from_cisterne" type="Marker3D" parent="Ways"]
 position = Vector3(80, -10, 0)
-script = ExtResource("r25")
+script = ExtResource("r22")
 facing = -1
 
 [node name="asciutto" type="Marker3D" parent="Ways"]
 position = Vector3(38.5, 0, 0)
-script = ExtResource("r25")
+script = ExtResource("r22")
 facing = 1
 
 [node name="VersoMercato" type="Area3D" parent="Ways"]
 position = Vector3(0.5, -5, 0)
-script = ExtResource("r35")
+script = ExtResource("r23")
 target_room = "res://rooms/citta_mercato.tscn"
 target_entry = "from_piazza"
 height = 5.5
 
 [node name="VersoTetti" type="Area3D" parent="Ways"]
 position = Vector3(0.5, 3, 0)
-script = ExtResource("r35")
+script = ExtResource("r23")
 target_room = "res://rooms/citta_tetti.tscn"
 target_entry = "from_piazza"
 height = 10.0
 
 [node name="VersoGiardino" type="Area3D" parent="Ways"]
 position = Vector3(23, -5, 0)
-script = ExtResource("r35")
+script = ExtResource("r23")
 target_room = "res://rooms/citta_giardino.tscn"
 target_entry = "from_piazza"
 height = 2.9
 
 [node name="VersoCantiere" type="Area3D" parent="Ways"]
 position = Vector3(83.5, -5, 0)
-script = ExtResource("r35")
+script = ExtResource("r23")
 target_room = "res://rooms/citta_cantiere.tscn"
 target_entry = "from_piazza"
 height = 2.9
 
 [node name="VersoCisterne" type="Area3D" parent="Ways"]
 position = Vector3(83.5, -10, 0)
-script = ExtResource("r35")
+script = ExtResource("r23")
 target_room = "res://rooms/citta_cisterne.tscn"
 target_entry = "from_piazza"
 height = 2.9

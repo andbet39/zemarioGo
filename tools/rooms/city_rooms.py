@@ -16,18 +16,19 @@ LEDGES = {"ladder_plank": (2.4, 0.15), "raft": (3, 0.73)}
 
 
 class CityScene(RoomScene):
-    def __init__(self, name, bounds, title, music="city", interior=False):
-        self.limits = bounds
+    def __init__(self, name, bounds, title, music="city", interior=False, shaft=None, aside=0, climb=None):
+        self.limits, self.shaft, self.aside, self.climb = bounds, shaft, aside, climb
         super().__init__(name, bounds, title, music, interior, "res://rooms/city_room.gd")
 
     def begin(self):
         """Prima l'acqua: chi galleggia, e gli anemoni, le chiedono subito dov'è."""
         x, _, wide, _ = self.limits
-        self.outside(x + wide / 2 - 26)
+        self.outside(x + wide / 2 - 26 + self.aside, **({"climb": "Vector3(%g, %g, %g)" % self.climb} if self.climb else {}))
         self.water()
 
     def water(self):
-        self.node("Acqua", ".", kind="Node3D", script=self.ext("res://world/water/water.gd", "Script"))
+        self.node("Acqua", ".", kind="Node3D", script=self.ext("res://world/water/water.gd", "Script"),
+                  **({"shaft": "Vector2(%g, %g)" % self.shaft} if self.shaft else {}))
 
     def bell(self, name, level, x, y, gag=""):
         self.put("bell_frame", x, y, -1.7)
@@ -231,6 +232,8 @@ def citta_piazza():
     s.node("TreCatene", "Actors", kind="Node", script=s.ext("res://world/flame/brazier_lock.gd", "Script"),
            needs='Array[String](["citta/catena_tetti", "citta/catena_giardino", "citta/catena_cisterne"])', opens='"citta/cancello"')
     s.thing("gate", "Cancello", 74, 0, open_flag='"citta/cancello"')
+    s.entry("from_campanile", 80, 0, -1)
+    s.exit("VersoCampanile", 83.5, 0, "citta_campanile", "from_piazza", 12)
     s.thing("gate", "Grata", 74, -10, open_flag='"citta/scorciatoia"')
     s.stele(27.0, 0, "Il Re ordinò il silenzio. Suonammo più forte.\nAllora mandò l'acqua.")
     s.night_fire(23.6, 0)
@@ -462,4 +465,57 @@ def citta_archivio():
     s.entry("from_cisterne", 56, -10, -1)
     s.exit("VersoGiardino", 59.5, -5, "citta_giardino", "from_archivio", 8)
     s.exit("VersoCisterne", 59.5, -10, "citta_cisterne", "from_archivio", 2.9)
+    s.done()
+
+
+@room
+def citta_campanile():
+    s = CityScene("citta_campanile", (0, -5, 42, 46), "Il Campanile", shaft=(14, 40), aside=-30, climb=(12, 28, 20))
+    s.city()
+    # Dentro la torre: due piani di muro, poi la cella delle campane aperta sul lago.
+    for y in (0, 12):
+        s.put("tower_wall", 13, y, -4.6)
+    s.back(13, 26, 14, 1)
+    # Fra i due archi resta una finestra larga: lì, alla prima ora, il colosso guarda le stelle.
+    s.put("striped_arch", 17.5, 26, -3.8, 0, 1.3)
+    s.put("striped_arch", 35.4, 26, -4.0, 0, 1.6)
+    for x in (21, 30.6):
+        s.put("balustrade", x, 26, -3.6)
+    for x in (16, 38):
+        s.put("column", x, 0, -3.2)
+    for x, y in ((19.5, 9.6), (34.6, 9.2), (17.2, 17.6), (36.2, 18.8), (31.6, 34.6)):
+        s.lantern(x, y, -2.4)
+    s.lantern(9.6, 5.4)
+    s.glow(27, 5.5, 1.0, "Color(0.55, 0.65, 1, 1)", 2.6, 15)
+    for x in (21.4, 23.6):
+        s.put("chains", x, 13.0, -0.8)
+    s.put("banner", 34.0, 6.4, -3.6)
+    s.put("crates", 37.6, 0, -3.0, 20)
+    s.night_fire(7, 0)
+    s.dry(5, 0)
+    s.thing("gate", "Grata", 13, 0, starts_open="true")
+    for name, x in (("SporgenzaSx", 18), ("SporgenzaDx", 36)):
+        s.node(name, "Actors", kind="AnimatableBody3D", position=vec(x, 3, 0), script=s.ext("res://world/city/falling_ledge.gd", "Script"))
+    s.node("CampanaCaduta", "Actors", kind="Node3D", position=vec(27, 0, -2.4), script=s.ext("res://world/city/fallen_bell.gd", "Script"))
+    s.node("Campanaro", "Actors", s.ext("res://enemies/raiders/ringer.tscn"), position=vec(32, 0.05, 0), defeat_flag='"citta/campanaro"', bell_x=27.0)
+    s.node("Arena", "Actors", kind="Area3D", node_paths=["ringer", "bell", "entrance", "ledges"], position=vec(17.4, 6, 0),
+           script=s.ext("res://rooms/ringer_arena.gd", "Script"), ringer='NodePath("../Campanaro")', bell='NodePath("../CampanaCaduta")',
+           entrance='NodePath("../Grata")', ledges='[NodePath("../SporgenzaSx"), NodePath("../SporgenzaDx")]')
+    s.node("Zona", "Actors/Arena", kind="CollisionShape3D", shape=s.box_shape("arena", 2, 12, 4))
+    # La salita: la zattera scansa tre travi; la stella sta su un'asse a metà.
+    s.node("Zattera", "Actors", kind="AnimatableBody3D", node_paths=["bell"], position=vec(22.5, 9, 0), collision_mask=0,
+           script=s.ext("res://world/city/tower_raft.gd", "Script"), model=s.ext("res://assets/city/raft.glb"), size="Vector2(3, 0.73)", above=0.35, rest_y=9.0,
+           bell='NodePath("../CampanaCaduta")',
+           turns="Array[Vector2]([%s])" % ", ".join("Vector2(%g, %g)" % p for p in (
+               (0.7, 22.5), (2.5, 22.5), (4.7, 25.2), (9, 25.2), (11.3, 23), (15.2, 23), (17.7, 25.4), (22, 25.4), (24.6, 28.3), (40, 28.3))))
+    s.ledge(18.5, 8, "raft", 3)
+    s.ledge(34, 14.5, "raft", 4)
+    s.ledge(18.5, 21, "raft", 3)
+    s.ledge(17, 12.4)
+    s.loot("salita", 17, 12.4)
+    s.stele(31.6, 26, "Se tornerà la notte, salite.\nLa prima ora tocca a voi.")
+    s.node("CampanaGrande", "Actors", kind="Node3D", node_paths=["raft"], position=vec(35.4, 31.9, -2.9), script=s.ext("res://world/city/great_bell.gd", "Script"),
+           raft='NodePath("../Zattera")')
+    s.entry("from_piazza", 3, 0)
+    s.exit("VersoPiazza", 0.5, 0, "citta_piazza", "from_campanile", 10)
     s.done()

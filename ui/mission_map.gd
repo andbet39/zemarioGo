@@ -37,8 +37,10 @@ const LIST := {
 			"citta_cantiere": {"name": "Cantiere", "area": Rect2(7.9, 3.7, 2.74, 0.97), "bounds": Rect2(0, -12.6, 76, 27), "fires": {"fuoco/citta_cantiere": Vector2(14.6, 0)}, "floors": []},
 			"citta_cisterne": {"name": "Cisterne", "area": Rect2(5.3, 5.05, 4.03, 0.76), "bounds": Rect2(0, -13.6, 112, 21), "fires": {"fuoco/citta_cisterne": Vector2(48.4, -10)}, "floors": []},
 			"citta_archivio": {"name": "Archivio", "area": Rect2(2.2, 4.95, 2.16, 0.9), "bounds": Rect2(0, -12.6, 60, 25), "fires": {}, "floors": []},
+			"citta_campanile": {"name": "Campanile", "area": Rect2(8.8, 0.93, 1.89, 2.07), "bounds": Rect2(0, -5, 42, 46), "fires": {"fuoco/citta_campanile": Vector2(7, 0)}, "floors": [Vector3(30, 40, 26)]},
 		},
 		"ways": [
+			["citta_piazza", "citta_campanile", Vector2(8.42, 2.78), Vector2(8.80, 2.78)],
 			["citta_approdo", "citta_mercato", Vector2(2.49, 2.62), Vector2(2.85, 2.74)],
 			["citta_mercato", "citta_piazza", Vector2(5.01, 2.92), Vector2(5.40, 2.91)],
 			["citta_mercato", "citta_tetti", Vector2(3.93, 2.20), Vector2(3.74, 1.82)],
@@ -51,7 +53,7 @@ const LIST := {
 			["citta_giardino", "citta_archivio", Vector2(2.89, 4.55), Vector2(2.88, 4.95)],
 			["citta_archivio", "citta_cisterne", Vector2(4.36, 5.68), Vector2(5.30, 5.61)],
 		],
-		"goal": {"room": "citta_piazza", "at": Vector2(81, 0), "flag": StarSky.BELL},
+		"goal": {"room": "citta_campanile", "at": Vector2(35, 28), "flag": StarSky.BELL},
 	},
 }
 

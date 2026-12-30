@@ -42,12 +42,15 @@ const WOODS := [
 const PLANE := Vector2(60, 34)
 const HEIGHTS := {"regno": 1.2, "faro": 1.6, "citta": 1.0}
 const FAR_HEIGHT := 1.6
+## Quanto si abbassa il lago dopo la prima ora: affiorano le rive.
+const EBB := 0.6
 const TOUCH := Vector2(236, 140)
 const DRIFT := 0.5
 ## La lista dei fuochi: quanto il riquadro sporge attorno alle voci e quanto resta dai bordi.
 const LIST_PAD := 16.0
 const LIST_GAP := 12.0
 
+var _sea: MeshInstance3D
 var back_button: Button
 ## Visibile mentre si sceglie da quale fuoco partire.
 var fire_list: Menu
@@ -86,6 +89,11 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	Backdrop._show_night(0.0)
+
+
+## A che altezza è l'acqua del plastico.
+func sea_level() -> float:
+	return _sea.position.y
 
 
 func button_of(id: String) -> Button:
@@ -220,7 +228,8 @@ func _build_land() -> void:
 	var water := ShaderMaterial.new()
 	water.shader = SEA
 	sea.material_override = water
-	sea.position = Vector3(0, 0, -10)
+	sea.position = Vector3(0, -EBB if GameState.has_flag(StarSky.BELL) else 0.0, -10)
+	_sea = sea
 	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(sea)
 	water.set_shader_parameter(&"fires", _reflections())

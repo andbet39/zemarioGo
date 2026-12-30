@@ -28,9 +28,15 @@ const DAWN_FOG_DENSITY := 0.0022
 
 ## Dove sta il lago di sempre, rispetto al fondale.
 const LAKE := -1.4
+## Dove sta dopo che è suonata la prima ora.
+const LAKE_LOW := -4.4
 ## La riva di fango che si scopre sotto le colline lontane quando il lago scende: comincia poco sopra il suo pelo.
 const MUD_TOP := -1.3
 const MUD_COLOR := Color(0.10, 0.08, 0.17)
+
+## Per le torri: fra le altezze `x` e `y` della telecamera lo sfondo sale con lei, fino a `z`. Da lassù, se no, il
+## pavimento nasconderebbe il lago.
+@export var climb := Vector3.ZERO
 
 ## Notte e mattino che gli shader stanno mostrando: i parametri globali non si possono rileggere.
 static var shown_night := 0.0
@@ -49,6 +55,7 @@ var dawn := 0.0:
 		_apply()
 
 var _day := {}
+var _low := 0.0
 var _nod: Tween
 var _mud: Array[MeshInstance3D] = []
 
@@ -66,6 +73,14 @@ func _ready() -> void:
 	$FarBeam.visible = GameState.has_flag("faro/acceso")
 	if get_parent() is Room and night_in(get_parent()):
 		settle_night()
+	_low = position.y
+	set_process(climb.z != 0.0)
+
+
+func _process(_delta: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera != null:
+		position.y = _low + climb.z * smoothstep(climb.x, climb.y, camera.global_position.y)
 
 
 ## Vero dopo che il mattino non è venuto.
@@ -95,6 +110,17 @@ func set_lake(height: float) -> void:
 		var tall := maxf(MUD_TOP - height, 0.01)
 		mud.scale.y = tall
 		mud.position.y = MUD_TOP - tall / 2.0
+
+
+## Il lago si ritira piano fino alla quota della prima ora.
+func lower_lake(seconds: float) -> void:
+	create_tween().tween_method(set_lake, $Lake.position.y, LAKE_LOW, seconds).set_trans(Tween.TRANS_SINE)
+
+
+## Il colosso si sveglia e guarda le stelle.
+func gaze(seconds: float) -> void:
+	for giant: Colossus in find_children("*", "Colossus", true, false):
+		giant.gaze(seconds)
 
 
 ## Gli isolotti resterebbero a mezz'aria, e sotto le colline serve una riva.
@@ -138,7 +164,11 @@ func settle_night() -> void:
 	_sun.light_energy = ROOM_MOON
 	_sun.light_volumetric_fog_energy = ROOM_HAZE
 	for giant: Colossus in find_children("*", "Colossus", true, false):
-		giant.sleep = 1.0
+		if GameState.has_flag(StarSky.BELL):
+			giant.sleep = 0.0
+			giant.gaze_up = 1.0
+		else:
+			giant.sleep = 1.0
 	add_child(_enemy_moon())
 	add_child(StarField.new())
 

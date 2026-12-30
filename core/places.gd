@@ -30,6 +30,7 @@ const LIST := {
 		{"name": "Giardino", "room": "res://rooms/citta_giardino.tscn", "entry": "checkpoint", "flag": "fuoco/citta_giardino"},
 		{"name": "Cantiere", "room": "res://rooms/citta_cantiere.tscn", "entry": "checkpoint", "flag": "fuoco/citta_cantiere"},
 		{"name": "Cisterne", "room": "res://rooms/citta_cisterne.tscn", "entry": "checkpoint", "flag": "fuoco/citta_cisterne"},
+		{"name": "Campanile", "room": "res://rooms/citta_campanile.tscn", "entry": "checkpoint", "flag": "fuoco/citta_campanile"},
 	]},
 }
 ## Lumi senza nome: le avventure che verranno.

@@ -28,7 +28,7 @@ func test_every_fire_leads_to_a_bell() -> void:
 
 
 func _rings(graph: CityGraph, place: String, level: int) -> void:
-	var found := graph.reach(place, level, []).keys().any(func(state: Array) -> bool: return state[1] != level)
+	var found := graph.reach(place, level, graph.given(place)).keys().any(func(state: Array) -> bool: return state[1] != level)
 	check(found, "da %s a livello %d nessuna campana (%s)" % [place, level, graph.who])
 
 
@@ -95,7 +95,7 @@ func test_never_stuck() -> void:
 		_none(graph.traps(CityGraph.START, 0, []), "partendo dall'Approdo con " + who)
 		for fire in graph.fires():
 			for level in 3:
-				_none(graph.traps(fire, level, []), "ripartendo da %s a livello %d con %s" % [fire, level, who])
+				_none(graph.traps(fire, level, graph.given(fire)), "ripartendo da %s a livello %d con %s" % [fire, level, who])
 
 
 func _none(stuck: Array, what: String) -> void:

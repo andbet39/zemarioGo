@@ -16,6 +16,8 @@ const EBB_SECONDS := 1.0
 ## Sta davanti al fronte dei muri: la stanza è tagliata come un acquario.
 const FRONT := 1.75
 const BACK := -11.0
+## Il fondo di un pozzo, contro il suo muro.
+const WELL_BACK := -4.6
 ## Quanto i fogli d'acqua escono dai lati e dal fondo della stanza.
 const BEYOND := 50.0
 const BELOW := 10.0
@@ -30,6 +32,9 @@ const LINE := preload("res://world/water/shaders/water_line.gdshader")
 const SPLASH := preload("res://visual/fx/splash.tscn")
 
 static var _here: Water
+
+## Se c'è, da x a x: un pozzo in cui l'acqua sale da sola sopra quella della città, che resta com'è.
+@export var shaft := Vector2.ZERO
 
 var level := 0.0
 ## Se c'è, chi cade torna sopra di lui: è la zattera che sale nella torre.
@@ -47,6 +52,8 @@ var _settled := false
 var _top: MeshInstance3D
 var _cut: MeshInstance3D
 var _line: MeshInstance3D
+## I fogli del solo pozzo: superficie, taglio, filo.
+var _well: Array[MeshInstance3D] = []
 var _bounds := Rect2(-2, -14, 44, 30)
 var _backdrop: Backdrop
 
@@ -79,6 +86,9 @@ func _ready() -> void:
 	_cut = _sheet(QuadMesh.new(), Vector2(wide, tall), CUT, 8)
 	_line = _sheet(QuadMesh.new(), Vector2(wide, 0.09), LINE, 9)
 	(_cut.material_override as ShaderMaterial).set_shader_parameter(&"height", tall)
+	if shaft != Vector2.ZERO:
+		var inside := shaft.y - shaft.x
+		_well = [_sheet(PlaneMesh.new(), Vector2(inside, FRONT - WELL_BACK), TOP, -4), _sheet(QuadMesh.new(), Vector2(inside, tall), CUT, 8), _sheet(QuadMesh.new(), Vector2(inside, 0.09), LINE, 9)]
 	_place()
 
 
@@ -170,7 +180,11 @@ func depth(at: Vector3, height := level) -> float:
 	for pocket: AirPocket in get_tree().get_nodes_in_group(AirPocket.GROUP):
 		if pocket.holds(at):
 			return 0.0
-	return height - at.y
+	return (height if _in_well(at.x) else minf(height, HEIGHTS[GameState.water])) - at.y
+
+
+func _in_well(x: float) -> bool:
+	return shaft == Vector2.ZERO or x > shaft.x and x < shaft.y
 
 
 func _physics_process(delta: float) -> void:
@@ -209,11 +223,28 @@ func _watch_hero() -> void:
 
 func _place() -> void:
 	var x := _bounds.get_center().x
-	_top.position = Vector3(x, level, (FRONT + BACK) / 2.0)
-	_cut.position = Vector3(x, level - (_cut.mesh as QuadMesh).size.y / 2.0, FRONT)
-	_line.position = Vector3(x, level, FRONT + 0.02)
+	var lake := level if _well.is_empty() else minf(level, HEIGHTS[GameState.water])
+	_top.position = Vector3(x, lake, (FRONT + BACK) / 2.0)
+	_cut.position = Vector3(x, lake - (_cut.mesh as QuadMesh).size.y / 2.0, FRONT)
+	_line.position = Vector3(x, lake, FRONT + 0.02)
 	if _backdrop != null:
-		_backdrop.set_lake(level - 0.05)
+		_backdrop.set_lake(lake - 0.05)
+	if not _well.is_empty():
+		_place_well(lake)
+
+
+## Nel pozzo il taglio arriva solo fino all'acqua della città: più giù c'è già il suo.
+func _place_well(lake: float) -> void:
+	var x := (shaft.x + shaft.y) / 2.0
+	var bottom := maxf(lake, HEIGHTS[0])
+	for sheet in _well:
+		sheet.visible = level > bottom
+	var tall := maxf(level - bottom, 0.01)
+	(_well[1].mesh as QuadMesh).size.y = tall
+	(_well[1].material_override as ShaderMaterial).set_shader_parameter(&"height", tall)
+	_well[0].position = Vector3(x, level, (FRONT + WELL_BACK) / 2.0)
+	_well[1].position = Vector3(x, level - tall / 2.0, FRONT + 0.01)
+	_well[2].position = Vector3(x, level, FRONT + 0.03)
 
 
 func _sheet(mesh: PrimitiveMesh, size: Vector2, shader: Shader, priority: int) -> MeshInstance3D:

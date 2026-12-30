@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://enemies/enemy.tscn" id="1"]
+[ext_resource type="Script" path="res://enemies/raiders/ringer.gd" id="2"]
+[ext_resource type="PackedScene" path="res://assets/raiders/ringer.glb" id="3"]
+[ext_resource type="Script" path="res://enemies/raiders/raider_visual.gd" id="4"]
+[ext_resource type="Script" path="res://core/hitbox.gd" id="5"]
+
+[sub_resource type="BoxShape3D" id="strike"]
+size = Vector3(2.8, 4.6, 1.5)
+
+[sub_resource type="BoxShape3D" id="body"]
+size = Vector3(2, 3.4, 0.8)
+
+[node name="Ringer" instance=ExtResource("1")]
+script = ExtResource("2")
+body_height = 3.4
+half_width = 1.0
+contact_damage = 1
+can_drown = false
+drop_chance = 0.0
+
+[node name="Body" parent="."]
+position = Vector3(0, 1.7, 0)
+shape = SubResource("body")
+
+[node name="Visual" parent="."]
+scale = Vector3(1.65, 1.65, 1.65)
+script = ExtResource("4")
+broad = true
+model = ExtResource("3")
+
+[node name="Health" parent="."]
+max_points = 18
+
+[node name="Shape" parent="Hurtbox"]
+position = Vector3(0, 1.7, 0)
+shape = SubResource("body")
+
+[node name="ClubBox" type="Area3D" parent="."]
+position = Vector3(2.6, 2.3, 0)
+collision_mask = 8
+script = ExtResource("5")
+
+[node name="Shape" type="CollisionShape3D" parent="ClubBox"]
+shape = SubResource("strike")

@@ -2,7 +2,7 @@ extends TestCase
 ## Le regole che ogni stanza vera deve rispettare.
 
 const ROOMS := ["radura", "bosco", "passo", "d1", "d2", "d3", "torre", "mura", "cripta", "faro_scogliera", "faro_scala", "faro_lanterna",
-	"citta_approdo", "citta_mercato", "citta_piazza", "citta_tetti", "citta_giardino", "citta_cantiere", "citta_cisterne", "citta_archivio"]
+	"citta_approdo", "citta_mercato", "citta_piazza", "citta_tetti", "citta_giardino", "citta_cantiere", "citta_cisterne", "citta_archivio", "citta_campanile"]
 const ONE_WAY := ["d3#from_d3"]
 
 
