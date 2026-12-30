@@ -213,6 +213,31 @@ func test_star_shaders_are_ready_from_the_start() -> void:
 	check(ready.has("star_near.gdshader"), "stella caduta")
 
 
+## Il lume è il centro della caccia alle stelle. In volo sta sempre nella sua luce, e per il browser un oggetto illuminato
+## vuole un programma diverso da quello di uno al buio; l'onda compare solo quando si ferma.
+func test_the_lume_is_ready_from_the_start() -> void:
+	await RoomManager.go_to("res://rooms/radura.tscn", "", true)
+	var hero := RoomManager.hero
+	var lit := {}
+	for part: GeometryInstance3D in hero.get_node("FxWarmup").find_children("*", "GeometryInstance3D", true, false):
+		if part.is_visible_in_tree() and part.layers & hero._key_light.light_cull_mask != 0:
+			lit[_look(part)] = true
+	var lume: Lume = load("res://hero/lume.tscn").instantiate()
+	add_child(lume)
+	var parts := lume.find_children("*", "GeometryInstance3D", true, false)
+	check(parts.size() > 4 and lume._wave in parts, "il lume e la sua onda")
+	for part: GeometryInstance3D in parts:
+		check(lit.has(_look(part)), "%s non è pronto" % part.name)
+	lume.free()
+
+
+## Il materiale con cui si disegna.
+func _look(part: GeometryInstance3D) -> Material:
+	if part.material_override != null:
+		return part.material_override
+	return (part.mesh as Mesh).surface_get_material(0)
+
+
 func _enter(room: String) -> void:
 	await RoomManager.go_to("res://rooms/%s.tscn" % room, "", true)
 	for node in get_tree().get_nodes_in_group("enemies"):
