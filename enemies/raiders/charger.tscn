@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://enemies/enemy.tscn" id="1"]
+[ext_resource type="Script" path="res://enemies/raiders/charger.gd" id="2"]
+[ext_resource type="PackedScene" path="res://assets/raiders/charger.glb" id="3"]
+[ext_resource type="Script" path="res://enemies/raiders/raider_visual.gd" id="4"]
+
+[sub_resource type="BoxShape3D" id="body"]
+size = Vector3(1.7, 2.9, 0.8)
+
+[node name="Charger" instance=ExtResource("1")]
+script = ExtResource("2")
+body_height = 2.9
+half_width = 0.85
+drop_chance = 1.0
+
+[node name="Body" parent="."]
+position = Vector3(0, 1.45, 0)
+shape = SubResource("body")
+
+[node name="Visual" parent="."]
+scale = Vector3(1.5, 1.5, 1.5)
+script = ExtResource("4")
+broad = true
+model = ExtResource("3")
+
+[node name="Health" parent="."]
+max_points = 5
+
+[node name="Shape" parent="Hurtbox"]
+position = Vector3(0, 1.45, 0)
+shape = SubResource("body")
