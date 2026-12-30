@@ -76,6 +76,7 @@ func settle_night() -> void:
 	for giant: Colossus in find_children("*", "Colossus", true, false):
 		giant.sleep = 1.0
 	add_child(_enemy_moon())
+	add_child(StarField.new())
 
 
 func _enemy_moon() -> DirectionalLight3D:

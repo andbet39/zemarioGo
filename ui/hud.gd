@@ -2,7 +2,7 @@ class_name Hud
 extends CanvasLayer
 ## Tutto ciò che si vede sopra il gioco: vita, armi, suggerimenti, iscrizioni, nomi dei luoghi, vita del boss.
 
-const LETTERS := "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzàèéìòùÈ0123456789.,:;'!?()/· "
+const LETTERS := "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzàèéìòùÈ0123456789.,:;'!?()/·«» "
 const HINT_SECONDS := 4.0
 const TITLE_SECONDS := 2.6
 

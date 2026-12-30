@@ -13,6 +13,7 @@ const SCENES: Array[PackedScene] = [
 ]
 const SPELLS: Array[PackedScene] = [preload("res://hero/dart.tscn"), preload("res://hero/lume.tscn")]
 const SPELL_SECONDS := 0.4
+const STAR_NEAR := preload("res://world/scenery/shaders/star_near.gdshader")
 
 
 func _ready() -> void:
@@ -23,6 +24,22 @@ func _ready() -> void:
 			particles.local_coords = true
 		add_child(effect)
 	for scene in SPELLS:
-		var spell: Node3D = scene.instantiate()
-		add_child(spell)
-		get_tree().create_timer(SPELL_SECONDS).timeout.connect(spell.queue_free)
+		_show_briefly(scene.instantiate())
+	# Le stelle non aspettano di trovarne una: all'inizio il cielo è vuoto, e la prima si raccoglie giocando.
+	var near := ShaderMaterial.new()
+	near.shader = STAR_NEAR
+	_show_briefly(_card(QuadMesh.new(), near))
+	_show_briefly(_card(StarField.star_mesh(), StarField.look))
+
+
+func _card(mesh: Mesh, material: Material) -> MeshInstance3D:
+	var card := MeshInstance3D.new()
+	card.mesh = mesh
+	card.material_override = material
+	card.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return card
+
+
+func _show_briefly(node: Node3D) -> void:
+	add_child(node)
+	get_tree().create_timer(SPELL_SECONDS).timeout.connect(node.queue_free)

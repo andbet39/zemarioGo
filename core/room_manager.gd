@@ -19,6 +19,8 @@ const FIRE_REACH := 2.0
 
 const FIRST_HINT := "Muoviti con A e D, salta con Spazio (levetta e A sul gamepad)"
 const FIRST_TOUCH_HINT := "Muoviti con le frecce, salta con la freccia in su"
+const FIRST_STAR_HINT := "In pausa, la pagina «Il cielo» dice dove cercare le altre"
+const COMPLETE_TITLE := "%s è completa"
 
 var start_room := "res://rooms/radura.tscn"
 
@@ -56,6 +58,7 @@ func _ready() -> void:
 	layer.add_child(_veil)
 	touch = TouchPad.new()
 	add_child(touch)
+	GameState.flag_set.connect(_on_star)
 	if OS.has_feature("web"):
 		get_tree().root.size_changed.connect(_fit_resolution)
 		touch.changed.connect(_fit_resolution)
@@ -279,6 +282,24 @@ func equip_hero() -> void:
 	hero.health.set_max(GameState.max_points())
 	hero.dim(Backdrop.night_in(current_room))
 	hud.kit.refresh()
+
+
+## Di notte ciò che si raccoglie sale ad accendersi in cielo. Se l'eroe non può guardarla, la stella è già accesa
+## nella stanza dopo, dove arriva anche il premio.
+func _on_star(id: String) -> void:
+	if not StarSky.has(id) or current_room == null or transitioning or hero == null or not hero.is_alive() or not Backdrop.night_in(current_room):
+		return
+	for sky: StarField in current_room.find_children("*", "StarField", true, false):
+		sky.rise(id, hero.position + Vector3(0.0, 1.2, 0.4))
+	var constellation := StarSky.constellation_of(id)
+	if StarSky.is_complete(constellation):
+		equip_hero()
+		if constellation == "corona":
+			hero.health.reset()
+		hud.show_title(COMPLETE_TITLE % StarSky.LIST[constellation].name)
+		hud.show_hint(StarSky.LIST[constellation].reward)
+	elif id.begins_with("stella/") and GameState.count_flags("stella/") == 1:
+		hud.show_hint(FIRST_STAR_HINT)
 
 
 ## Passa a un altro personaggio, sul posto e con la stessa vita. La fiamma non cambia di mano: si riprende dal fuoco.
