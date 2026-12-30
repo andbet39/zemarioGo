@@ -90,6 +90,8 @@ func _process(delta: float) -> void:
 	_trail = move_toward(_trail, _life, delta * 0.25)
 	_bar.queue_redraw()
 	_clock.text = _words(arena.time)
+	# Con i tasti a schermo l'angolo è della pausa.
+	_clock.offset_right = -120.0 if RoomManager.touch.in_use else -28.0
 	if arena.time > 7.0:
 		_hint.modulate.a = move_toward(_hint.modulate.a, 0.0, delta)
 	_hint.text = TouchPad.words(KEYS, FINGERS) + "\n" + RULE
