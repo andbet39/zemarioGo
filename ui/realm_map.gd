@@ -60,7 +60,9 @@ var _time := 0.0
 
 
 func _ready() -> void:
+	# Aperta da sola non c'è una partita in memoria: tornando al fuoco ne scriverebbe una vuota su quella vera.
 	if RoomManager.screen == null:
+		GameState.save_enabled = false
 		RoomManager.screen = self
 	Sound.music(&"title", 2.0)
 	Sound.set_echo(0.0)

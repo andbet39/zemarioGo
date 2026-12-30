@@ -7,6 +7,7 @@ const MISSION := "res://rooms/faro_scogliera.tscn"
 const ROOMS: Array[String] = ["radura", "bosco", "passo", "d1", "d2", "d3", "torre", "mura", "cripta"]
 ## Le righe su fondo nero, che finiscono da sole e portano al gioco.
 const BLACK: Array[String] = ["res://ui/prologue.tscn", "res://ui/dawn.tscn", "res://ui/another_night.tscn"]
+const MENUS: Array[String] = ["res://ui/ending.tscn", "res://ui/realm_map.tscn"]
 const SCREENS: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1024, 768), Vector2i(1560, 720)]
 
 
@@ -219,6 +220,49 @@ func test_black_screens_still_save_in_the_game() -> void:
 		check("visited/" + rooms[i] in saved().flags, "%s: si salva dove si arriva, %s" % [BLACK[i], saved().flags])
 		eq("sword" in saved().flags, i > 0, BLACK[i] + ": solo il prologo ricomincia da capo")
 		eq("notte" in saved().flags, i == 1, BLACK[i] + ": la notte comincia solo dopo il finale")
+
+
+## Finale e mappa del regno: il pulsante già scelto comincia una partita, e aperte da sole è vuota.
+func test_menus_opened_alone_write_nothing() -> void:
+	for path in MENUS:
+		_plant()
+		var before := FileAccess.get_file_as_string(GameState.save_path)
+		GameState.new_game()
+		add_child(load(path).instantiate())
+		await _press_chosen(path)
+		GameState.flush()
+		eq(FileAccess.get_file_as_string(GameState.save_path), before, path + ": partita intatta")
+		for left in get_children():
+			left.free()
+
+
+func test_menus_still_save_in_the_game() -> void:
+	for path in MENUS:
+		_plant()
+		# Il Re è vivo: così il pulsante già scelto è lo stesso di quando il finale si apre da solo.
+		GameState._flags.erase("boss")
+		if path == MENUS[0]:
+			await RoomManager.finish()
+		else:
+			await RoomManager.open_realm()
+		await _press_chosen(path)
+		check("visited/d2" in saved().flags and "sword" in saved().flags, "%s: si salva dove si arriva, %s" % [path, saved().flags])
+		eq(saved().deaths, 7, path + ": la stessa partita")
+
+
+## Preme con il tasto vero ciò che la schermata propone, e aspetta di giocare.
+func _press_chosen(path: String) -> void:
+	await frames(2)
+	for ending: Ending in get_tree().root.find_children("*", "Ending", true, false):
+		ending.skip()
+		await frames(2)
+	check(get_viewport().gui_get_focus_owner() is Button, path + ": un pulsante è già scelto")
+	for down: bool in [true, false]:
+		var key := InputEventKey.new()
+		key.keycode = KEY_ENTER
+		key.pressed = down
+		Input.parse_input_event(key)
+	await _until_playing()
 
 
 func test_numbers() -> void:

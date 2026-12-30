@@ -39,9 +39,6 @@ func lines() -> Array[String]:
 
 
 func _ready() -> void:
-	# Avviata da sola dall'editor non c'è una partita in memoria: tornando al fuoco ne scriverebbe una vuota su quella vera.
-	if RoomManager.screen != self:
-		GameState.save_enabled = false
 	# Il cielo del mattino è chiaro: i numeri hanno bisogno di più buio dietro.
 	_shade_reach = 1050.0
 	super()

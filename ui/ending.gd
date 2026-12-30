@@ -50,6 +50,9 @@ func stats() -> Dictionary:
 
 
 func _ready() -> void:
+	# Aperta da sola non c'è una partita in memoria: i pulsanti ne scriverebbero una vuota su quella vera.
+	if RoomManager.screen != self:
+		GameState.save_enabled = false
 	night_falls = GameState.has_flag("boss")
 	_camera.make_current()
 	Sound.set_echo(0.0)
