@@ -25,6 +25,9 @@ func proceed() -> void:
 
 
 func _ready() -> void:
+	# Aperta da sola non c'è una partita in memoria: finite le righe ne scriverebbe una vuota su quella vera.
+	if RoomManager.screen != self:
+		GameState.save_enabled = false
 	Sound.music(&"", 1.5)
 	var back := ColorRect.new()
 	back.color = Color(0.02, 0.01, 0.04)

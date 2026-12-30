@@ -5,6 +5,8 @@ const HALL := "res://rooms/d2.tscn"
 const WOOD := "res://rooms/bosco.tscn"
 const MISSION := "res://rooms/faro_scogliera.tscn"
 const ROOMS: Array[String] = ["radura", "bosco", "passo", "d1", "d2", "d3", "torre", "mura", "cripta"]
+## Le righe su fondo nero, che finiscono da sole e portano al gioco.
+const BLACK: Array[String] = ["res://ui/prologue.tscn", "res://ui/dawn.tscn", "res://ui/another_night.tscn"]
 const SCREENS: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1024, 768), Vector2i(1560, 720)]
 
 
@@ -194,6 +196,31 @@ func test_opened_alone_writes_nothing() -> void:
 	alone.free()
 
 
+## Finiscono senza che nessuno tocchi niente: aperte da sole non devono lasciare una partita vuota su quella vera.
+func test_black_screens_opened_alone_write_nothing() -> void:
+	for path in BLACK:
+		_plant()
+		var before := FileAccess.get_file_as_string(GameState.save_path)
+		GameState.new_game()
+		var alone: Prologue = load(path).instantiate()
+		add_child(alone)
+		await _until_playing()
+		GameState.flush()
+		eq(FileAccess.get_file_as_string(GameState.save_path), before, path + ": partita intatta")
+		alone.free()
+
+
+func test_black_screens_still_save_in_the_game() -> void:
+	var rooms: Array[String] = ["radura", "bosco", "d2"]
+	for i in BLACK.size():
+		_plant()
+		await RoomManager.show_screen(BLACK[i])
+		await _until_playing()
+		check("visited/" + rooms[i] in saved().flags, "%s: si salva dove si arriva, %s" % [BLACK[i], saved().flags])
+		eq("sword" in saved().flags, i > 0, BLACK[i] + ": solo il prologo ricomincia da capo")
+		eq("notte" in saved().flags, i == 1, BLACK[i] + ": la notte comincia solo dopo il finale")
+
+
 func test_numbers() -> void:
 	_prepare(32)
 	GameState.play_time = 125.0
@@ -285,6 +312,18 @@ func _prepare(stars: int, bell := true) -> void:
 		GameState.set_flag(StarSky.BELL)
 
 
+## Una partita avanti, già nel file.
+func _plant() -> void:
+	RoomManager.reset()
+	GameState.save_enabled = true
+	GameState.new_game()
+	for id: String in ["sword", "hammer", "boss"]:
+		GameState.set_flag(id)
+	GameState.deaths = 7
+	GameState.set_checkpoint(HALL, "checkpoint")
+	GameState.flush()
+
+
 func _open(stars: int) -> void:
 	_prepare(stars)
 	await RoomManager.wait_for_dawn()
@@ -333,7 +372,8 @@ func _until_playing() -> void:
 
 
 func _until(done: Callable) -> void:
-	for i in 600:
+	# Il prologo da solo dura più di 800 passi.
+	for i in 1200:
 		if done.call():
 			return
 		await get_tree().physics_frame
