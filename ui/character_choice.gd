@@ -14,6 +14,7 @@ const SHADE_PLACE := Vector3(10.75, 0, -1.3)
 const SHADE_STEP := 1.7
 const SHADE_YAW := PI * 0.92
 const SHADE_COLOR := Color(0.035, 0.02, 0.07)
+const PREPARE_SECONDS := 0.4
 
 ## Chi si vede. Può essere un nome che questa versione non conosce: allora la figura è Arthur.
 var chosen: String
@@ -45,8 +46,22 @@ func _init(figure: CharacterVisual, ids: Array[String], current: String) -> void
 	_dress()
 
 
+## Disegna per un istante gli altri, minuscoli e dentro la figura, mentre lo schermo è ancora nero.
+## Così il browser li prepara adesso e il primo cambio non fa scatti (come FxWarmup per i colpi).
+func _ready() -> void:
+	for id in _ids:
+		if _ids.size() > 1 and id != Character.make(chosen).id:
+			var other: Node3D = Character.make(id).model.instantiate()
+			other.scale = Vector3.ONE * 0.001
+			_figure.add_child(other)
+			get_tree().create_timer(PREPARE_SECONDS).timeout.connect(other.queue_free)
+
+
 ## Passa al personaggio accanto: -1 a sinistra, 1 a destra. In fondo all'elenco si ricomincia.
 func step(way: int) -> void:
+	# Mentre la partita parte si è già scelto.
+	if RoomManager.transitioning:
+		return
 	var shown := Character.make(chosen).id
 	chosen = _ids[posmod(_ids.find(shown) + way, _ids.size())]
 	_dress()
@@ -88,7 +103,7 @@ func _label(font_size: int) -> Label:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if arrows.is_empty() or not is_visible_in_tree() or RoomManager.transitioning:
+	if arrows.is_empty() or not is_visible_in_tree():
 		return
 	# La levetta tenuta di lato manda molti eventi: conta solo quello che la fa scattare.
 	if Input.is_action_just_pressed_by_event(&"ui_left", event):
@@ -109,8 +124,8 @@ func _process(_delta: float) -> void:
 	var above := camera.unproject_position(ground + Vector3.UP * WORDS_HEIGHT)
 	_put(_name, above - Vector2(0, 84))
 	_put(_controls, above - Vector2(0, 38))
-	# I tasti non servono a chi gioca con le dita.
-	_controls.visible = not RoomManager.touch.in_use
+	# I tasti non servono a chi gioca con le dita, nemmeno prima che tocchi lo schermo.
+	_controls.visible = not (RoomManager.touch.in_use or DisplayServer.is_touchscreen_available())
 
 
 ## Centra `piece` sotto il punto `top`, senza uscire dallo schermo: su quelli stretti la figura arriva quasi al bordo.

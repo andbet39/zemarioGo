@@ -213,7 +213,7 @@ func test_code_buttons() -> void:
 	RoomManager.resume()
 
 
-## Nel titolo la partita non è ancora caricata: il codice deve contenere quella salvata, non una vuota.
+## Nel titolo il codice deve contenere la partita salvata, non una vuota.
 func test_title_copies_the_saved_game() -> void:
 	install_save("v1_tutto.json")
 	GameState.new_game()

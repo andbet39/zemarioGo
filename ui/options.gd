@@ -36,7 +36,7 @@ func _process(_delta: float) -> void:
 	_screen.text = "Schermo intero: %s" % ("sì" if Settings.is_fullscreen() else "no")
 
 
-## Il codice della partita: nel titolo è ancora da leggere dal salvataggio.
+## Il codice della partita: nel titolo quella del file, qualunque cosa ci sia in memoria.
 func code() -> String:
 	if can_import:
 		GameState.load_game()

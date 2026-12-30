@@ -19,7 +19,7 @@ var title: String
 var model: PackedScene
 ## Il primo colpo è quello del tasto "sword", il secondo quello del tasto "hammer".
 var attacks: Array[Hero.Attack]
-## I suoi due colpi nelle righe dei comandi in pausa.
+## I suoi due colpi, nelle righe dei comandi in pausa e nel titolo.
 var controls: String
 
 

@@ -106,6 +106,45 @@ func test_hidden_while_confirming() -> void:
 	eq(title.choice.chosen, "arthur", "scelto")
 
 
+## Mentre la partita parte non si cambia più: si vedrebbe un personaggio e si giocherebbe con l'altro.
+func test_arrows_rest_while_the_game_starts() -> void:
+	var title := await _start()
+	title.continue_button.pressed.emit()
+	title.choice.arrows[1].pressed.emit()
+	eq(title.choice.chosen, "arthur", "scelto")
+	await _playing()
+
+
+## Su un telefono i tasti non servono, nemmeno prima del primo tocco.
+func test_no_keys_for_who_plays_with_fingers() -> void:
+	var title := await _start()
+	check(title.choice._controls.visible, "con la tastiera si vedono")
+	RoomManager.touch.in_use = true
+	await frames(2)
+	check(not title.choice._controls.visible, "si gioca con le dita")
+	RoomManager.touch.in_use = false
+	Input.emulate_touch_from_mouse = true
+	check(DisplayServer.is_touchscreen_available(), "schermo da toccare")
+	await frames(2)
+	check(not title.choice._controls.visible, "lo schermo si tocca, ma nessuno l'ha ancora toccato")
+	Input.emulate_touch_from_mouse = false
+
+
+## Il browser prepara i materiali di un personaggio la prima volta che lo disegna: meglio mentre il titolo si apre.
+func test_the_others_are_drawn_once_while_opening() -> void:
+	await _start()
+	var title: TitleScreen = load("res://ui/title.tscn").instantiate()
+	add_child(title)
+	eq(_hidden_mages(title), 1, "Ambrosius, minuscolo dentro Arthur")
+	await frames(60)
+	eq(_hidden_mages(title), 0, "poi sparisce")
+
+
+func _hidden_mages(title: TitleScreen) -> int:
+	return title.get_node("Knight").get_children().filter(func(node: Node) -> bool:
+		return node.scene_file_path == Character.make("mago").model.resource_path and (node as Node3D).scale.x < 0.01).size()
+
+
 ## Copiare il codice rilegge la partita dal file.
 func test_copying_the_code_keeps_the_choice() -> void:
 	var title := await _start()
