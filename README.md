@@ -34,6 +34,10 @@ non arriva: il lume di Ambrosius aiuta a raggiungerle. In pausa, la pagina **Il 
 cercare le stelle che mancano e che cosa si vince completando una figura. Di notte ci sono anche bracieri nuovi, nella
 Torre, sulle Mura e nella Cripta: una volta accesi ci si può ripartire.
 
+Nel titolo, **Arena (prova)** è il primo assaggio delle arene dei boss: vista dall'alto, W A S D per muoversi in ogni
+direzione, gli stessi tasti per i colpi e il salto che diventa schivata. Ciò che fa male è segnato a terra prima che
+arrivi. Non tocca la partita e si può rifare quante volte si vuole.
+
 Si può anche saltare in testa ai nemici. Il martello rompe scudi e massi crepati.
 Il pulsante in alto a destra, nel titolo e in pausa, mette il gioco a tutto schermo (su iPhone Safari può non permetterlo: lì non compare).
 Con lo schermo tattile compaiono i tasti semitrasparenti in basso; toccando tastiera o gamepad spariscono.
@@ -58,6 +62,7 @@ di servire quella cartella così com'è: basta importare il repository, senza ca
 - `rooms/` le stanze: nove del vecchio regno, tre del faro (`faro_*`). Si collegano con `RoomExit` e `RoomEntry` (`world/`).
 - `core/` partita e salvataggio (`GameState`), cambio stanza (`RoomManager`), suoni (`Sound`), preferenze (`Settings`).
 - `hero/`, `enemies/`, `world/`, `ui/`, `visual/` eroe, mostri, oggetti del mondo, schermate, animazioni ed effetti.
+- `arena/` lo scontro visto dall'alto: ha un eroe, una telecamera e uno schermo suoi, e non usa le stanze.
 - `assets/` tutto ciò che è stato creato per questo gioco; le cartelle `KayKit_*` sono i pacchetti originali, mai modificati.
 
 ### Provare una stanza
@@ -114,6 +119,7 @@ Il percorso di Godot e Blender sta in `tools/env.sh`.
 |---|---|
 | `tools/test.sh [filtro]` | prove automatiche |
 | `tools/play.sh [--vedi] [faro]` | gioca da solo la partita intera, faro compreso; con `--vedi` apre la finestra e segnala gli scatti; con `faro` solo la missione |
+| `tools/arena.sh [riflessi=0.4] [partite=10] [martello]` | un bot gioca l'arena e stampa i conti: dice se c'è sempre un posto sicuro |
 | `tools/published.sh` | da lanciare quando si pubblica: aggiunge i nomi nuovi a quelli da non cambiare mai |
 | `tools/fps.sh res://rooms/x.tscn x,y …` | fotogrammi al secondo in più punti |
 | `tools/web.sh [--prova \| --wifi \| --vercel]` | versione per il browser, con controllo dei pezzi mancanti |

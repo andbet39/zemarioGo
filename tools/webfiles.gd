@@ -2,7 +2,7 @@ extends Node
 ## Scrive in export_presets.cfg l'elenco dei file che servono al gioco: parte da scene e script nostri e segue
 ## ciò che ognuno usa. Le stanze "_prova" non si pubblicano. Il resto dei pacchetti KayKit rimane fuori, così la versione web pesa poco.
 
-const FOLDERS := ["rooms", "ui", "core", "hero", "enemies", "world", "visual", "assets/audio"]
+const FOLDERS := ["arena", "rooms", "ui", "core", "hero", "enemies", "world", "visual", "assets/audio"]
 const KINDS := ["tscn", "tres", "gd", "gdshader", "gdshaderinc", "ogg"]
 const PRESET := "res://export_presets.cfg"
 

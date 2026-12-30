@@ -9,6 +9,7 @@ const RIGHT_SPACE := 2.4
 
 var continue_button: Button
 var new_button: Button
+var arena_button: Button
 var cancel_button: Button
 var confirm_button: Button
 var confirm: Control
@@ -98,6 +99,7 @@ func _build() -> void:
 		_name_continue()
 		choice.changed.connect(_name_continue)
 	new_button = _menu.add("Nuova partita", _new)
+	arena_button = _menu.add("Arena (prova)", func() -> void: RoomManager.show_screen("res://arena/arena.tscn"))
 	_menu.add("Opzioni", _open.bind(true))
 	# In un browser si chiude la pagina.
 	if not OS.has_feature("web"):
