@@ -134,13 +134,20 @@ func fire_place(room: String, signs: Array[Dictionary]) -> Rect2:
 	return corner
 
 
+## Lo spazio delle fiamme disegnate nella stanza.
+func fire_places(room: String, signs: Array[Dictionary]) -> Array[Rect2]:
+	var places: Array[Rect2] = []
+	if has_fire(room):
+		places.append(fire_place(room, signs))
+	return places
+
+
 ## Il nome sta in alto a sinistra; se lì c'è il punto esatto di una stella, nel primo posto libero.
 func name_place(room: String, signs: Array[Dictionary]) -> Rect2:
 	var area := room_place(room)
 	var words := Vector2(get_theme_default_font().get_string_size(room_name(room), HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE).x, 16)
 	var taken := signs.map(func(mark: Dictionary) -> Rect2: return mark_place(mark).grow_side(SIDE_RIGHT, 4.0))
-	if has_fire(room):
-		taken.append(fire_place(room, signs))
+	taken.append_array(fire_places(room, signs))
 	for y: float in [9.0, area.size.y - 22.0]:
 		for x in range(8, int(area.size.x - words.x) - 2, 4):
 			var place := Rect2(area.position + Vector2(x, y), words)

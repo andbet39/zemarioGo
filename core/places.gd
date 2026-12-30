@@ -23,9 +23,17 @@ const LIST := {
 		{"name": "Scala, in alto", "room": "res://rooms/faro_scala.tscn", "entry": "scala_3", "flag": "faro/scala_3"},
 		{"name": "Lanterna", "room": "res://rooms/faro_lanterna.tscn", "entry": "lanterna", "flag": "faro/lanterna"},
 	]},
+	"citta": {"title": "La città sommersa", "title_done": "La città", "at": Vector2(0.508, 0.82), "room": "res://rooms/citta_approdo.tscn", "entry": "start", "needs": StarSky.LIGHTHOUSE, "done": StarSky.BELL, "fires": [
+		{"name": "Approdo", "room": "res://rooms/citta_approdo.tscn", "entry": "checkpoint", "flag": ""},
+		{"name": "Piazza", "room": "res://rooms/citta_piazza.tscn", "entry": "checkpoint", "flag": "fuoco/citta_piazza"},
+		{"name": "Tetti", "room": "res://rooms/citta_tetti.tscn", "entry": "checkpoint", "flag": "fuoco/citta_tetti"},
+		{"name": "Giardino", "room": "res://rooms/citta_giardino.tscn", "entry": "checkpoint", "flag": "fuoco/citta_giardino"},
+		{"name": "Cantiere", "room": "res://rooms/citta_cantiere.tscn", "entry": "checkpoint", "flag": "fuoco/citta_cantiere"},
+		{"name": "Cisterne", "room": "res://rooms/citta_cisterne.tscn", "entry": "checkpoint", "flag": "fuoco/citta_cisterne"},
+	]},
 }
 ## Lumi senza nome: le avventure che verranno.
-const FAR_LIGHTS: Array[Vector2] = [Vector2(0.46, 0.16), Vector2(0.87, 0.24), Vector2(0.8, 0.72), Vector2(0.508, 0.82)]
+const FAR_LIGHTS: Array[Vector2] = [Vector2(0.46, 0.16), Vector2(0.87, 0.24), Vector2(0.8, 0.72)]
 
 
 static func state(id: String) -> State:

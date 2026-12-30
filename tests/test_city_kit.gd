@@ -4,7 +4,7 @@ extends TestCase
 const PIECES: Array[String] = [
 	"striped_arch", "column", "dome", "balustrade", "steps", "sunken_door", "bell_gold", "bell_azure", "bell_red", "bell_frame", "gag",
 	"raft", "boat", "barrel", "winch", "giant_chain", "ladder_plank", "raider_tent", "crates", "banner", "lantern", "bomb",
-	"arcade_row", "palace_wall", "basin_wall", "skyline", "far_city",
+	"arcade_row", "palace_wall", "basin_wall", "skyline", "far_city", "campanile_far",
 	"coral", "seaweed", "anemone_body", "anemone_crown", "barnacles", "broken_mosaic", "glow_creature", "ship_tilted", "ship_upright", "mast",
 	"cistern_vault", "cistern_column", "book_shelf", "mosaic_spada", "mosaic_corona", "mosaic_torre", "mosaic_lanterna", "mosaic_campana",
 	"tower_wall", "fallen_bell", "great_bell", "gutter", "copper_roof", "clapper",

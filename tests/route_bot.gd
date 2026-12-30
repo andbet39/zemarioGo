@@ -40,12 +40,16 @@ func walk(route: Dictionary) -> String:
 	await get_tree().physics_frame
 	var result := ""
 	for leg: Variant in route.to:
-		var there: bool = await _ride(leg.ride) if leg is Dictionary else await _reach(func() -> Vector2: return Vector2(leg[0], leg[1]))
+		var there: bool = await _leg(leg)
 		if not there:
 			result = "fermo a (%.1f, %.1f) andando a %s" % [hero.position.x, hero.position.y, leg]
 			break
 	release()
 	return result
+
+
+func _leg(leg: Variant) -> bool:
+	return await _ride(leg.ride) if leg is Dictionary else await _reach(func() -> Vector2: return Vector2(leg[0], leg[1]))
 
 
 func release() -> void:

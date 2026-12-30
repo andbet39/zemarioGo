@@ -117,7 +117,7 @@ func test_mission_maps_match_the_rooms() -> void:
 			var made: Node = load("res://rooms/%s.tscn" % id).instantiate()
 			eq(rooms[id].bounds, made.bounds, "misure di " + id)
 			var fires := {}
-			for fire: MissionBrazier in made.find_children("*", "MissionBrazier", true, false):
+			for fire: Checkpoint in made.find_children("*", "Checkpoint", true, false):
 				fires[fire.flag] = Vector2(fire.position.x, fire.position.y)
 			eq(rooms[id].fires, fires, "bracieri di " + id)
 			made.free()
@@ -309,6 +309,26 @@ func test_unknown_last_fire() -> void:
 	await _press("ui_accept")
 	await _arrived()
 	eq(RoomManager.current_room.scene_file_path, WOOD, "e si parte")
+
+
+## I bracieri di una missione non coprono mai un nome.
+func test_mission_fires_stay_clear_of_the_names() -> void:
+	for id: String in ["notte", "faro/acceso"]:
+		GameState.set_flag(id)
+	for mission: String in MissionMap.LIST:
+		var map := MissionMap.new(mission)
+		add_child(map)
+		for room: String in MissionMap.LIST[mission].rooms:
+			var signs := map.marks(room)
+			var words := map.name_place(room, signs)
+			var fires := map.fire_places(room, signs)
+			eq(fires.size(), MissionMap.LIST[mission].rooms[room].fires.size(), room + ": bracieri")
+			check(map.room_place(room).encloses(words), "%s: il nome esce" % room)
+			for fire in fires:
+				check(not words.intersects(fire), "%s: un fuoco copre il nome" % room)
+			for mark in signs:
+				check(not words.intersects(WorldMap.mark_place(mark)), "%s: una stella copre il nome" % room)
+		map.queue_free()
 
 
 func _entries() -> Array:

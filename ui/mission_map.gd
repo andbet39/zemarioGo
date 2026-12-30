@@ -27,6 +27,32 @@ const LIST := {
 		],
 		"goal": {"room": "faro_lanterna", "at": Vector2(39, 0), "flag": "faro/acceso"},
 	},
+	"citta": {
+		"rooms": {
+			"citta_approdo": {"name": "Approdo", "area": Rect2(0.4, 2.3, 2.09, 0.83), "bounds": Rect2(0, -12.6, 58, 23), "fires": {"": Vector2(6, 0)}, "floors": []},
+			"citta_mercato": {"name": "Mercato", "area": Rect2(2.85, 2.2, 2.16, 0.94), "bounds": Rect2(0, -9.6, 60, 26), "fires": {}, "floors": []},
+			"citta_piazza": {"name": "Piazza delle maree", "area": Rect2(5.4, 2.3, 3.02, 0.94), "bounds": Rect2(0, -12.6, 84, 26), "fires": {"fuoco/citta_piazza": Vector2(23.6, 0)}, "floors": []},
+			"citta_tetti": {"name": "Tetti", "area": Rect2(3.6, 0.85, 3.24, 0.97), "bounds": Rect2(0, -7.4, 90, 27), "fires": {"fuoco/citta_tetti": Vector2(6.4, 8)}, "floors": []},
+			"citta_giardino": {"name": "Giardino", "area": Rect2(2.6, 3.65, 2.74, 0.9), "bounds": Rect2(0, -12.6, 76, 25), "fires": {"fuoco/citta_giardino": Vector2(48.4, 0)}, "floors": []},
+			"citta_cantiere": {"name": "Cantiere", "area": Rect2(7.9, 3.7, 2.74, 0.97), "bounds": Rect2(0, -12.6, 76, 27), "fires": {"fuoco/citta_cantiere": Vector2(14.6, 0)}, "floors": []},
+			"citta_cisterne": {"name": "Cisterne", "area": Rect2(5.3, 5.05, 4.03, 0.76), "bounds": Rect2(0, -13.6, 112, 21), "fires": {"fuoco/citta_cisterne": Vector2(48.4, -10)}, "floors": []},
+			"citta_archivio": {"name": "Archivio", "area": Rect2(2.2, 4.95, 2.16, 0.9), "bounds": Rect2(0, -12.6, 60, 25), "fires": {}, "floors": []},
+		},
+		"ways": [
+			["citta_approdo", "citta_mercato", Vector2(2.49, 2.62), Vector2(2.85, 2.74)],
+			["citta_mercato", "citta_piazza", Vector2(5.01, 2.92), Vector2(5.40, 2.91)],
+			["citta_mercato", "citta_tetti", Vector2(3.93, 2.20), Vector2(3.74, 1.82)],
+			["citta_tetti", "citta_piazza", Vector2(6.12, 1.82), Vector2(6.12, 2.30)],
+			["citta_approdo", "citta_giardino", Vector2(2.20, 3.13), Vector2(2.60, 4.31)],
+			["citta_piazza", "citta_giardino", Vector2(5.76, 3.24), Vector2(5.34, 4.17)],
+			["citta_piazza", "citta_cantiere", Vector2(8.14, 3.24), Vector2(8.12, 3.70)],
+			["citta_cantiere", "citta_cisterne", Vector2(8.98, 4.67), Vector2(9.01, 5.05)],
+			["citta_piazza", "citta_cisterne", Vector2(6.48, 3.24), Vector2(6.49, 5.05)],
+			["citta_giardino", "citta_archivio", Vector2(2.89, 4.55), Vector2(2.88, 4.95)],
+			["citta_archivio", "citta_cisterne", Vector2(4.36, 5.68), Vector2(5.30, 5.61)],
+		],
+		"goal": {"room": "citta_piazza", "at": Vector2(81, 0), "flag": StarSky.BELL},
+	},
 }
 
 var _mission: Dictionary
@@ -45,6 +71,14 @@ func _data(room: String) -> Dictionary:
 func _in_row(room: String, i: int) -> Vector2:
 	var area: Rect2 = _data(room).area
 	return Vector2(area.end.x, area.position.y) + Vector2(-15 - 16 * i, 16) / CELL
+
+
+## Ogni braciere sta nel suo punto esatto: è il nome che si sposta.
+func fire_places(room: String, _signs: Array[Dictionary]) -> Array[Rect2]:
+	var places: Array[Rect2] = []
+	for flag: String in _data(room).fires:
+		places.append(Rect2(spot(room, _data(room).fires[flag]) * CELL - Vector2(8, 21), Vector2(16, 22)))
+	return places
 
 
 func total() -> int:

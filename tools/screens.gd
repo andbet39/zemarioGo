@@ -97,11 +97,20 @@ func _ready() -> void:
 				await _save(args[0], shot, 0.5)
 				sunrise.skip()
 				await _save(args[0], "sunrise_end", 1.5)
-			"realm", "realm_lit":
-				for id in ["sword", "hammer", "boss", "notte"] + (["seen/faro", "faro/acceso"] if shot == "realm_lit" else []):
+			"realm", "realm_lit", "realm_city":
+				for id in ["sword", "hammer", "boss", "notte"] + (["seen/faro", "faro/acceso"] if shot != "realm" else []) + (["seen/citta"] if shot == "realm_city" else []):
 					GameState.set_flag(id)
 				await RoomManager.open_realm()
 				await _save(args[0], shot, 1.0)
+			"city_map":
+				for id: String in ["sword", "hammer", "notte", "faro/acceso", "fuoco/citta_piazza", "fuoco/citta_tetti"]:
+					GameState.set_flag(id)
+				for room: String in MissionMap.LIST.citta.rooms:
+					GameState.set_flag("visited/" + room)
+				await RoomManager.go_to("res://rooms/citta_piazza.tscn", "checkpoint", true)
+				await get_tree().create_timer(0.5).timeout
+				RoomManager.pause()
+				await _save(args[0], shot, 0.5)
 			"touch":
 				for id in ["sword", "hammer"]:
 					GameState.set_flag(id)

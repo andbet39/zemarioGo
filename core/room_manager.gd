@@ -211,6 +211,7 @@ func adopt(room: Room) -> void:
 
 
 func _place(entry: String, refill: bool) -> void:
+	entry = Water.safe_entry(current_room, entry)
 	if hero == null:
 		hero = HERO.instantiate()
 		var first := current_room.entry(entry)

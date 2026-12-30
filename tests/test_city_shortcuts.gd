@@ -1,0 +1,126 @@
+extends Jumper
+## Le scorciatoie si aprono da un lato solo; le Cisterne sono buie ma si leggono.
+
+const MARKET := "res://rooms/citta_mercato.tscn"
+const ROOFS := "res://rooms/citta_tetti.tscn"
+const SQUARE := "res://rooms/citta_piazza.tscn"
+const CISTERNS := "res://rooms/citta_cisterne.tscn"
+const LIGHT_REACH := 7.0
+
+
+## La scala di corda si scioglie dai Tetti; prima, dal Mercato, non c'è salto che ci arrivi.
+func test_ladder_from_above_first() -> void:
+	for level in [0, 1]:
+		GameState.new_game()
+		GameState.water = level
+		await _alone(MARKET, Water.DRY_ENTRY)
+		var from := await _leaps(36, 58, 4.0, func(at: Vector3) -> bool: return at.y > 7.0)
+		check(from.is_empty(), "a livello %d si sale da %s" % [level, from])
+	await _alone(ROOFS, "checkpoint")
+	var stop: HitSwitch = RoomManager.current_room.find_child("Fermo", true, false)
+	stop.take_hit(Hit.new(1, Hit.Type.SWORD, stop.position.x - 1.0))
+	check(GameState.has_flag("citta/scala"), "un colpo la scioglie")
+	await _alone(MARKET, Water.DRY_ENTRY)
+	check((RoomManager.current_room.find_child("Scala", true, false) as RopeLadder).is_down(), "giù, per sempre")
+
+
+func test_shortcut_from_inside_first() -> void:
+	GameState.water = 2
+	await _alone(SQUARE, "from_cisterne")
+	check(not _grate().is_open, "chiusa")
+	await _alone(CISTERNS, "checkpoint")
+	var bolt: HitSwitch = RoomManager.current_room.find_child("Chiavistello", true, false)
+	bolt.take_hit(Hit.new(1, Hit.Type.SWORD, bolt.position.x - 1.0))
+	await _alone(SQUARE, "from_cisterne")
+	check(_grate().is_open, "aperta da dentro")
+
+
+## Al braciere delle Cisterne si arriva a ogni livello, e da lì si richiama l'acqua bassa.
+func test_pocket_is_a_way_out() -> void:
+	for level in [0, 1]:
+		GameState.new_game()
+		GameState.water = level
+		await _alone(CISTERNS, "checkpoint")
+		await frames(90)
+		var hero := RoomManager.hero
+		eq(hero.health.points, hero.health.max_points, "a livello %d si sta all'asciutto" % level)
+		var bell: WaterBell = RoomManager.current_room.find_child("Rossa", true, false)
+		bell.take_hit(Hit.new(1, Hit.Type.SWORD, bell.position.x - 1.0))
+		eq(GameState.water, 2, "la rossa la riporta giù")
+
+
+## Il masso della stella e quello dell'Archivio: Arthur col martello, Ambrosius con le armi dei predoni.
+func test_rock_opens_for_both() -> void:
+	GameState.set_flag("hammer")
+	GameState.water = 2
+	await _alone(CISTERNS, "checkpoint")
+	for data: Array in [["MassoArchivio", 62.8, 1], ["MassoStella", 87.2, -1]]:
+		RoomManager.hero.appear(Vector3(data[1], -10.0, 0.0), data[2])
+		await frames(5)
+		Input.action_press("hammer")
+		await frames(3)
+		Input.action_release("hammer")
+		await frames(60)
+		check(_gone(data[0]), data[0] + " con il martello")
+	for data: Array in [["MassoArchivio", 62.8, "Bomber"], ["MassoStella", 87.2, "Charger"]]:
+		GameState.new_game()
+		GameState.water = 2
+		GameState.character = "mago"
+		await RoomManager.go_to(CISTERNS, "checkpoint", true)
+		var hero := RoomManager.hero
+		for enemy: Enemy in get_tree().get_nodes_in_group("enemies"):
+			if enemy.get_script().get_global_name() != data[2] or absf(enemy.position.x - data[1]) > 14.0:
+				enemy.free()
+		for i in 1200:
+			if _gone(data[0]):
+				break
+			if i % 60 == 0:
+				hero.appear(Vector3(data[1], -10.0, 0.0), 1)
+				hero.set_invulnerable(5.0)
+			# Chi rimanda la bomba con un colpo la fa scoppiare contro il masso.
+			for bomb: Bomb in RoomManager.current_room.find_children("*", "Bomb", true, false):
+				if bomb.position.y < -8.0 and absf(bomb.velocity.x) < 11.0:
+					bomb.take_hit(Hit.new(1, Hit.Type.SWORD, bomb.position.x - 1.0))
+			await get_tree().physics_frame
+		check(_gone(data[0]), "%s con %s" % [data[0], data[2]])
+
+
+## Al buio ogni nemico e ogni bordo di vuoto ha una luce vicina.
+func test_dark_is_readable() -> void:
+	GameState.water = 2
+	await RoomManager.go_to(CISTERNS, "checkpoint", true)
+	var room := RoomManager.current_room
+	var lights: Array[Vector3] = []
+	for light: OmniLight3D in room.find_children("*", "OmniLight3D", true, false):
+		if light.is_visible_in_tree() and light.light_energy > 0.0:
+			lights.append(light.global_position)
+	var places: Dictionary[String, Vector3] = {}
+	for enemy: Enemy in get_tree().get_nodes_in_group("enemies"):
+		places[enemy.name] = enemy.global_position
+	var before := true
+	for i in range(8, 220):
+		var x := i / 2.0
+		var ground := _grounds(x, -9.0).any(func(y: float) -> bool: return y > -10.6)
+		if ground != before and not _solid(Vector3(x, -9.0, 0.0)):
+			places["bordo a %.1f" % x] = Vector3(x, -10.0, 0.0)
+		before = ground
+	check(places.size() >= 8, "posti: %s" % [places.keys()])
+	for id in places:
+		var near := INF
+		for light in lights:
+			near = minf(near, Vector2(light.x, light.y).distance_to(Vector2(places[id].x, places[id].y)))
+		check(near <= LIGHT_REACH, "%s: la luce più vicina è a %.1f" % [id, near])
+
+
+func _alone(room: String, entry: String) -> void:
+	await RoomManager.go_to(room, entry, true)
+	for node: Node in get_tree().get_nodes_in_group("enemies") + RoomManager.current_room.find_children("*", "RoomExit", true, false):
+		node.free()
+
+
+func _grate() -> Gate:
+	return RoomManager.current_room.find_child("Grata", true, false)
+
+
+func _gone(rock: String) -> bool:
+	return GameState.has_flag("rock_archivio" if rock == "MassoArchivio" else "rock_cisterne")

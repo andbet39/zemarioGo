@@ -18,6 +18,8 @@ PIECES = {}
 #: Acqua alta, media, bassa: gli stessi colori di Water.COLORS.
 SIGN = [hexes("f0b43c ffcf62 d99a2c"), hexes("35a8e0 5cc4f0 2587c4"), hexes("e0483c f26a52 c0342f")]
 WOOD = hexes("7a5240 8a6049 6a4638 966c50")
+#: Legno sbiancato dal lago: gli appoggi devono vedersi anche nell'ombra blu.
+PALE = hexes("f0dcb4 e6cda0 f6e6c6")
 ROPE = hexes("c9a873 b89562")
 IRON = hexes("4a5068 59607a")
 SAIL = hexes("cfbd9d b9a585")
@@ -48,11 +50,11 @@ def new(name, seed, moss=0.0):
     return p
 
 
-def plank(p, a, b, width, thick=0.09):
+def plank(p, a, b, width, thick=0.09, wood=WOOD):
     a, b = Vector(a), Vector(b)
     d, middle = b - a, (a + b) / 2
     with p.at(middle.x, middle.y, middle.z, rz=math.degrees(math.atan2(d.y, d.x)), rx=p.random.uniform(-2, 2)):
-        p.box((0, 0, 0), (d.length, thick, width), p.pick(WOOD, 0.08), 0.025, 0.12, 0.015)
+        p.box((0, 0, 0), (d.length, thick, width), p.pick(wood, 0.08), 0.025, 0.12, 0.015)
 
 
 def waves(p, x, y, z, level, size=1.0):
@@ -303,6 +305,8 @@ def dome():
     """Una cupola di rame sul suo tamburo, larga 3,6. L'origine è alla base."""
     p = new("dome", 63)
     p.lathe([(1.62, 0), (1.62, 1.5)], p.pick(LIME), 16)
+    # La torre su cui sta: quando l'acqua scende si vede.
+    p.lathe([(1.45, -14), (1.45, 0)], p.pick(LIME), 16)
     for i in range(10):
         a = math.tau * (i + 0.5) / 10
         if math.sin(a) > -0.2:
@@ -406,22 +410,10 @@ def basin_wall():
     finish(p, wet=True)
 
 
-@piece
-def skyline():
-    """Le cupole dietro i tetti, larghe 46, e il campanile in cima al quale si andrà alla fine."""
-    p = new("skyline", 13)
-    p.lathe([(3.5, 4.0), (3.5, 7.6)], p.pick(LIME), 20, (23, 0, -2))
-    for i in range(18):
-        a = math.tau * (i + 0.5) / 18
-        if math.sin(a) > -0.2:
-            with p.at(23 + math.cos(a) * 3.5, 6.9, -2 + math.sin(a) * 3.5, ry=90 - math.degrees(a)):
-                p.box((0, 0, 0), (0.55, 1.0, 0.16), DEEP if i % 3 else WARM, 0.05, layer="stone" if i % 3 else "glow")
-    cupola(p, 23, 7.7, -2, 3.7, 18)
-    for x, r, b in ((15.6, 1.5, 7.0), (30.4, 1.6, 6.9), (6.0, 1.3, 6.8), (41.0, 1.9, 7.0)):
-        p.lathe([(r * 0.95, b - 5), (r * 0.95, b + 0.7)], p.pick(LIME), 12, (x, 0, 0))
-        cupola(p, x, b + 0.8, 0, r, 12, 1.06)
-    x, z = 35.6, -5.0
+def campanile(p, x, z):
+    """Il campanile visto da lontano, alto 22."""
     p.box((x, 6, z), (3.6, 16, 3.6), p.pick(LIME), 0.12)
+    p.box((x, -13, z), (3.5, 18, 3.5), p.pick(LIME), 0.12)
     for k in range(9):
         p.box((x, 1 + k * 1.45, z), (3.72, 0.5, 3.72), p.pick(ROSE if k % 2 else IVORY), 0.06)
     p.box((x, 9.6, z + 1.85), (0.7, 1.5, 0.2), WARM, 0.05, layer="glow")
@@ -431,6 +423,31 @@ def skyline():
             p.box((x + a * 1.6, 15.8, z + b * 1.6), (0.7, 2.8, 0.7), p.pick(LIME), 0.07)
     p.box((x, 17.4, z), (4.4, 0.5, 4.4), p.pick(IVORY), 0.1)
     cupola(p, x, 17.7, z, 2.0, 12, 1.05)
+
+
+@piece
+def campanile_far():
+    """Il campanile da solo, per la mappa del regno. L'origine è a pelo d'acqua."""
+    p = new("campanile_far", 14)
+    campanile(p, 0, 0)
+    finish(p)
+
+
+@piece
+def skyline():
+    """Le cupole dietro i tetti, larghe 46, e il campanile in cima al quale si andrà alla fine."""
+    p = new("skyline", 13)
+    p.lathe([(3.5, -20), (3.5, 7.6)], p.pick(LIME), 20, (23, 0, -2))
+    for i in range(18):
+        a = math.tau * (i + 0.5) / 18
+        if math.sin(a) > -0.2:
+            with p.at(23 + math.cos(a) * 3.5, 6.9, -2 + math.sin(a) * 3.5, ry=90 - math.degrees(a)):
+                p.box((0, 0, 0), (0.55, 1.0, 0.16), DEEP if i % 3 else WARM, 0.05, layer="stone" if i % 3 else "glow")
+    cupola(p, 23, 7.7, -2, 3.7, 18)
+    for x, r, b in ((15.6, 1.5, 7.0), (30.4, 1.6, 6.9), (6.0, 1.3, 6.8), (41.0, 1.9, 7.0)):
+        p.lathe([(r * 0.95, -20), (r * 0.95, b + 0.7)], p.pick(LIME), 12, (x, 0, 0))
+        cupola(p, x, b + 0.8, 0, r, 12, 1.06)
+    campanile(p, 35.6, -5.0)
     finish(p, haze=0.30)
 
 
@@ -441,7 +458,7 @@ def far_city():
     for i in range(9):
         x, z = 3 + i * 7.0 + rnd.uniform(-2, 2), -rnd.uniform(0, 10)
         w, h = rnd.uniform(3, 5), rnd.uniform(5, 11)
-        p.box((x, h / 2 - 3, z), (w, h + 6, w), p.pick(LIME), 0.1)
+        p.box((x, h / 2 - 10, z), (w, h + 20, w), p.pick(LIME), 0.1)
         if rnd.random() < 0.75:
             cupola(p, x, h + 0.1, z, w * 0.52, 10, 1.05, rnd.random() < 0.7)
         p.box((x + rnd.uniform(-0.8, 0.8), h * 0.62, z + w / 2 + 0.05), (0.5, 1.0, 0.12), hexes("ffa845")[0], 0.03, layer="glow")
@@ -520,7 +537,7 @@ def ladder_plank():
     """Un'asse appesa a due corde che salgono: la scala dei Tetti. L'origine è al centro della superficie."""
     p = new("ladder_plank", 69)
     for z in (-0.5, 0.0, 0.5):
-        plank(p, (-1.2, -0.07, z), (1.2, -0.07, z), 0.46, 0.13)
+        plank(p, (-1.2, -0.07, z), (1.2, -0.07, z), 0.46, 0.13, PALE)
     for x in (-1.0, 1.0):
         p.tube([(x, -0.2, -0.75), (x, 0.03, -0.72), (x * 0.96, 2.6, -0.9)], 0.045, p.pick(ROPE), 5)
         p.lathe([(0.02, -0.1), (0.11, 0), (0.02, 0.1)], p.pick(ROPE), 6, (x, -0.2, -0.75))

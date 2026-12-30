@@ -12,5 +12,9 @@ func _ready() -> void:
 
 
 func holds(at: Vector3) -> bool:
-	var away := at - global_position
+	return covers(at - global_position)
+
+
+## `away` è misurato dall'origine della sacca.
+func covers(away: Vector3) -> bool:
 	return absf(away.x) <= size.x / 2.0 and away.y >= -0.2 and away.y <= size.y

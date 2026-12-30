@@ -1,0 +1,433 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/city_room.gd" id="r0"]
+[ext_resource type="PackedScene" path="res://world/scenery/backdrop.tscn" id="r1"]
+[ext_resource type="Script" path="res://world/water/water.gd" id="r2"]
+[ext_resource type="PackedScene" path="res://world/terrain_block.tscn" id="r3"]
+[ext_resource type="PackedScene" path="res://assets/city/arcade_row.glb" id="r4"]
+[ext_resource type="PackedScene" path="res://assets/city/palace_wall.glb" id="r5"]
+[ext_resource type="PackedScene" path="res://assets/city/basin_wall.glb" id="r6"]
+[ext_resource type="PackedScene" path="res://assets/city/skyline.glb" id="r7"]
+[ext_resource type="PackedScene" path="res://assets/city/far_city.glb" id="r8"]
+[ext_resource type="Script" path="res://world/water/floater.gd" id="r9"]
+[ext_resource type="PackedScene" path="res://assets/city/boat.glb" id="r10"]
+[ext_resource type="PackedScene" path="res://assets/city/balustrade.glb" id="r11"]
+[ext_resource type="PackedScene" path="res://assets/crypt/banner.glb" id="r12"]
+[ext_resource type="PackedScene" path="res://assets/city/crates.glb" id="r13"]
+[ext_resource type="PackedScene" path="res://assets/city/column.glb" id="r14"]
+[ext_resource type="PackedScene" path="res://assets/city/striped_arch.glb" id="r15"]
+[ext_resource type="PackedScene" path="res://assets/city/lantern.glb" id="r16"]
+[ext_resource type="PackedScene" path="res://assets/city/coral.glb" id="r17"]
+[ext_resource type="PackedScene" path="res://assets/city/seaweed.glb" id="r18"]
+[ext_resource type="PackedScene" path="res://assets/city/broken_mosaic.glb" id="r19"]
+[ext_resource type="PackedScene" path="res://assets/city/glow_creature.glb" id="r20"]
+[ext_resource type="PackedScene" path="res://world/stele.tscn" id="r21"]
+[ext_resource type="PackedScene" path="res://world/checkpoint.tscn" id="r22"]
+[ext_resource type="Script" path="res://world/city/ledge.gd" id="r23"]
+[ext_resource type="PackedScene" path="res://assets/city/ladder_plank.glb" id="r24"]
+[ext_resource type="Script" path="res://world/city/stolen_star.gd" id="r25"]
+[ext_resource type="PackedScene" path="res://world/star.tscn" id="r26"]
+[ext_resource type="Script" path="res://world/room_entry.gd" id="r27"]
+[ext_resource type="Script" path="res://world/room_exit.gd" id="r28"]
+
+[node name="Citta_approdo" type="Node3D"]
+script = ExtResource("r0")
+bounds = Rect2(0, -12.6, 58, 23)
+title = "L'Approdo"
+music = &"city"
+interior = false
+
+[node name="Backdrop" parent="." instance=ExtResource("r1")]
+position = Vector3(3, 0, 0)
+
+[node name="Acqua" type="Node3D" parent="."]
+script = ExtResource("r2")
+
+[node name="Terrain" type="Node3D" parent="."]
+
+[node name="MuroSx" parent="Terrain" instance=ExtResource("r3")]
+position = Vector3(-4, 16, 0)
+cells = Vector2i(2, 15)
+style = 2
+
+[node name="Molo" parent="Terrain" instance=ExtResource("r3")]
+position = Vector3(0, 0, 0)
+cells = Vector2i(6, 7)
+style = 2
+
+[node name="Soglia" parent="Terrain" instance=ExtResource("r3")]
+position = Vector3(12, -2.5, 0)
+cells = Vector2i(2, 6)
+style = 2
+
+[node name="Molo2" parent="Terrain" instance=ExtResource("r3")]
+position = Vector3(16, 0, 0)
+cells = Vector2i(4, 7)
+style = 2
+
+[node name="Gradino1" parent="Terrain" instance=ExtResource("r3")]
+position = Vector3(24, -0.5, 0)
+cells = Vector2i(1, 7)
+style = 2
+
+[node name="Gradino2" parent="Terrain" instance=ExtResource("r3")]
+position = Vector3(26, -3, 0)
+cells = Vector2i(1, 5)
+style = 2
+
+[node name="Gradino3" parent="Terrain" instance=ExtResource("r3")]
+position = Vector3(28, -5.5, 0)
+cells = Vector2i(1, 4)
+style = 2
+
+[node name="Fondo" parent="Terrain" instance=ExtResource("r3")]
+position = Vector3(30, -10, 0)
+cells = Vector2i(16, 2)
+style = 2
+
+[node name="Pontile" parent="Terrain" instance=ExtResource("r3")]
+position = Vector3(42, 0, 0)
+cells = Vector2i(10, 1)
+style = 2
+
+[node name="Scenery" type="Node3D" parent="."]
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Actors" type="Node3D" parent="."]
+
+[node name="Ways" type="Node3D" parent="."]
+
+[node name="ArcadeRow0" parent="Scenery" instance=ExtResource("r4")]
+position = Vector3(-6, 0, -6.2)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Luce0" type="OmniLight3D" parent="Lights"]
+position = Vector3(0, 2.6, -8.2)
+light_color = Color(1, 0.62, 0.3, 1)
+light_energy = 5.0
+omni_range = 9.0
+light_volumetric_fog_energy = 0.0
+light_specular = 0.2
+
+[node name="Luce1" type="OmniLight3D" parent="Lights"]
+position = Vector3(12, 2.6, -8.2)
+light_color = Color(1, 0.62, 0.3, 1)
+light_energy = 5.0
+omni_range = 9.0
+light_volumetric_fog_energy = 0.0
+light_specular = 0.2
+
+[node name="PalaceWall0" parent="Scenery" instance=ExtResource("r5")]
+position = Vector3(-6, 0, -10.2)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="BasinWall0" parent="Scenery" instance=ExtResource("r6")]
+position = Vector3(-6, 0, -3.9)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="ArcadeRow1" parent="Scenery" instance=ExtResource("r4")]
+position = Vector3(18, 0, -6.2)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Luce2" type="OmniLight3D" parent="Lights"]
+position = Vector3(24, 2.6, -8.2)
+light_color = Color(1, 0.62, 0.3, 1)
+light_energy = 5.0
+omni_range = 9.0
+light_volumetric_fog_energy = 0.0
+light_specular = 0.2
+
+[node name="Luce3" type="OmniLight3D" parent="Lights"]
+position = Vector3(36, 2.6, -8.2)
+light_color = Color(1, 0.62, 0.3, 1)
+light_energy = 5.0
+omni_range = 9.0
+light_volumetric_fog_energy = 0.0
+light_specular = 0.2
+
+[node name="PalaceWall1" parent="Scenery" instance=ExtResource("r5")]
+position = Vector3(18, 0, -10.2)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="BasinWall1" parent="Scenery" instance=ExtResource("r6")]
+position = Vector3(18, 0, -3.9)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="ArcadeRow2" parent="Scenery" instance=ExtResource("r4")]
+position = Vector3(42, 0, -6.2)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Luce4" type="OmniLight3D" parent="Lights"]
+position = Vector3(48, 2.6, -8.2)
+light_color = Color(1, 0.62, 0.3, 1)
+light_energy = 3.2
+omni_range = 9.0
+light_volumetric_fog_energy = 0.0
+light_specular = 0.2
+
+[node name="Luce5" type="OmniLight3D" parent="Lights"]
+position = Vector3(60, 2.6, -8.2)
+light_color = Color(1, 0.62, 0.3, 1)
+light_energy = 3.2
+omni_range = 9.0
+light_volumetric_fog_energy = 0.0
+light_specular = 0.2
+
+[node name="PalaceWall2" parent="Scenery" instance=ExtResource("r5")]
+position = Vector3(42, 0, -10.2)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="BasinWall2" parent="Scenery" instance=ExtResource("r6")]
+position = Vector3(42, 0, -3.9)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Skyline0" parent="Scenery" instance=ExtResource("r7")]
+position = Vector3(10, 0, -13)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Skyline1" parent="Scenery" instance=ExtResource("r7")]
+position = Vector3(56, 0, -13)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="FarCity0" parent="Scenery" instance=ExtResource("r8")]
+position = Vector3(29, 0, -26)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Arrivo" type="AnimatableBody3D" parent="Actors"]
+position = Vector3(3.4, -9, -5.2)
+collision_mask = 0
+script = ExtResource("r9")
+model = ExtResource("r10")
+size = Vector2(5, 1.3)
+above = 0.55
+rest_y = -9.0
+
+[node name="Balustrade0" parent="Scenery" instance=ExtResource("r11")]
+position = Vector3(9.8, 0, -2.3)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Balustrade1" parent="Scenery" instance=ExtResource("r11")]
+position = Vector3(20, 0, -2.3)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Banner0" parent="Scenery" instance=ExtResource("r12")]
+position = Vector3(13.8, 0, -3)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(0.8, 0.8, 0.8)
+
+[node name="Crates0" parent="Scenery" instance=ExtResource("r13")]
+position = Vector3(22.4, 0, -2)
+rotation_degrees = Vector3(0, 10, 0)
+scale = Vector3(0.8, 0.8, 0.8)
+
+[node name="Column0" parent="Scenery" instance=ExtResource("r14")]
+position = Vector3(46.4, 0, -2.4)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="StripedArch0" parent="Scenery" instance=ExtResource("r15")]
+position = Vector3(53.6, 0, -2.4)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Lantern0" parent="Scenery" instance=ExtResource("r16")]
+position = Vector3(1.8, 5.4, -2.2)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Luce6" type="OmniLight3D" parent="Lights"]
+position = Vector3(1.8, 3.8, -1.4)
+light_color = Color(1, 0.62, 0.3, 1)
+light_energy = 2.6
+omni_range = 6.0
+light_volumetric_fog_energy = 0.0
+light_specular = 0.2
+
+[node name="Lantern1" parent="Scenery" instance=ExtResource("r16")]
+position = Vector3(46.4, 6, -2.2)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Luce7" type="OmniLight3D" parent="Lights"]
+position = Vector3(46.4, 4.4, -1.4)
+light_color = Color(1, 0.62, 0.3, 1)
+light_energy = 2.6
+omni_range = 6.0
+light_volumetric_fog_energy = 0.0
+light_specular = 0.2
+
+[node name="Coral0" parent="Scenery" instance=ExtResource("r17")]
+position = Vector3(33, -10, -2.4)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1.1, 1.1, 1.1)
+
+[node name="Seaweed0" parent="Scenery" instance=ExtResource("r18")]
+position = Vector3(34.43, -10, -2.8)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1.1, 1.1, 1.1)
+
+[node name="Coral1" parent="Scenery" instance=ExtResource("r17")]
+position = Vector3(47.5, -10, -2.4)
+rotation_degrees = Vector3(0, 40, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Seaweed1" parent="Scenery" instance=ExtResource("r18")]
+position = Vector3(48.8, -10, -2.8)
+rotation_degrees = Vector3(0, 80, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Coral2" parent="Scenery" instance=ExtResource("r17")]
+position = Vector3(54.6, -10, -2.6)
+rotation_degrees = Vector3(0, 90, 0)
+scale = Vector3(1.2, 1.2, 1.2)
+
+[node name="Seaweed2" parent="Scenery" instance=ExtResource("r18")]
+position = Vector3(56.16, -10, -3)
+rotation_degrees = Vector3(0, 180, 0)
+scale = Vector3(1.2, 1.2, 1.2)
+
+[node name="BrokenMosaic0" parent="Scenery" instance=ExtResource("r19")]
+position = Vector3(51, -9.9, -2.2)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="GlowCreature0" parent="Scenery" instance=ExtResource("r20")]
+position = Vector3(45, -6.4, -1.6)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Luce8" type="OmniLight3D" parent="Lights"]
+position = Vector3(45, -6.4, -1)
+light_color = Color(0.4, 1, 0.9, 1)
+light_energy = 2.4
+omni_range = 7.0
+light_volumetric_fog_energy = 0.0
+light_specular = 0.2
+
+[node name="GlowCreature1" parent="Scenery" instance=ExtResource("r20")]
+position = Vector3(53, -5.6, -1.6)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Luce9" type="OmniLight3D" parent="Lights"]
+position = Vector3(53, -5.6, -1)
+light_color = Color(0.72, 0.55, 1, 1)
+light_energy = 2.4
+omni_range = 7.0
+light_volumetric_fog_energy = 0.0
+light_specular = 0.2
+
+[node name="GlowCreature2" parent="Scenery" instance=ExtResource("r20")]
+position = Vector3(29.5, -8, -2.6)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Luce10" type="OmniLight3D" parent="Lights"]
+position = Vector3(29.5, -8, -2)
+light_color = Color(0.4, 1, 0.9, 1)
+light_energy = 2.4
+omni_range = 7.0
+light_volumetric_fog_energy = 0.0
+light_specular = 0.2
+
+[node name="Stele0" parent="Actors" instance=ExtResource("r21")]
+position = Vector3(9.2, 0, 0)
+text = "Le nostre campane dicevano l'ora.\nQuando il sole si fermò, continuarono a dirla."
+
+[node name="Fuoco" parent="Actors" instance=ExtResource("r22")]
+position = Vector3(6, 0, 0)
+
+[node name="Barca" type="AnimatableBody3D" parent="Actors"]
+position = Vector3(32.6, -8, 0)
+collision_mask = 0
+script = ExtResource("r9")
+model = ExtResource("r10")
+size = Vector2(5, 1.3)
+above = 0.55
+rest_y = -8.0
+
+[node name="Appoggio0" type="StaticBody3D" parent="Actors"]
+position = Vector3(37.7, -1, 0)
+collision_mask = 0
+script = ExtResource("r23")
+model = ExtResource("r24")
+size = Vector2(2.4, 0.15)
+pieces = 1
+
+[node name="Appoggio1" type="StaticBody3D" parent="Actors"]
+position = Vector3(40.9, -3.5, 0)
+collision_mask = 0
+script = ExtResource("r23")
+model = ExtResource("r24")
+size = Vector2(2.4, 0.15)
+pieces = 1
+
+[node name="Appoggio2" type="StaticBody3D" parent="Actors"]
+position = Vector3(37.7, -6, 0)
+collision_mask = 0
+script = ExtResource("r23")
+model = ExtResource("r24")
+size = Vector2(2.4, 0.15)
+pieces = 1
+
+[node name="Furto" type="Node3D" parent="Actors"]
+position = Vector3(21.4, 0, 0)
+script = ExtResource("r25")
+way = Array[Vector2]([Vector2(3.6, -0.5), Vector2(11.6, 0), Vector2(16.3, -1), Vector2(22.6, 0), Vector2(36, 0)])
+
+[node name="molo" parent="Actors" instance=ExtResource("r26")]
+position = Vector3(50, -8.85, 0)
+
+[node name="start" type="Marker3D" parent="Ways"]
+position = Vector3(3, 0, 0)
+script = ExtResource("r27")
+facing = 1
+
+[node name="checkpoint" type="Marker3D" parent="Ways"]
+position = Vector3(6, 0, 0)
+script = ExtResource("r27")
+facing = 1
+
+[node name="asciutto" type="Marker3D" parent="Ways"]
+position = Vector3(9, 0, 0)
+script = ExtResource("r27")
+facing = 1
+
+[node name="from_mercato" type="Marker3D" parent="Ways"]
+position = Vector3(54, 0, 0)
+script = ExtResource("r27")
+facing = -1
+
+[node name="from_giardino" type="Marker3D" parent="Ways"]
+position = Vector3(54, -10, 0)
+script = ExtResource("r27")
+facing = -1
+
+[node name="VersoMercato" type="Area3D" parent="Ways"]
+position = Vector3(57.5, 0, 0)
+script = ExtResource("r28")
+target_room = "res://rooms/citta_mercato.tscn"
+target_entry = "from_approdo"
+height = 10.0
+
+[node name="VersoGiardino" type="Area3D" parent="Ways"]
+position = Vector3(57.5, -10, 0)
+script = ExtResource("r28")
+target_room = "res://rooms/citta_giardino.tscn"
+target_entry = "from_approdo"
+height = 7.0

@@ -1,6 +1,6 @@
 extends TestCase
 
-const FOLDERS := ["core", "hero", "enemies", "world", "world/water", "enemies/raiders", "ui", "rooms"]
+const FOLDERS := ["core", "hero", "enemies", "world", "world/water", "world/city", "enemies/raiders", "ui", "rooms"]
 const TRACKS: Array[StringName] = [&"title", &"surface", &"dungeon", &"boss", &"ending", &"city", &"ringer"]
 const CITY: Array[StringName] = [
 	&"bell_gold", &"bell_azure", &"bell_red", &"bell_dull", &"bell_great", &"water_up", &"water_down", &"splash", &"bubbles",

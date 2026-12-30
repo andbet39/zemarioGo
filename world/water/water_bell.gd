@@ -3,6 +3,9 @@ extends Node3D
 ## Campana d'acqua: colpita con qualunque arma suona la sua nota e porta l'acqua di tutta la città al suo livello.
 ## L'origine è il perno a cui è appesa.
 
+## Ha suonato la sua nota, anche se l'acqua era già lì.
+signal rung(level: int)
+
 const RED := "citta/rossa"
 const NOTES: Array[StringName] = [&"bell_gold", &"bell_azure", &"bell_red"]
 const MODELS: Array[PackedScene] = [
@@ -62,6 +65,7 @@ func take_hit(hit: Hit) -> Hit.Result:
 		GameState.set_flag(RED)
 	if Water.here() != null:
 		Water.here().ring(level)
+	rung.emit(level)
 	return Hit.Result.HURT
 
 

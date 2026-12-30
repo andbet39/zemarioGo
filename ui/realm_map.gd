@@ -27,15 +27,20 @@ const MINIATURES := [
 	[preload("res://assets/world/basalt.glb"), Vector3(3.2, -0.2, 0.6), 0.0, 0.2],
 	[preload("res://assets/world/basalt_arch.glb"), Vector3(21.5, 0.2, -5.6), 14.0, 0.2],
 	[preload("res://assets/world/skull_gate.glb"), Vector3(17.6, 0.8, 7.0), 0.0, 0.3],
+	# La città: tre cupole e il campanile, che escono dall'acqua.
+	[preload("res://assets/city/dome.glb"), Vector3(-1.0, 0.5, 9.4), 0.0, 0.62],
+	[preload("res://assets/city/dome.glb"), Vector3(1.6, 0.3, 8.6), 25.0, 0.48],
+	[preload("res://assets/city/dome.glb"), Vector3(-3.0, 0.2, 10.4), 10.0, 0.4],
+	[preload("res://assets/city/campanile_far.glb"), Vector3(3.2, 0.0, 9.6), 0.0, 0.3],
 ]
 ## Boschi: angolo, misure, quanti, quota.
 const WOODS := [
 	[Rect2(-23, -0.5, 6, 2.6), 26, 0.4], [Rect2(-21.5, 6.6, 9, 4.8), 54, 0.4], [Rect2(-12.6, 0.2, 3.6, 2.4), 14, 0.4],
-	[Rect2(-33, 3.5, 9, 8), 60, 0.8], [Rect2(-16, -9, 7, 5), 34, 0.4], [Rect2(-5, -12.6, 5.5, 2.4), 16, 0.5], [Rect2(-1.4, 9.8, 4, 2), 12, 0.4],
+	[Rect2(-33, 3.5, 9, 8), 60, 0.8], [Rect2(-16, -9, 7, 5), 34, 0.4], [Rect2(-5, -12.6, 5.5, 2.4), 16, 0.5],
 ]
 ## Larghezza e profondità del plastico: `at` da 0 a 1 ci cammina sopra.
 const PLANE := Vector2(60, 34)
-const HEIGHTS := {"regno": 1.2, "faro": 1.6}
+const HEIGHTS := {"regno": 1.2, "faro": 1.6, "citta": 1.0}
 const FAR_HEIGHT := 1.6
 const TOUCH := Vector2(236, 140)
 const DRIFT := 0.5

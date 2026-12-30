@@ -82,6 +82,22 @@ func _ready() -> void:
 	_place()
 
 
+## Vero se in quella stanza, al livello `index`, a `at` l'acqua è troppo alta. Vale anche prima che la stanza sia aperta.
+static func floods(room: Room, at: Vector3, index: int) -> bool:
+	for pocket: AirPocket in room.find_children("*", "AirPocket", true, false):
+		if pocket.covers(at - pocket.position):
+			return false
+	return HEIGHTS[index] - at.y > DEEP
+
+
+## L'ingresso da usare davvero: chi ha chiamato l'acqua ed è uscito subito arriva nel posto sempre asciutto.
+static func safe_entry(room: Room, id: String) -> String:
+	if room.find_children("*", "Water", true, false).is_empty():
+		return id
+	var at := room.entry(id)
+	return DRY_ENTRY if at != null and floods(room, at.position, GameState.water) else id
+
+
 ## Una campana chiama il livello `index`: vale in tutta la città, e da subito.
 func ring(index: int) -> void:
 	if index == GameState.water and _to == HEIGHTS[index]:

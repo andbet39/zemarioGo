@@ -1,5 +1,5 @@
 class_name StarHunt
-extends TestCase
+extends Jumper
 ## Come si cercano le stelle cadute: con il lume si prendono, senza non c'è salto che basti.
 ## Le stanze le dicono i file che la estendono; posti e lanci stanno in tools/rooms/layouts.json.
 
@@ -7,10 +7,6 @@ const PROGRESS := ["sword", "hammer", "boss", "notte", "mago", "faro/cancello", 
 	"faro/guardiano", "faro/lanterna", "faro/acceso", "rock_bosco", "rock_d1", "rock_d2", "passo_armored"]
 ## Quanto lontano dalla stella, di lato, si cercano gli appoggi.
 const AROUND := 12
-## Quanto sopra e sotto.
-const ABOVE := 12.0
-const BELOW := 14.0
-const JUMP_FRAMES := 60
 
 
 func rooms() -> PackedStringArray:
@@ -79,50 +75,6 @@ func _jump_from_everywhere(room: String, flag: String, at: Vector3) -> void:
 					check(false, "%s: presa senza lume da (%.1f, %.1f)" % [room, x, ground])
 					return
 	check(tries > 30, "%s: solo %d salti provati" % [room, tries])
-
-
-## Il salto più lungo, finché non si torna a terra o si cade sotto `bottom`.
-func _jump(way: String, bottom: float) -> void:
-	var hero := RoomManager.hero
-	Input.action_press("jump")
-	if way != "":
-		Input.action_press(way)
-	var airborne := false
-	for i in JUMP_FRAMES:
-		await get_tree().physics_frame
-		if not hero.is_on_floor():
-			airborne = true
-		elif airborne:
-			break
-		if hero.position.y < bottom:
-			break
-	Input.action_release("jump")
-	if way != "":
-		Input.action_release(way)
-
-
-## Le quote su cui si può stare in piedi a questa x, dalla più alta.
-func _grounds(x: float, height: float) -> Array[float]:
-	var found: Array[float] = []
-	var space := get_viewport().world_3d.direct_space_state
-	var bottom := height - BELOW
-	var y := height + ABOVE
-	while y > bottom:
-		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x, y, 0.0), Vector3(x, bottom, 0.0), 1))
-		if hit.is_empty():
-			break
-		var ground: float = hit.position.y
-		if hit.normal.y > 0.9 and not _solid(Vector3(x, ground + 0.9, 0.0)):
-			found.append(ground)
-		y = ground - 0.5
-	return found
-
-
-func _solid(at: Vector3) -> bool:
-	var query := PhysicsPointQueryParameters3D.new()
-	query.position = at
-	query.collision_mask = 1
-	return not get_viewport().world_3d.direct_space_state.intersect_point(query, 1).is_empty()
 
 
 ## La stanza di notte, senza mostri e senza uscite; restituisce la stella `wanted`.

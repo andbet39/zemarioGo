@@ -225,6 +225,13 @@ func fall() -> void:
 		fell.emit()
 
 
+## Lanciato in alto di `height`, qualunque cosa stesse facendo: la caduta di prima non conta.
+func toss(height: float) -> void:
+	velocity.y = sqrt(2.0 * gravity_up * height)
+	_jump_held = false
+	_coyote_left = 0.0
+
+
 ## Compare in un punto, fermo e senza strascichi di ciò che stava facendo.
 func appear(at: Vector3, direction: int) -> void:
 	_cancel_attack()
@@ -425,7 +432,8 @@ func _jump(delta: float) -> void:
 	var grounded := is_on_floor()
 	if grounded:
 		_coyote_left = coyote_time
-	if _buffer_left > 0.0 and _coyote_left > 0.0 and _can_move():
+	# Chi un anemone sta già lanciando più forte non deve frenarsi con un salto.
+	if _buffer_left > 0.0 and _coyote_left > 0.0 and _can_move() and velocity.y < jump_speed:
 		velocity.y = jump_speed
 		Sound.play(&"jump", -8.0)
 		_buffer_left = 0.0
