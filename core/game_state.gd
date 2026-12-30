@@ -17,7 +17,8 @@ const HEARTS := 2
 const POC_HEARTS: Array[String] = ["heart", "heart_cripta"]
 const SAVE_VERSION := 2
 const FIRST_CHARACTER := "arthur"
-const KNOWN_FIELDS: Array[String] = ["version", "character", "flags", "room", "entry", "deaths", "time"]
+const KNOWN_FIELDS: Array[String] = ["version", "character", "flags", "room", "entry", "deaths", "time", "water"]
+const WATER_LEVELS := 3
 
 var save_path := "user://save.json"
 var save_enabled := true
@@ -29,6 +30,8 @@ var deaths := 0
 var play_time := 0.0
 ## Chi si sta usando.
 var character := FIRST_CHARACTER
+## A che livello le campane hanno lasciato l'acqua della città: 0 alta, 1 media, 2 bassa.
+var water := 0
 
 var _flags: Dictionary[String, bool] = {}
 var _version := SAVE_VERSION
@@ -51,6 +54,7 @@ func new_game() -> void:
 	deaths = 0
 	play_time = 0.0
 	character = FIRST_CHARACTER
+	water = 0
 	_version = SAVE_VERSION
 	_unknown = {}
 
@@ -83,6 +87,11 @@ func poc_hearts() -> int:
 func set_checkpoint(room: String, entry: String) -> void:
 	checkpoint_room = room
 	checkpoint_entry = entry
+	_save_soon()
+
+
+func set_water(index: int) -> void:
+	water = clampi(index, 0, WATER_LEVELS - 1)
 	_save_soon()
 
 
@@ -127,6 +136,8 @@ func _restore(data: Dictionary) -> void:
 	deaths = int(data.get("deaths", 0))
 	play_time = float(data.get("time", 0.0))
 	character = str(data.get("character", FIRST_CHARACTER))
+	var level: Variant = data.get("water")
+	water = clampi(int(level), 0, WATER_LEVELS - 1) if level is float or level is int else 0
 	_version = maxi(int(data.get("version", 0)), SAVE_VERSION)
 	for field: String in data:
 		if field not in KNOWN_FIELDS:
@@ -168,7 +179,7 @@ func _data() -> Dictionary:
 	var data := _unknown.duplicate(true)
 	data.merge({
 		"version": _version, "character": character, "flags": _flags.keys(),
-		"room": checkpoint_room, "entry": checkpoint_entry, "deaths": deaths, "time": play_time,
+		"room": checkpoint_room, "entry": checkpoint_entry, "deaths": deaths, "time": play_time, "water": water,
 	}, true)
 	return data
 

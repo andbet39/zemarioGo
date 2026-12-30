@@ -1,0 +1,207 @@
+class_name Water
+extends Node3D
+## L'acqua di una stanza della città: mostra il livello scelto dalle campane, uguale in tutta la città.
+## Fino alle ginocchia si cammina; dove è profonda vale come una caduta, e i mostri annegano.
+
+signal moved(index: int)
+
+## Alta, media, bassa: le stesse quote in ogni stanza, così le due porte di un passaggio coincidono.
+const HEIGHTS: Array[float] = [-0.6, -5.6, -10.6]
+## Gli stessi colori di campane, fasce sui muri e indicatore.
+const COLORS: Array[Color] = [Color("f0b43c"), Color("35a8e0"), Color("e0483c")]
+const DEEP := 1.0
+const SECONDS := 3.0
+const SURGE_SECONDS := 0.7
+const EBB_SECONDS := 1.0
+## Sta davanti al fronte dei muri: la stanza è tagliata come un acquario.
+const FRONT := 1.75
+const BACK := -11.0
+## Quanto i fogli d'acqua escono dai lati e dal fondo della stanza.
+const BEYOND := 50.0
+const BELOW := 10.0
+## Un posto resta asciutto se l'acqua lo bagna al massimo così.
+const DAMP := 0.3
+const SPOTS := 40
+## L'ingresso di ogni stanza dove non arriva mai.
+const DRY_ENTRY := "asciutto"
+const TOP := preload("res://world/water/shaders/water_top.gdshader")
+const CUT := preload("res://world/water/shaders/water_cut.gdshader")
+const LINE := preload("res://world/water/shaders/water_line.gdshader")
+const SPLASH := preload("res://visual/fx/splash.tscn")
+
+static var _here: Water
+
+var level := 0.0
+## Se c'è, chi cade torna sopra di lui: è la zattera che sale nella torre.
+var carrier: Node3D
+
+var _from := 0.0
+var _to := 0.0
+var _seconds := SECONDS
+var _time := SECONDS
+## Quanto resta su prima di ritirarsi, quando non l'ha chiamata una campana.
+var _hold := 0.0
+## Terreno calpestato, dal più vecchio al più recente.
+var _trail: Array[Vector3] = []
+var _settled := false
+var _top: MeshInstance3D
+var _cut: MeshInstance3D
+var _line: MeshInstance3D
+var _bounds := Rect2(-2, -14, 44, 30)
+var _backdrop: Backdrop
+
+
+## L'acqua della stanza in cui si è; null fuori dalla città.
+static func here() -> Water:
+	return _here
+
+
+func _enter_tree() -> void:
+	_here = self
+
+
+func _exit_tree() -> void:
+	if _here == self:
+		_here = null
+
+
+func _ready() -> void:
+	var room := owner as Room if owner != null else get_parent() as Room
+	if room != null:
+		_bounds = room.bounds
+		_backdrop = room.get_node_or_null("Backdrop") as Backdrop
+	level = HEIGHTS[GameState.water]
+	_from = level
+	_to = level
+	var wide := _bounds.size.x + BEYOND * 2.0
+	var tall := _bounds.size.y + BELOW
+	_top = _sheet(PlaneMesh.new(), Vector2(wide, FRONT - BACK), TOP, -4)
+	_cut = _sheet(QuadMesh.new(), Vector2(wide, tall), CUT, 8)
+	_line = _sheet(QuadMesh.new(), Vector2(wide, 0.09), LINE, 9)
+	(_cut.material_override as ShaderMaterial).set_shader_parameter(&"height", tall)
+	_place()
+
+
+## Una campana chiama il livello `index`: vale in tutta la città, e da subito.
+func ring(index: int) -> void:
+	if index == GameState.water and _to == HEIGHTS[index]:
+		return
+	GameState.set_water(index)
+	_go(HEIGHTS[index], SECONDS)
+	moved.emit(index)
+
+
+## L'acqua invade la stanza fino a `height`, ci resta `seconds` e si ritira.
+func surge(height: float, seconds: float) -> void:
+	_go(height, SURGE_SECONDS)
+	_hold = seconds
+
+
+## Riempie, o svuota, la stanza fino a `height` in `seconds`.
+func fill(height: float, seconds: float) -> void:
+	_go(height, seconds)
+
+
+## Il livello verso cui sta andando.
+func target() -> float:
+	return _to
+
+
+func is_moving() -> bool:
+	return _time < _seconds
+
+
+## Vero se a `at` l'acqua, al livello `height`, è troppo alta per starci in piedi.
+func is_deep(at: Vector3, height := level) -> bool:
+	return _depth(at, height) > DEEP
+
+
+## L'ultimo posto calpestato che resterà asciutto; se non ce n'è, quello che lo è sempre.
+func dry_spot() -> Vector3:
+	if is_instance_valid(carrier):
+		return Vector3(carrier.global_position.x, carrier.global_position.y, 0.0)
+	for i in range(_trail.size() - 1, -1, -1):
+		if _depth(_trail[i], maxf(level, _to)) <= DAMP:
+			return _trail[i]
+	var room := get_parent() as Room
+	var entry := room.entry(DRY_ENTRY) if room != null else null
+	return entry.position if entry != null else _trail[0]
+
+
+func splash(x: float) -> void:
+	Sound.play(&"splash", -3.0)
+	var drops: Node3D = SPLASH.instantiate()
+	drops.position = Vector3(x, level, 0.4)
+	add_child(drops)
+
+
+func _go(height: float, seconds: float) -> void:
+	Sound.play(&"water_up" if height > level else &"water_down", -4.0)
+	_from = level
+	_to = height
+	_seconds = seconds
+	_time = 0.0
+	_hold = 0.0
+
+
+func _depth(at: Vector3, height: float) -> float:
+	for pocket: AirPocket in get_tree().get_nodes_in_group(AirPocket.GROUP):
+		if pocket.holds(at):
+			return 0.0
+	return height - at.y
+
+
+func _physics_process(delta: float) -> void:
+	if is_moving():
+		_time = minf(_time + delta, _seconds)
+		level = lerpf(_from, _to, smoothstep(0.0, 1.0, _time / _seconds)) if is_moving() else _to
+		_place()
+	elif _hold > 0.0:
+		_hold -= delta
+		if _hold <= 0.0:
+			_go(HEIGHTS[GameState.water], EBB_SECONDS)
+	for enemy: Enemy in get_tree().get_nodes_in_group("enemies"):
+		if enemy.can_drown and enemy.is_alive() and not enemy.is_queued_for_deletion() and is_deep(enemy.global_position):
+			# Chi nella pianta sta sott'acqua non c'è: sparisce prima che si veda.
+			if _settled:
+				enemy.drown()
+			else:
+				enemy.queue_free()
+	_settled = true
+	_watch_hero()
+
+
+func _watch_hero() -> void:
+	var hero := RoomManager.hero
+	if not is_instance_valid(hero) or RoomManager.transitioning or not hero.is_alive():
+		return
+	if _trail.is_empty() or _trail.back() != hero.last_safe_position:
+		_trail.append(hero.last_safe_position)
+		if _trail.size() > SPOTS:
+			_trail.remove_at(1)
+	if is_deep(hero.global_position):
+		splash(hero.global_position.x)
+		hero.last_safe_position = dry_spot()
+		hero.fall()
+
+
+func _place() -> void:
+	var x := _bounds.get_center().x
+	_top.position = Vector3(x, level, (FRONT + BACK) / 2.0)
+	_cut.position = Vector3(x, level - (_cut.mesh as QuadMesh).size.y / 2.0, FRONT)
+	_line.position = Vector3(x, level, FRONT + 0.02)
+	if _backdrop != null:
+		_backdrop.set_lake(level - 0.05)
+
+
+func _sheet(mesh: PrimitiveMesh, size: Vector2, shader: Shader, priority: int) -> MeshInstance3D:
+	mesh.set("size", size)
+	var look := ShaderMaterial.new()
+	look.shader = shader
+	look.render_priority = priority
+	var sheet := MeshInstance3D.new()
+	sheet.mesh = mesh
+	sheet.material_override = look
+	sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(sheet)
+	return sheet

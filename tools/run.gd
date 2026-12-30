@@ -18,13 +18,15 @@ func _process(_delta: float) -> void:
 		get_tree().quit(1)
 
 
-## Aggiunge una stanza a `parent` e aspetta che l'eroe ci sia. FLAGS=a,b sono progressi già ottenuti, WHO=mago chi si usa.
+## Aggiunge una stanza a `parent` e aspetta che l'eroe ci sia. FLAGS=a,b sono progressi già ottenuti, WHO=mago chi si usa,
+## WATER=2 a che livello è l'acqua della città.
 static func open_room(parent: Node, path: String) -> Hero:
 	GameState.save_enabled = false
 	for id in OS.get_environment("FLAGS").split(",", false):
 		GameState.set_flag(id)
 	if OS.has_environment("WHO"):
 		GameState.character = OS.get_environment("WHO")
+	GameState.water = int(OS.get_environment("WATER"))
 	parent.add_child(load(path).instantiate())
 	var tree := parent.get_tree()
 	while tree.get_first_node_in_group("hero") == null:

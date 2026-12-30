@@ -26,6 +26,12 @@ const DAWN_LIGHT := 0.3
 const DAWN_HAZE := 0.25
 const DAWN_FOG_DENSITY := 0.0022
 
+## Dove sta il lago di sempre, rispetto al fondale.
+const LAKE := -1.4
+## La riva di fango che si scopre sotto le colline lontane quando il lago scende: comincia poco sopra il suo pelo.
+const MUD_TOP := -1.3
+const MUD_COLOR := Color(0.10, 0.08, 0.17)
+
 ## Notte e mattino che gli shader stanno mostrando: i parametri globali non si possono rileggere.
 static var shown_night := 0.0
 static var shown_dawn := 0.0
@@ -44,6 +50,7 @@ var dawn := 0.0:
 
 var _day := {}
 var _nod: Tween
+var _mud: Array[MeshInstance3D] = []
 
 @onready var _sun: DirectionalLight3D = $Sun
 @onready var _fill: DirectionalLight3D = $Fill
@@ -74,6 +81,40 @@ static func night_in(room: Room) -> bool:
 ## Vero nel browser, dove Godot usa un motore grafico più semplice.
 static func is_simple_renderer() -> bool:
 	return RenderingServer.get_current_rendering_method() == "gl_compatibility"
+
+
+## Porta il lago a un'altra quota, misurata dal fondale. Lago e immagine capovolta si muovono insieme:
+## lo specchio sta a metà fra i due mondi.
+func set_lake(height: float) -> void:
+	if _mud.is_empty():
+		_bare_the_shore()
+	$Lake.position.y = height
+	$Reflection.position.y = height * 2.0
+	for mud in _mud:
+		# Solo la parte fuori dall'acqua: quella sotto, nello specchio, spunterebbe in cielo.
+		var tall := maxf(MUD_TOP - height, 0.01)
+		mud.scale.y = tall
+		mud.position.y = MUD_TOP - tall / 2.0
+
+
+## Gli isolotti resterebbero a mezz'aria, e sotto le colline serve una riva.
+func _bare_the_shore() -> void:
+	for side in ["Far", "Reflection"]:
+		var far := get_node(side)
+		if far.has_node("Islets"):
+			far.get_node("Islets").free()
+		var box := BoxMesh.new()
+		box.size = Vector3(520, 1, 4)
+		var look := StandardMaterial3D.new()
+		look.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		look.albedo_color = MUD_COLOR
+		var mud := MeshInstance3D.new()
+		mud.mesh = box
+		mud.material_override = look
+		mud.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mud.position = Vector3(40, 0, -106)
+		far.add_child(mud)
+		_mud.append(mud)
 
 
 func _exit_tree() -> void:

@@ -4,6 +4,7 @@ extends CharacterBody3D
 ## Ogni mostro aggiunge il proprio comportamento in _think().
 
 signal defeated()
+signal drowned()
 
 const GRAVITY := 60.0
 const HERO_HALF_WIDTH := 0.4
@@ -18,6 +19,7 @@ const FALL_SECONDS := 0.6
 const EYES := preload("res://world/scenery/materials/enemy_eyes.tres")
 const DUST := preload("res://visual/fx/dust.tscn")
 const HEART := preload("res://world/heart_drop.tscn")
+const BUBBLES := preload("res://visual/fx/bubbles.tscn")
 
 ## Progresso da ricordare quando muore. Vuoto: ritorna ogni volta che si rientra nella stanza.
 @export var defeat_flag := ""
@@ -28,6 +30,7 @@ const HEART := preload("res://world/heart_drop.tscn")
 @export var body_height := 2.2
 @export var half_width := 0.4
 @export var facing := -1
+@export var can_drown := true
 
 var home_x := 0.0
 
@@ -154,6 +157,14 @@ func _die() -> void:
 	if defeat_flag != "":
 		GameState.set_flag(defeat_flag)
 	defeated.emit()
+
+
+## L'acqua profonda se lo porta via in una nuvola di bolle. Non è battuto: rientrando nella stanza c'è di nuovo.
+func drown() -> void:
+	_leave(BUBBLES, body_height * 0.5)
+	Sound.play(&"bubbles", -2.0)
+	drowned.emit()
+	queue_free()
 
 
 ## Lascia una scena accanto al mostro, a `height` da terra.
